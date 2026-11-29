@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;   // add at the top, for the Danish sort (æ, ø, å)
 
 namespace BorumProjektstyring.Pages
 {
@@ -54,11 +55,39 @@ namespace BorumProjektstyring.Pages
         [Range(1, int.MaxValue, ErrorMessage = "Ansvarlig-ID skal være et positivt tal.")]
         public int OwnerId { get; set; }
 
-        public void OnGet(bool showCreateModal = false)
+        // Properties for filtering
+        public string Search { get; private set; } = string.Empty;
+        public string SortDirection { get; private set; } = "asc";
+        public string NextSortDirection => SortDirection == "asc" ? "desc" : "asc";
+
+        public void OnGet(string? search, string? sortDirection, bool showCreateModal = false)
         {
-            Customers = _customerRepo.GetAll();
+            // Filter
+            Search = search ?? string.Empty;
+            SortDirection = sortDirection == "desc" ? "desc" : "asc";
+            
             ShowCreateModal = showCreateModal; // true when URL has ?showCreateModal=true
+
+            // Replaced Customers = _customerRepo.GetAll() 
+            var customers = _customerRepo.GetAll().AsEnumerable();
+
+            //Search: name, contact person or email contains the text (ignores upper/lower case)
+            if (!string.IsNullOrWhiteSpace(Search))
+            {
+                customers = customers.Where(c =>
+                    (c.Name ?? "").Contains(Search, StringComparison.OrdinalIgnoreCase) ||
+                    (c.ContactPerson ?? "").Contains(Search, StringComparison.OrdinalIgnoreCase) ||
+                    (c.Email ?? "").Contains(Search, StringComparison.OrdinalIgnoreCase));
+            }
+
+            // Sort by name A-Å or Å-A
+            var danish = StringComparer.Create(CultureInfo.GetCultureInfo("da-DK"), ignoreCase: true);
+            Customers = (SortDirection == "asc"
+                    ? customers.OrderBy(c => c.Name, danish)
+                    : customers.OrderByDescending(c => c.Name, danish))
+                .ToList();
         }
+
 
         // CreateCustomer()
         public IActionResult OnPostCreateCustomer()
@@ -102,7 +131,8 @@ namespace BorumProjektstyring.Pages
         // Used when create customer fails and shows form again instead of user loosing everything
         private IActionResult ShowFormAgain()
         {
-            Customers = _customerRepo.GetAll();
+            // Updated with OrderBy() so the list is sorted after a validation error
+            Customers = _customerRepo.GetAll().OrderBy(c => c.Name).ToList();
             ShowCreateModal = true;   // reopen the pop-up with the error
             return Page();
         }

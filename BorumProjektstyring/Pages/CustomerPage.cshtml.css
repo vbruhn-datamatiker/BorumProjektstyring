@@ -223,3 +223,12 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* customer SEARCH*/
+
+.customer-search {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    margin-bottom: .75rem;
+}

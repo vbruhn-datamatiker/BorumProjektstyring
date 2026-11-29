@@ -102,9 +102,28 @@
             </section>
             }
 
+        @* ---=== CUSTOMER SEARCH AND FILTER ===---*@
+
+        @* Filter by search *@
+        <form method="get" class="customer-search">
+
+            @* Search field *@
+            <label class="visually-hidden" for="customer-search">Søg</label>
+            <input id="customer-search" name="search" class="search-input" type="search" value="@Model.Search" placeholder="Søg efter kunde..." />
+
+            <input type="hidden" name="sortDirection" value="@Model.SortDirection" />
+
+            @* Search and filter buttons *@
+            <button class="button button-light" type="submit">Søg</button>
+            <a class="button button-light" href="@Url.Page("/CustomerPage", new { search = Model.Search, sortDirection = Model.NextSortDirection })">
+                Navn @(Model.SortDirection == "asc" ? "↓ A–Å" : "↑ Å–A")
+            </a>
+            <a class="button button-light" href="@Url.Page("/CustomerPage")">Nulstil</a>
+        </form>
+
         @* ---=== CUSTOMER LIST ===--- *@
         <div id="customer-list">
-            @foreach (var c in Model.Customers.OrderBy(c => c.Name))
+            @foreach (var c in Model.Customers)
             {
                 <section class="customer-summary">
                     <div class="customer-primary">
