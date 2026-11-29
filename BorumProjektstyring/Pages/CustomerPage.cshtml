@@ -49,44 +49,44 @@
 
                             @* NEW CUSTOMER NAME *@
                             <div class="customer-form-field">
-                                <label asp-for="NewCustomer.Name">Kundenavn</label> @* asp-for keeps what was typed if there is an error*@
-                                <input asp-for="NewCustomer.Name" class="form-control" required maxlength="150" />
-                                <span asp-validation-for="NewCustomer.Name" class="text-danger"></span> @* asp-validation-for shows exception message under the right field*@
+                                <label asp-for="Name">Kundenavn</label> @* asp-for keeps what was typed if there is an error*@
+                                <input asp-for="Name" class="form-control" required maxlength="150" />
+                                <span asp-validation-for="Name" class="text-danger"></span> @* asp-validation-for shows exception message under the right field*@
                             </div>
 
                             @* CONTACT PERSON *@
                             <div class="customer-form-field">
-                                <label asp-for="NewCustomer.ContactPerson">Kontaktperson</label>
-                                <input asp-for="NewCustomer.ContactPerson" class="form-control" maxlength="150" required />
-                                <span asp-validation-for="NewCustomer.ContactPerson" class="text-danger"></span>
+                                <label asp-for="ContactPerson">Kontaktperson</label>
+                                <input asp-for="ContactPerson" class="form-control" maxlength="150" required />
+                                <span asp-validation-for="ContactPerson" class="text-danger"></span>
                             </div>
 
                             @* EMAIL *@
                             <div class="customer-form-field">
-                                <label asp-for="NewCustomer.Email">Email</label>
-                                <input asp-for="NewCustomer.Email" class="form-control" type="email" maxlength="256" required />
-                                <span asp-validation-for="NewCustomer.Email" class="text-danger"></span>
+                                <label asp-for="Email">Email</label>
+                                <input asp-for="Email" class="form-control" type="email" maxlength="256" required />
+                                <span asp-validation-for="Email" class="text-danger"></span>
                             </div>
 
                             @* PHONE *@
                             <div class="customer-form-field">
-                                <label asp-for="NewCustomer.Phone">Telefon</label>
-                                <input asp-for="NewCustomer.Phone" class="form-control" type="tel" maxlength="50" required />
-                                <span asp-validation-for="NewCustomer.Phone" class="text-danger"></span>
+                                <label asp-for="Phone">Telefon</label>
+                                <input asp-for="Phone" class="form-control" type="tel" maxlength="50" required />
+                                <span asp-validation-for="Phone" class="text-danger"></span>
                             </div>
 
                             @* WEBSITE *@
                             <div class="customer-form-field">
-                                <label asp-for="NewCustomer.Website">Hjemmeside</label>
-                                <input asp-for="NewCustomer.Website" class="form-control" maxlength="25" required />
-                                <span asp-validation-for="NewCustomer.Website" class="text-danger"></span>
+                                <label asp-for="Website">Hjemmeside</label>
+                                <input asp-for="Website" class="form-control" maxlength="25" required />
+                                <span asp-validation-for="Website" class="text-danger"></span>
                             </div>
 
                             @* OWNER ID *@
                             <div class="customer-form-field">
-                                <label asp-for="NewCustomer.OwnerId">Ansvarlig-ID</label>
-                                <input asp-for="NewCustomer.OwnerId" class="form-control" type="number" min="1" required />
-                                <span asp-validation-for="NewCustomer.OwnerId" class="text-danger"></span>
+                                <label asp-for="OwnerId">Ansvarlig-ID</label>
+                                <input asp-for="OwnerId" class="form-control" type="number" min="1" required />
+                                <span asp-validation-for="OwnerId" class="text-danger"></span>
                             </div>
 
    

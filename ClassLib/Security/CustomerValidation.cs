@@ -32,8 +32,8 @@ public partial class Customer
 
         if (!string.IsNullOrWhiteSpace(Phone))
         {
-            if (Phone.Length > 50)
-                throw new ArgumentException("Telefon nr. må ikke overskride 50 tegn.", nameof(Phone));
+            if (Phone.Length > 20)
+                throw new ArgumentException("Telefon nr. må ikke overskride 20 tegn.", nameof(Phone));
             if (!Regex.IsMatch(Phone, @"^\+?[0-9 \-]{8,}$"))
                 throw new ArgumentException("Telefon nr. må kun indeholde tal, mellemrum, + og - (mindst 8 tegn).", nameof(Phone));
         }
