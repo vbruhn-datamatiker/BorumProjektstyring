@@ -1,39 +1,16 @@
-﻿@page
+﻿@*@page "{taskId:int} sørger for at binde den specifikke tasks' id fra url'en som en query string
+for at returnere task'en på brugergrænsefladen*@
+
+@page "{taskId:int}" 
 @model BorumProjektstyring.Pages.TaskDetailsModel
 @{
-    ViewData["Title"] = "Opgave #1 Opgavedetaljer";
+    ViewData["Title"] = "Opgavedetaljer";
 }
 
-@*TODO ÆNDRE TITLEN PÅ SIDEN TIL AT HENTE OPGAVEID'en *@
+<link rel="stylesheet" href="~/taskdetails.css" asp-append-version="true" />
 
-<link rel="stylesheet" href="~/css/task.css" asp-append-version="true" />
-
-<div class="task-screen">
-    <aside class="task-sidebar">
-        <div class="task-brand">ARBEJDSRUM</div>
-        <button class="workspace-select">Acme arbejdsrum <span>⌄</span></button>
-        <p class="task-nav-title">ARBEJDE</p>
-        <ul class="task-nav">
-            <li>Kunder</li>
-            <li>Projekter</li>
-            <li class="active">Opgaver</li>
-            <li>Tidsregistreringer</li>
-        </ul>
-        <p class="task-nav-title">KARTOTEK</p>
-        <ul class="task-nav">
-            <li>Lokationer</li>
-            <li>Brugere</li>
-            <li>Fravær</li>
-        </ul>
-        <p class="task-nav-title">AKTUEL KUNDE</p>
-        <ul class="task-nav">
-            <li>Acme Industries</li>
-            <li>Kontoretablering</li>
-        </ul>
-        <div class="task-support">Hjælp og support<br><strong>Alex Morgan · Konto</strong></div>
-    </aside>
-
-    <section class="task-content">
+<div class="task-page">
+    <div class="task-content">
         <header class="task-topbar">
             <div class="breadcrumbs">Kunder <span>/</span> Acme Industries <span>/</span> Kontoretablering <span>/</span> Registrering</div>
             <input class="search-box" type="text" placeholder="Søg i kunder, projekter og opgaver..." />
@@ -73,18 +50,84 @@
                                 Husk fx en dropdown-menu for status!
                             *@
 
-                        </div><div class="small-actions">
-                            <form method="post" asp-page-handler="Update">
-                                <input type="hidden" asp-for="TaskId" />
-                                <button type="submit" class="outline-button">Redigér opgave</button>
-                            </form>
+                            <a class="outline-button"
+                                asp-page="/TaskDetails"
+                                asp-route-taskId="@Model.TaskId"
+                                asp-route-showUpdateForm="true">
+                                Redigér opgave
+                            </a>
+
+                            @if (Model.ShowUpdateForm)
+{
+    <section class="task-panel update-task-panel" aria-labelledby="updateTaskHeading">
+        <div class="task-panel-inner">
+            <h2 id="updateTaskHeading">Redigér opgave</h2>
+
+            <form method="post" asp-page-handler="UpdateTask">
+                <input type="hidden" asp-for="TaskId" />
+
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="form-group">
+                    <label asp-for="Type"></label>
+                    <input asp-for="Type" class="form-control" />
+                    <span asp-validation-for="Type" class="text-danger"></span>
+                </div>
+
+                @*TODO HVilke statuser kan en bruger vælge på dansk?*@
+                <div class="form-group">
+                    <label asp-for="Status"></label>
+                    <select asp-for="Status" class="form-control">
+                        <option value="">Vælg status</option>
+                        <option value="Ikke startet">Ikke startet</option>
+                        <option value="I gang">I gang</option>
+                        <option value="Afsluttet">Afsluttet</option>
+                    </select>
+                    <span asp-validation-for="Status" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="DepartmentId"></label>
+                    <input asp-for="DepartmentId" class="form-control" type="number" min="1" />
+                    <span asp-validation-for="DepartmentId" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="LocationAddress"></label>
+                    <input asp-for="LocationAddress" class="form-control" />
+                    <span asp-validation-for="LocationAddress" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="PostalCode"></label>
+                    <input asp-for="PostalCode" class="form-control" inputmode="numeric" />
+                    <span asp-validation-for="PostalCode" class="text-danger"></span>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="dark-button">
+                        Gem ændringer
+                    </button>
+
+                    <a class="outline-button"
+                       asp-page="/TaskDetails"
+                       asp-route-taskId="@Model.TaskId">
+                        Annuller
+                    </a>
+                </div>
+            </form>
+        </div>
+    </section>
+}
 
 
-                            <form method="post" asp-page-handler="Delete">
+                            <form method="post" asp-page-handler="DeleteTask">
                                 <input type="hidden" asp-for="TaskId" />
                                 <button type="submit" class="outline-button">Slet opgave</button>
                             </form>
                         </div></div>
+
+
                         <div class="details-grid">
 
                             <div><span class="detail-label">Status</span>
@@ -144,5 +187,5 @@
                                             <div class="project-footer">Projekt #204 · Kontoretablering</div></aside>
             </div>
         </main>
-    </section>
+    </div>
 </div>
