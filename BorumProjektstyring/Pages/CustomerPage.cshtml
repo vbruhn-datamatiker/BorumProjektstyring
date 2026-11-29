@@ -24,18 +24,16 @@
     <main class="customer-content">
         <section class="customer-heading">
             <h1>Alle Kunder</h1>
-            @* ---=== Create customer button ===--- *@
-            <button class="button button-dark" type="button"
-                    data-bs-toggle="modal" data-bs-target="#createCustomerModal">
+            @* ---=== Create customer "button" ===--- *@
+            <a class="button button-dark" href="@Url.Page("/CustomerPage", new { showCreateModal = true })">
                 <span aria-hidden="true">＋</span> Opret ny kunde
-            </button>
+            </a>
         </section>
 
         @* ---=== Create customer forms ===--- *@
-        <div class="modal fade customer-modal" id="createCustomerModal" tabindex="-1"
-             aria-labelledby="createCustomerModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
+        @if (Model.ShowCreateModal)
+        {
+            <section class="panel customer-modal" aria-labelledby="createCustomerModalLabel">
                     @* FORM-START: form method="post" asp-page-handler="CreateCustomer" *@
                     <form method="post" asp-page-handler="CreateCustomer">
                     <div class="modal-header">
@@ -43,7 +41,7 @@
                             <p class="eyebrow">Kunder</p>
                             <h2 class="modal-title" id="createCustomerModalLabel">Opret ny kunde</h2>
                         </div>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Luk"></button>
+                        
                     </div>
                     <div class="modal-body customer-form">
                         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
@@ -94,16 +92,15 @@
    
 
                     </div>
-                    @* Cancel and submit buttons for create customer *@
+                    @* Cancel and submit for create customer *@
                     <div class="modal-footer">
-                        <button type="button" class="button button-light" data-bs-dismiss="modal">Annuller</button>
+                        <a class="button button-light" href="@Url.Page("/CustomerPage")">Annuller</a>
                         <button type="submit" class="button button-dark">Opret kunde</button>
                     </div>
                     @* FORM-END *@
                     </form>
-                </div>
-            </div>
-        </div>
+            </section>
+            }
 
         @* ---=== CUSTOMER LIST ===--- *@
         <div id="customer-list">
@@ -127,12 +124,3 @@
         </div>
     </main>
 </div>
-
-@section Scripts {
-    @if (Model.ShowCreateModal)
-    {
-        <script>
-        new bootstrap.Modal(document.getElementById("createCustomerModal")).show();
-        </script>
-    }
-}

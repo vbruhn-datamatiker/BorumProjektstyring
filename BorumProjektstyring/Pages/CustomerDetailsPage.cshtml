@@ -1,4 +1,7 @@
-﻿@page "{id:int}"
+﻿@* Binds URL to a specific customer id, name must match parameter int id. :int means only accept numbers
+e.g /customerDetailsPage/abc gives a 404
+*@
+@page "{id:int}"
 @model BorumProjektstyring.Pages.CustomerDetailsPageModel
 @{
     ViewData["Title"] = Model.Customer.Name;

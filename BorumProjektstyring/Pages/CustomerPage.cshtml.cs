@@ -17,9 +17,10 @@ namespace BorumProjektstyring.Pages
 
         public bool ShowCreateModal { get; private set; }
 
-        public void OnGet()
+        public void OnGet(bool showCreateModal = false)
         {
             Customers = _customerRepo.GetAll();
+            ShowCreateModal = showCreateModal; // true when URL has ?showCreateModal=true
         }
 
         // CreateCustomer()
