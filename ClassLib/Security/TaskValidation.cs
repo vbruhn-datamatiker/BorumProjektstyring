@@ -1,0 +1,12 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace ClassLib.Security
+{
+    public partial class Task
+    {
+
+        //TODO lav validation!
+    }
+}
