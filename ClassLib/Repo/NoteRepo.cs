@@ -1,0 +1,58 @@
+﻿using ClassLib.Interface;
+using ClassLib.Model;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace ClassLib.Repo
+{
+    internal class NoteRepo : IRepo<Note>
+    {
+        private BorumBygDBContext _context;
+
+        public NoteRepo()
+        {
+            _context = new BorumBygDBContext();
+        }
+
+        public Note Add(Note entity)
+        {
+            // Calls validation before note is created
+            //entity.Validate();
+            _context.Notes.Add(entity);
+            _context.SaveChanges();
+            return entity;
+
+        }
+
+        public Note Delete(int id)
+        {
+            var note = _context.Notes.Find(id);
+            _context.Notes.Remove(note);
+            _context.SaveChanges();
+            return note;
+        }
+
+        public List<Note> GetAll()
+        {
+            return _context.Notes.ToList();
+        }
+
+        public Note? GetById(int id)
+        {
+            return _context.Notes.Find(id);
+        }
+
+        public Note Update(Note entity, int id)
+        {
+            var note = GetById(id);
+            if (note != null)
+            {
+                _context.Entry(note).CurrentValues.SetValues(entity);
+                _context.SaveChanges();
+            }
+            return entity;
+        }
+
+    }
+}

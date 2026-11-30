@@ -19,24 +19,24 @@
             <nav aria-label="Primær navigation">
                 <h2>Arbejde</h2>
                 <ul class="navbar-nav">
-                    <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/CustomerPage">Kunder</a></li>
-                    <li class="nav-item"><a class="nav-link @(Context.Request.Path.StartsWithSegments("/ProjectPage") ? "active" : "")" asp-area="" asp-page="/ProjectPage">Projekter</a></li>
-                    <li class="nav-item"><a class="nav-link @(Context.Request.Path.StartsWithSegments("/TaskDetails") || Context.Request.Path.StartsWithSegments("/Opgaver") ? "active" : "")" asp-area="" asp-page="/Opgaver/Index">Opgaver</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Kunder">Kunder</a></li>
+                    <li class="nav-item"><a class="nav-link @(Context.Request.Path.StartsWithSegments("/Projekter") ? "active" : "")" asp-area="" asp-page="/Projekter">Projekter</a></li>                   
                     <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Tidsregistrering/Index">Tidsregistreringer</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Ugeseddel/Index">Ugeseddel</a></li>
                 </ul>
                 <hr />
-                <h2>Kartotek</h2>
+                <h2>Admin</h2>
                 <ul class="navbar-nav">
-                    <li class="nav-item"><a class="nav-link" href="#">Lokationer</a></li>
                     <li class="nav-item"><a class="nav-link" href="#">Brugere</a></li>
                     <li class="nav-item"><a class="nav-link" href="#">Fravær</a></li>
                 </ul>
             </nav>
-            <section class="sidebar-customer">
+            @* TODO: Make the sidebar a separate component, so we can reuse it in other pages. For example, the Profile page should also have the same sidebar. *@
+@*             <section class="sidebar-customer">
                 <h2>Aktuel kunde</h2>
                 <strong>Acme Industries</strong>
                 <span>Kontoretablering</span>
-            </section>
+            </section> *@
             <footer class="sidebar-footer">
                 <a href="#">Hjælp og support</a>
                 <span>Alex Morgan <span aria-hidden="true">·</span> Konto</span>

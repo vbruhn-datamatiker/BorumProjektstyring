@@ -8,7 +8,7 @@ using System.Globalization;   // add at the top, for the Danish sort (æ, ø, å
 
 namespace BorumProjektstyring.Pages
 {
-    public class CustomerPageModel : PageModel
+    public class KunderModel : PageModel
     {
         private readonly CustomerRepo _customerRepo = new CustomerRepo();
 
@@ -109,10 +109,12 @@ namespace BorumProjektstyring.Pages
                 OwnerId = OwnerId
             };
 
+
+
             try
             {
                 _customerRepo.Add(newCustomer);
-                return RedirectToPage("/CustomerPage"); // Redirect after save means the page won't create the customer twice
+                return RedirectToPage("/Kunder"); // Redirect after save means the page won't create the customer twice
             }
             catch (ArgumentException ex)
             {

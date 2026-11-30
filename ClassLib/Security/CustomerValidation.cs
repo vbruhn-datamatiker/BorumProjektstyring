@@ -1,7 +1,8 @@
-﻿using System;
+﻿using Microsoft.Graph.Models;
+using System;
 using System.Collections.Generic;
-using System.Text;
 using System.Net.Mail;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace ClassLib.Model;
@@ -9,7 +10,7 @@ namespace ClassLib.Model;
 // Partial class customer - if we re-scaffold from the database, customer.cs gets overwritten
 // To the rest of the program, it is one customer
 // This way, we can add our own code in a second file which will never be overwritten
-public partial class Customer 
+public partial class Customer
 {
     /// <summary>Throws ArgumentException if a property is invalid.</summary>
     public void Validate()
@@ -45,3 +46,4 @@ public partial class Customer
             throw new ArgumentException("Ansvarlig-ID skal være et positivt tal.", nameof(OwnerId));
     }
 }
+

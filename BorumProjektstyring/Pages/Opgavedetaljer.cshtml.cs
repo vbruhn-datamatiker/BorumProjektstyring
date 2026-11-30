@@ -7,14 +7,14 @@ using System.ComponentModel.DataAnnotations;
 
 namespace BorumProjektstyring.Pages
 {
-    public class TaskDetailsModel : PageModel
+    public class Opgavedetaljer : PageModel
     {
 
         private readonly VwTaskWithInfoRepo _viewRepo;
 
         private readonly TaskRepo _taskRepo;
 
-        public TaskDetailsModel(VwTaskWithInfoRepo viewRepo, TaskRepo taskRepo)
+        public Opgavedetaljer(VwTaskWithInfoRepo viewRepo, TaskRepo taskRepo)
         {
             _viewRepo = viewRepo;
             _taskRepo = taskRepo;

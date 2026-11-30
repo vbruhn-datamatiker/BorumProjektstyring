@@ -6,13 +6,13 @@ using System.Globalization;
 
 namespace BorumProjektstyring.Pages;
 
-public class ProjectPageModel : PageModel
+public class ProjekterModel : PageModel
 {
     private readonly ProjectRepo _projectRepo;
     private readonly UserRepo _userRepo;
 
 
-    public ProjectPageModel(ProjectRepo projectRepo, UserRepo userRepo)
+    public ProjekterModel(ProjectRepo projectRepo, UserRepo userRepo)
     {
         _projectRepo = projectRepo;
         _userRepo = userRepo;
@@ -92,6 +92,7 @@ public class ProjectPageModel : PageModel
             UserId = userId
         };
 
+       
         _projectRepo.Add(newProject);
 
         return RedirectToPage("/ProjectPage");

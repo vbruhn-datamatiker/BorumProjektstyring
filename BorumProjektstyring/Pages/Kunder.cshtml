@@ -1,5 +1,5 @@
 ﻿@page
-@model BorumProjektstyring.Pages.CustomerPageModel
+@model BorumProjektstyring.Pages.KunderModel
 @{
     ViewData["Title"] = "Kunder";
 }
@@ -7,7 +7,7 @@
 <div class="customer-page">
     <header class="topbar">
         <nav class="breadcrumbs" aria-label="Brødkrummesti">
-            <a asp-page="/CustomerPage">Kunder</a>
+            <a asp-page="/Kunder">Kunder</a>
         </nav>
 
         @* Copied the whole <div class="topbar-actions"> ... </div> from ProjectPage.cshtml here (search, Log ud, Profil, avatar) *@
@@ -25,7 +25,7 @@
         <section class="customer-heading">
             <h1>Alle Kunder</h1>
             @* ---=== Create customer "button" ===--- *@
-            <a class="button button-dark" href="@Url.Page("/CustomerPage", new { showCreateModal = true })">
+            <a class="button button-dark" href="@Url.Page("/Kunder", new { showCreateModal = true })">
                 <span aria-hidden="true">＋</span> Opret ny kunde
             </a>
         </section>
@@ -94,7 +94,7 @@
                     </div>
                     @* Cancel and submit for create customer *@
                     <div class="modal-footer">
-                        <a class="button button-light" href="@Url.Page("/CustomerPage")">Annuller</a>
+                        <a class="button button-light" href="@Url.Page("/Kunder")">Annuller</a>
                         <button type="submit" class="button button-dark">Opret kunde</button>
                     </div>
                     @* FORM-END *@
@@ -115,10 +115,10 @@
 
             @* Search and filter buttons *@
             <button class="button button-light" type="submit">Søg</button>
-            <a class="button button-light" href="@Url.Page("/CustomerPage", new { search = Model.Search, sortDirection = Model.NextSortDirection })">
+            <a class="button button-light" href="@Url.Page("/Kunder", new { search = Model.Search, sortDirection = Model.NextSortDirection })">
                 Navn @(Model.SortDirection == "asc" ? "↓ A–Å" : "↑ Å–A")
             </a>
-            <a class="button button-light" href="@Url.Page("/CustomerPage")">Nulstil</a>
+            <a class="button button-light" href="@Url.Page("/Kunder")">Nulstil</a>
         </form>
 
         @* ---=== CUSTOMER LIST ===--- *@
