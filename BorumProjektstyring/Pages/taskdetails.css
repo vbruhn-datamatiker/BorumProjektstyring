@@ -30,7 +30,7 @@
 .task-support { position: absolute; bottom: 18px; width: 150px; padding-top: 18px; border-top: 1px solid #d8d8d8; line-height: 2.5; }
 .task-support strong { font-size: 11px; }
 
-.task-content { min-width: 700px; flex: 1; background: #fff; }
+.task-content { width: 100%; min-width: 0; background: #fff; }
 .task-topbar { height: 54px; display: flex; align-items: center; gap: 5px; padding: 0 24px; border-bottom: 1px solid #ddd; color: #555; }
 .breadcrumbs { flex: 1; font-size: 10px; }
 .breadcrumbs span { margin: 0 5px; color: #aaa; }
@@ -38,7 +38,7 @@
 .profile-button { width: 130px; }
 .login-button { width: 68px; }
 .user-icon { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin-left: 5px; border: 1px solid #b6bec7; border-radius: 50%; color: #697684; background: #e6eaee; font-size: 15px; }
-.task-main { max-width: 900px; margin: 0 auto; padding: 18px 24px 30px; }
+.task-main { width: 100%; max-width: none; margin: 0; padding: 18px 24px 30px; }
 .task-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 29px; }
 .task-heading h1 { margin: 0 0 5px; font-size: 22px; }
 .task-heading p { margin: 0; color: #888; font-size: 11px; }
@@ -89,4 +89,10 @@
     .task-main { padding-left: 15px; padding-right: 15px; }
     .task-topbar { padding: 0 15px; }
     .map-placeholder { margin-left: 20px; }
+}
+
+.task-page {
+    width: 100%;
+    min-height: 100%;
+    margin: -2rem;
 }

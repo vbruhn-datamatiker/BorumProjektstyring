@@ -56,13 +56,15 @@ namespace ClassLib.Repo
         {
             var taskToDelete = _dbContext.Tasks.Find(id);
 
-                     
-                _dbContext.Tasks.Remove(taskToDelete);
-                _dbContext.SaveChanges();
-
-            if(taskToDelete == null)
-            { throw new ArgumentNullException($"Error. A task with id {id} does not exist.");
+            if (taskToDelete == null)
+            {
+                throw new KeyNotFoundException($"Error. A task with id {id} does not exist.");
             }
+
+
+            _dbContext.Tasks.Remove(taskToDelete);
+                _dbContext.SaveChanges();
+                    
 
                 return taskToDelete;
             
