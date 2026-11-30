@@ -39,7 +39,7 @@
             
             <div class="heading-actions">
                 <button class="button button-light" type="button">Rediger projekt</button>
-                <a class="button button-dark" asp-page="/ProjectPage" asp-route-showCreateForm="true"><span aria-hidden="true">＋</span> Nyt projekt</a>
+                <a class="button button-dark" asp-page="/Projekter" asp-route-showCreateForm="true"><span aria-hidden="true">＋</span> Nyt projekt</a>
             </div>
         </section>
 
@@ -88,7 +88,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <a class="button button-light" asp-page="/ProjectPage">Annuller</a>
+                        <a class="button button-light" asp-page="/Projekter">Annuller</a>
                         <button type="submit" class="button button-dark">Opret projekt</button>
                     </div>
                 </form>
@@ -149,7 +149,7 @@
                             }
                             <button class="button button-light" type="submit">Filtrer</button>
                             <a class="sort-button"
-                               asp-page="/ProjectPage"
+                               asp-page="/Projekter"
                                asp-route-typeFilter="@Model.TypeFilter"
                                asp-route-assigneeFilter="@Model.AssigneeFilter"
                                asp-route-customerFilter="@Model.CustomerFilter"
@@ -182,7 +182,7 @@
                                     <tr class="@(Model.SelectedProject?.ProjectId == project.ProjectId ? "selected-row" : null)">
                                         <td>
                                             <a class="project-select-button"
-                                               asp-page="/ProjectPage"
+                                               asp-page="/Projekter"
                                                asp-route-typeFilter="@Model.TypeFilter"
                                                asp-route-assigneeFilter="@Model.AssigneeFilter"
                                                asp-route-customerFilter="@Model.CustomerFilter"

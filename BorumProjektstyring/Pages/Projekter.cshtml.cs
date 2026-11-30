@@ -95,7 +95,7 @@ public class ProjekterModel : PageModel
        
         _projectRepo.Add(newProject);
 
-        return RedirectToPage("/ProjectPage");
+        return RedirectToPage("/Projekter");
     }
 
     public IActionResult OnPostDelete()
@@ -106,6 +106,6 @@ public class ProjekterModel : PageModel
         }
 
         _projectRepo.Delete(ProjectId);
-        return RedirectToPage("/ProjectPage");
+        return RedirectToPage("/Projekter");
     }
 }

@@ -11,9 +11,9 @@ namespace ClassLib.Repo
     {
 
         private BorumBygDBContext _context;
-        public ProjectRepo(BorumBygDBContext context)
+        public ProjectRepo()
         {
-            _context = context;
+            _context = new BorumBygDBContext();
         }
 
         public Project Add(Project entity)
