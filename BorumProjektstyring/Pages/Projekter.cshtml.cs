@@ -2,6 +2,8 @@ using ClassLib.Model;
 using ClassLib.Repo;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 
 namespace BorumProjektstyring.Pages;
@@ -21,6 +23,31 @@ public class ProjekterModel : PageModel
     [BindProperty]
     public int ProjectId { get; set; }
 
+    [BindProperty]
+    [Required(ErrorMessage = "Projektnavnet skal udfyldes.")]
+    [RegularExpression(@"^[\p{L}][\p{L}\s\-']*$", ErrorMessage ="Titel på projekt skal starte med et bokstav")]
+    [StringLength(300, ErrorMessage ="Navnet må ikke fylde mere end 300 tegn.")]
+    public string ProjectTitle { get; set; } = string.Empty;
+
+    [BindProperty]
+    [Required(ErrorMessage = "Projekttype skal udfyldes.")]
+    public string Type { get; set; } = string.Empty;
+
+    [BindProperty]
+    [Required(ErrorMessage = "Startdato skal udfyldes.")]
+    public DateTime? StartDate { get; set; }
+
+    [BindProperty]
+    public string History { get; set; } = string.Empty;
+
+    [BindProperty]
+    [Range(1, int.MaxValue, ErrorMessage = "Projekt kan ikke oprettes uden en kunde tilvalgt.")]
+    public int CustomerId { get; set; }
+
+    [BindProperty]
+    [Range(1, int.MaxValue, ErrorMessage = "Der skal tilvælges en ansvarlig på projektet.")]
+    public int OwnerUserId { get; set; }
+
     public List<Project> AllProjects { get; private set; } = new();
     public List<Project> Projects { get; private set; } = new();
     public List<User> Users { get; private set; } = new();
@@ -29,11 +56,13 @@ public class ProjekterModel : PageModel
     public string TypeFilter { get; private set; } = string.Empty;
     public string AssigneeFilter { get; private set; } = string.Empty;
     public string CustomerFilter { get; private set; } = string.Empty;
+
+    // Properties for filtering
+
     public string SortDirection { get; private set; } = "desc";
     public string NextSortDirection => SortDirection == "asc" ? "desc" : "asc";
     public bool ShowCreateForm { get; private set; }
 
-    // Find out, why do OnGet() take parameter in the formel parameterlist?
     public void OnGet(
         string? typeFilter,
         string? assigneeFilter,
@@ -42,17 +71,27 @@ public class ProjekterModel : PageModel
         int? selectedProjectId,
         bool showCreateForm = false)
     {
+
+        // Gets the data from the database / repos
         AllProjects = _projectRepo.GetAll();
         Users = _userRepo.GetAll();
+
+        // Stores incomming filtervalues in the page properties so UI can remember what was selected
+        // if a filter is null, it defaults to an empty string to avoid null reference
         TypeFilter = typeFilter ?? string.Empty;
         AssigneeFilter = assigneeFilter ?? string.Empty;
         CustomerFilter = customerFilter ?? string.Empty;
+
+        // Sets the Sort direction 
         SortDirection = string.Equals(sortDirection, "asc", StringComparison.OrdinalIgnoreCase) ? "asc" : "desc";
+
+        // Looks if the "CreateFrom" should be visible or hidden 
         ShowCreateForm = showCreateForm;
         SelectedProject = selectedProjectId.HasValue
             ? AllProjects.FirstOrDefault(project => project.ProjectId == selectedProjectId.Value)
             : null;
 
+        // Starts building the filtered query from the full list of projects.
         var filteredProjects = AllProjects.AsEnumerable();
         if (!string.IsNullOrWhiteSpace(TypeFilter))
         {
@@ -80,22 +119,49 @@ public class ProjekterModel : PageModel
             .ToList();
     }
 
-    public IActionResult OnPostCreateProject(string projectTitle, string type, DateTime startDate, string history, int customerId, int userId)
+    public IActionResult OnPostCreateProject()
     {
+        if (!ModelState.IsValid)
+        {
+            return ShowFormAgain();
+        }
+
         var newProject = new Project
         {
-            ProjectTitle = projectTitle,
-            Type = type,
-            StartDate = startDate,
-            History = history,
-            CustomerId = customerId,
-            OwnerUserId = userId
+            ProjectTitle = ProjectTitle,
+            Type = Type,
+            StartDate = StartDate!.Value,
+            History = History,
+            CustomerId = CustomerId,
+            OwnerUserId = OwnerUserId
         };
 
-       
-        _projectRepo.Add(newProject);
+        try
+        {
+            _projectRepo.Add(newProject);
+            return RedirectToPage("/Projekter");
+        }
+        catch (ArgumentException ex)
+        {
+            ModelState.AddModelError(ex.ParamName ?? string.Empty, ex.Message);
+        }
+        catch (DbUpdateException)
+        {
+            ModelState.AddModelError(string.Empty, "Projektet kunne ikke oprettes. Kontrollér Kunde-ID og ansvarlig.");
+            
+        }
+        return ShowFormAgain();
+    }
 
-        return RedirectToPage("/Projekter");
+    private IActionResult ShowFormAgain()
+    {
+        AllProjects = _projectRepo.GetAll();
+        Projects = AllProjects
+            .OrderByDescending(project => project.ProjectTitle, StringComparer.Create(CultureInfo.GetCultureInfo("da-DK"), ignoreCase: true))
+            .ToList();
+        Users = _userRepo.GetAll();
+        ShowCreateForm = true;
+        return Page();
     }
 
     public IActionResult OnPostDelete()

@@ -12,12 +12,6 @@
 
            @*--TODO Add Status to base class and database*@
 
-        
-
-        
-
-
-      
    
         </nav>
         <div class="topbar-actions">
@@ -47,6 +41,7 @@
         {
             <section class="panel project-modal" aria-labelledby="createProjectHeading">
                 <form method="post" asp-page-handler="CreateProject">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                     <div class="modal-header">
                         <div>
                             <p class="eyebrow">Projekter</p>
@@ -55,35 +50,40 @@
                     </div>
                     <div class="modal-body project-form">
                         <div class="project-form-field">
-                            <label for="newProjectTitle">Projektnavn</label>
-                            <input id="newProjectTitle" name="projectTitle" type="text" class="form-control" required />
+                            <label asp-for="ProjectTitle">Projektnavn</label>
+                            <input asp-for="ProjectTitle" class="form-control" />
+                            <span asp-validation-for="ProjectTitle" class="text-danger"></span>
                         </div>
                         <div class="project-form-field">
-                            <label for="newProjectType">Type</label>
-                            <input id="newProjectType" name="type" type="text" class="form-control" required />
+                            <label asp-for="Type">Type</label>
+                            <input asp-for="Type" class="form-control" />
+                            <span asp-validation-for="Type" class="text-danger"></span>
                         </div>
                         <div class="project-form-field">
-                            <label for="newProjectStartDate">Startdato</label>
-                            <input id="newProjectStartDate" name="startDate" type="date" class="form-control" required />
+                            <label asp-for="StartDate">Startdato</label>
+                            <input asp-for="StartDate" type="date" class="form-control" />
+                            <span asp-validation-for="StartDate" class="text-danger"></span>
                         </div>
                         <div class="project-form-field">
-                            <label for="newProjectHistory">Historik</label>
-                            <textarea id="newProjectHistory" name="history" class="form-control" rows="3"></textarea>
+                            <label asp-for="History">Historik</label>
+                            <textarea asp-for="History" class="form-control" rows="3"></textarea>
                         </div>
                         <div class="project-form-row">
                             <div class="project-form-field">
-                                <label for="newProjectCustomerId">Kunde-ID</label>
-                                <input id="newProjectCustomerId" name="customerId" type="number" class="form-control" min="1" required />
+                                <label asp-for="CustomerId">Kunde-ID</label>
+                                <input asp-for="CustomerId" type="number" class="form-control" min="1" />
+                                <span asp-validation-for="CustomerId" class="text-danger"></span>
                             </div>
                             <div class="project-form-field">
-                                <label for="newProjectUserId">Ansvarlig</label>
-                                <select id="newProjectUserId" name="userId" class="form-select" required>
-                                    <option value="">Vælg ansvarlig</option>
+                                <label asp-for="OwnerUserId">Ansvarlig</label>
+                                <select asp-for="OwnerUserId" class="form-select">
+                                    <option value="0">Vælg ansvarlig</option>
                                     @foreach (var user in Model.Users.OrderBy(user => user.Name))
                                     {
                                         <option value="@user.UserId">@user.Name</option>
                                     }
                                 </select>
+                                <span asp-validation-for="OwnerUserId" class="text-danger"></span>
                             </div>
                         </div>
                     </div>
