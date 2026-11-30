@@ -7,6 +7,7 @@
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ugeseddel.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/BorumProjektstyring.styles.css" asp-append-version="true" />
 </head>
 <body>
@@ -22,7 +23,7 @@
                     <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Kunder">Kunder</a></li>
                     <li class="nav-item"><a class="nav-link @(Context.Request.Path.StartsWithSegments("/Projekter") ? "active" : "")" asp-area="" asp-page="/Projekter">Projekter</a></li>                   
                     <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Tidsregistrering/Index">Tidsregistreringer</a></li>
-                    <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Ugeseddel/Index">Ugeseddel</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Ugeseddel">Ugeseddel</a></li>
                 </ul>
                 <hr />
                 <h2>Admin</h2>
@@ -43,6 +44,22 @@
             </footer>
         </aside>
         <div class="main-content">
+            <header class="topbar">
+                <form class="topbar-search" role="search" method="get">
+                    <label class="visually-hidden" for="global-search">Søg i kunder, projekter og opgaver</label>
+                    <input id="global-search" name="q" type="search" placeholder="Søg i kunder, projekter og opgaver..." />
+                </form>
+                <nav class="topbar-actions" aria-label="Brugerhandlinger">
+                <form method="post" asp-page="/Logout" class="logout-form">
+                    <button class="button button-light logout-button">Log ud <span aria-hidden="true">↪</span></button>
+                </form>
+                <form method="post" asp-page="/profile" class="profile-form">
+                    <button class="button button-light profile-button" asp-area="" asp-page="/Profile">Profil</button>
+                    <span class="topbar-user-icon" aria-hidden="true">♙</span>
+                </form>
+                </nav>
+            </header>
+            
             <main role="main" class="pb-3">
                 @RenderBody()
             </main>

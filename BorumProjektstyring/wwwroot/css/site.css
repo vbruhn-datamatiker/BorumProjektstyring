@@ -29,3 +29,41 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+.button {
+    display: inline-flex;
+    min-height: 30px;
+    align-items: center;
+    justify-content: center;
+    gap: .3rem;
+    padding: .35rem .65rem;
+    border: 1px solid #cecece;
+    border-radius: .2rem;
+    font: inherit;
+    font-size: .66rem;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button-light {
+    color: #333;
+    background: #fff;
+}
+
+    .button-light:hover {
+        color: #333;
+        background: #f5f5f5;
+    }
+
+.button-dark {
+    color: #fff;
+    background: #444;
+    border-color: #444;
+}
+
+
+.button-dark:hover {
+     color: #fff;
+     background: #333;
+}

@@ -1,4 +1,563 @@
 ﻿@page
 @model BorumProjektstyring.Pages.UgeseddelModel
-@{
-}
+
+<div class="timesheet-page">
+    <div class="timesheet-breadcrumb" aria-label="Brødkrummer">
+        <span>Arbejdsrum</span>
+        <span aria-hidden="true">/</span>
+        <span>Tidsregistreringer</span>
+    </div>
+
+    <header class="timesheet-header">
+        <h1>Ugeseddel</h1>
+        <p>Registrer timer efter projekt og opgave.</p>
+        <p class="timesheet-input-legend"><span class="legend-regular">Øverste felt</span> Almindelige timer <span class="legend-separator">·</span> <span class="legend-extra">Nederste felt</span> Ekstraarbejde</p>
+    </header>
+
+    <div class="timesheet-table-wrapper">
+        <table class="timesheet-table">
+            <caption>Uge 48 <small>2026</small></caption>
+            <thead>
+                <tr class="day-heading">
+                    <th scope="col" class="task-column"></th>
+                    <th scope="col"><span>Man</span><small>23. nov</small></th>
+                    <th scope="col" class="current-day"><span>Tir</span><small>24. nov</small></th>
+                    <th scope="col"><span>Ons</span><small>25. nov</small></th>
+                    <th scope="col"><span>Tor</span><small>26. nov</small></th>
+                    <th scope="col"><span>Fre</span><small>27. nov</small></th>
+                    <th scope="col"><span>Lør</span><small>28. nov</small></th>
+                    <th scope="col"><span>Søn</span><small>29. nov</small></th>
+                    <th scope="col" class="total-column">Ugetotal</th>
+                </tr>
+                <tr class="daily-total">
+                    <th scope="row">Dagstotaler (Sum 0,00)</th>
+                    <td>0,00</td>
+                    <td class="current-day">0,00</td>
+                    <td>0,00</td>
+                    <td>0,00</td>
+                    <td>0,00</td>
+                    <td>0,00</td>
+                    <td>0,00</td>
+                    <td class="total-column">0,00</td>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="project-row">
+                    <th scope="row"><span class="expand-icon" aria-hidden="true">⌄</span> Flytninghøj - Afd. 18 - 20</th>
+                    <td colspan="7"></td>
+                    <td class="total-column">0,00</td>
+                </tr>
+                <tr class="task-row">
+                    <th scope="row"><span class="star" aria-hidden="true">☆</span> Vinderød Enghavevej 51 - 21.11.2024 - Syn</th>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Mandag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Mandag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td class="current-day">
+                        <div class="hours-inputs">
+                            <input aria-label="Tirsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Tirsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Onsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Onsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Torsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Torsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Fredag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Fredag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Lørdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Lørdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Søndag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Søndag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td class="total-column">0,00</td>
+                </tr>
+                <tr class="task-row">
+                    <th scope="row"><span class="star" aria-hidden="true">☆</span> Vinderød Enghavevej 51 - 21.11.24 - Ekstraarbejde</th>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Mandag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Mandag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td class="current-day">
+                        <div class="hours-inputs">
+                            <input aria-label="Tirsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Tirsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Onsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Onsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Torsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Torsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Fredag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Fredag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Lørdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Lørdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Søndag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Søndag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td class="total-column">0,00</td>
+                </tr>
+                <tr class="task-row">
+                    <th scope="row"><span class="star" aria-hidden="true">☆</span> Snedkervej 4 - 22.10.2024 - Ekstraarbejde</th>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Mandag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Mandag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td class="current-day">
+                        <div class="hours-inputs">
+                            <input aria-label="Tirsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Tirsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Onsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Onsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Torsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Torsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Fredag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Fredag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Lørdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Lørdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Søndag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Søndag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td class="total-column">0,00</td>
+                </tr>
+                <tr class="task-row">
+                    <th scope="row"><span class="star" aria-hidden="true">☆</span> Lathyrusvej 38 - 02.01.2025 - Syn</th>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Mandag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Mandag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td class="current-day">
+                        <div class="hours-inputs">
+                            <input aria-label="Tirsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Tirsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Onsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Onsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Torsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Torsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Fredag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Fredag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Lørdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Lørdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Søndag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Søndag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td class="total-column">0,00</td>
+                </tr>
+                <tr class="task-row">
+                    <th scope="row"><span class="star" aria-hidden="true">☆</span> Lathyrusvej 38 - 02.01.2025 - Ekstraarbejde</th>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Mandag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Mandag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td class="current-day">
+                        <div class="hours-inputs">
+                            <input aria-label="Tirsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Tirsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Onsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Onsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Torsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Torsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Fredag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Fredag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Lørdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Lørdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Søndag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Søndag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td class="total-column">0,00</td>
+                </tr>
+                <tr class="task-row">
+                    <th scope="row"><span class="star" aria-hidden="true">☆</span> Lathyrusvej 98 - 14.02.2025 - Syn</th>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Mandag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Mandag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td class="current-day">
+                        <div class="hours-inputs">
+                            <input aria-label="Tirsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Tirsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Onsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Onsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Torsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Torsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Fredag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Fredag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Lørdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Lørdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Søndag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Søndag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td class="total-column">0,00</td>
+                </tr>
+                <tr class="task-row">
+                    <th scope="row"><span class="star" aria-hidden="true">☆</span> Lathyrusvej 98 - 14.02.2025 - Ekstraarbejde</th>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Mandag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Mandag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td class="current-day">
+                        <div class="hours-inputs">
+                            <input aria-label="Tirsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Tirsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Onsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Onsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Torsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Torsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Fredag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Fredag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Lørdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Lørdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Søndag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Søndag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td class="total-column">0,00</td>
+                </tr>
+                <tr class="task-row">
+                    <th scope="row"><span class="star" aria-hidden="true">☆</span> Lathyrusvej 55 - 15.10.2024 - Ekstraarbejde</th>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Mandag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Mandag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td class="current-day">
+                        <div class="hours-inputs">
+                            <input aria-label="Tirsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Tirsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Onsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Onsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Torsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Torsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Fredag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Fredag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Lørdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Lørdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Søndag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Søndag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td class="total-column">0,00</td>
+                </tr>
+                <tr class="task-row">
+                    <th scope="row"><span class="star" aria-hidden="true">☆</span> Vinderød Enghavevej 121 - 15.01.2025 - Syn</th>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Mandag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Mandag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td class="current-day">
+                        <div class="hours-inputs">
+                            <input aria-label="Tirsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Tirsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Onsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Onsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Torsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Torsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Fredag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Fredag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Lørdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Lørdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Søndag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Søndag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td class="total-column">0,00</td>
+                </tr>
+                <tr class="task-row">
+                    <th scope="row"><span class="star" aria-hidden="true">☆</span> Vinderød Enghavevej 121 - 15.01.2025 - Ekstraarbejde</th>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Mandag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Mandag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td class="current-day">
+                        <div class="hours-inputs">
+                            <input aria-label="Tirsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Tirsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Onsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Onsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Torsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Torsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Fredag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Fredag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Lørdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Lørdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Søndag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Søndag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td class="total-column">0,00</td>
+                </tr>
+                <tr class="task-row">
+                    <th scope="row"><span class="star" aria-hidden="true">☆</span> Vinderød Enghavevej 177 - 04.02.2025 - Syn</th>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Mandag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Mandag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td class="current-day">
+                        <div class="hours-inputs">
+                            <input aria-label="Tirsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Tirsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Onsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Onsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Torsdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Torsdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Fredag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Fredag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Lørdag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Lørdag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td>
+                        <div class="hours-inputs">
+                            <input aria-label="Søndag, almindelige timer" type="text" value="0" />
+                            <input aria-label="Søndag, ekstraarbejde" type="text" value="0" />
+                        </div>
+                    </td>
+                    <td class="total-column">0,00</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="timesheet-approval">
+        <button type="button">Godkend <span aria-hidden="true">♙</span></button>
+    </div>
+</div>
