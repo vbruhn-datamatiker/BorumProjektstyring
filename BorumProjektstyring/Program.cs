@@ -24,6 +24,7 @@ namespace BorumProjektstyring
             builder.Services.AddScoped<CustomerRepo>();
             builder.Services.AddScoped<ProjectRepo>();
             builder.Services.AddScoped<UserRepo>();
+            builder.Services.AddScoped<StatusRepo>();
             IUserAuthRepo userRepo = new UserAuthRepo();
             // We are using scoped because we want a new instance of the repository for each HTTP request.
             // This is important for managing database connections and ensuring that each request has its own context.

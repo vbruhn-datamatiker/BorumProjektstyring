@@ -4,7 +4,11 @@
     ViewData["Title"] = "Projekt";
 }
 
+
 <div class="project-page">
+
+    @* Contains the breadcrumbs to the left + a global search*@
+
     <header class="topbar">
         <nav class="breadcrumbs" aria-label="Brødkrummesti">
             <a href="#">Projekter</a>
@@ -15,6 +19,7 @@
    
         </nav>
         <div class="topbar-actions">
+            @* Left side of searchbar with buttons and avatar*@
             <label class="visually-hidden" for="global-search">Søg</label>
             <input id="global-search" class="search-input" type="search" placeholder="Søg i kunder, projekter og opgaver..." />
             <button class="button button-light logout-button" type="button">Log ud <span aria-hidden="true">↪</span></button>
@@ -30,22 +35,114 @@
               
             </div>
 
-            
+            @* Actionsbuttons where a project can be updated or create a new project*@
             <div class="heading-actions">
-                <button class="button button-light" type="button">Rediger projekt</button>
+                @if (Model.SelectedProject is not null)
+                {
+                    <a class="button button-light"
+                       asp-page="/Projekter"
+                       asp-route-selectedProjectId="@Model.SelectedProject.ProjectId"
+                       asp-route-showEditForm="true">Rediger projekt</a>
+                }
                 <a class="button button-dark" asp-page="/Projekter" asp-route-showCreateForm="true"><span aria-hidden="true">＋</span> Nyt projekt</a>
             </div>
         </section>
+
 
         @if (Model.ShowCreateForm)
         {
             <section class="panel project-modal" aria-labelledby="createProjectHeading">
                 <form method="post" asp-page-handler="CreateProject">
                     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    @*Shows the validationerrors when filling out the creating form*@
+
                     <div class="modal-header">
                         <div>
                             <p class="eyebrow">Projekter</p>
                             <h2 class="modal-title" id="createProjectHeading">Opret nyt projekt</h2>
+                        </div>
+                    </div>
+                    <div class="modal-body project-form">
+                        @*Section for input to Titel*@
+                        <div class="project-form-field">
+                            <label asp-for="ProjectTitle">Projektnavn</label>
+                            <input asp-for="ProjectTitle" class="form-control" />
+                            <span asp-validation-for="ProjectTitle" class="text-danger"></span>
+                        </div>
+                        <div class="project-form-field">
+                            @*Section for input to Type*@
+                            <label asp-for="Type">Type</label>
+                            <input asp-for="Type" class="form-control" />
+                            <span asp-validation-for="Type" class="text-danger"></span>
+                        </div>
+                        <div class="project-form-field">
+                            @*Section for input to Date*@
+                            <label asp-for="StartDate">Startdato</label>
+                            <input asp-for="StartDate" type="date" class="form-control" />
+                            <span asp-validation-for="StartDate" class="text-danger"></span>
+                        </div>
+                        <div class="project-form-field">
+                            @*Section for input to History*@
+                            <label asp-for="History">Historik</label>
+                            <textarea asp-for="History" class="form-control" rows="3"></textarea>
+                        </div>
+                        <div class="project-form-row">
+                            <div class="project-form-field">
+                                @*Section for input to Customer ID*@
+                                <label asp-for="CustomerId">Kunde-ID</label>
+                                <input asp-for="CustomerId" type="number" class="form-control" min="1" />
+                                <span asp-validation-for="CustomerId" class="text-danger"></span>
+                            </div>
+                            <div class="project-form-field">
+                                @*Section for input to Owner*@
+                                <label asp-for="OwnerUserId">Ansvarlig</label>
+                                <select asp-for="OwnerUserId" class="form-select">
+                                    <option value="0">Vælg ansvarlig</option>
+
+                                    @*Dropdown menu for all the users*@
+
+                                    @foreach (var user in Model.Users.OrderBy(user => user.Name))
+                                    {
+                                        <option value="@user.UserId">@user.Name</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="OwnerUserId" class="text-danger"></span>
+                            </div>
+                            <div class="project-form-field">
+                                <label asp-for="StatusId">Projektstatus</label>
+                                <select asp-for="StatusId" class="form-select">
+                                    <option value="0">Vælg projektstatus</option>
+                                    @foreach (var status in Model.Statuses.OrderBy(status => status.StatusName))
+                                    {
+                                        <option value="@status.StatusId">@status.StatusName</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="StatusId" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+
+                        @*Cancel creationform*@
+                        <a class="button button-light" asp-page="/Projekter">Annuller</a>
+                        <button type="submit" class="button button-dark">Opret projekt</button>
+                    </div>
+                </form>
+            </section>
+        }
+
+        @if (Model.ShowEditForm && Model.SelectedProject is not null)
+        {
+            <section class="panel project-modal" aria-labelledby="editProjectHeading">
+                <form method="post" asp-page-handler="Update">
+                    <input type="hidden" asp-for="ProjectId" />
+                    <input type="hidden" name="selectedProjectId" value="@Model.SelectedProject.ProjectId" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <div class="modal-header">
+                        <div>
+                            <p class="eyebrow">Projekter</p>
+                            <h2 class="modal-title" id="editProjectHeading">Rediger projekt</h2>
                         </div>
                     </div>
                     <div class="modal-body project-form">
@@ -85,11 +182,26 @@
                                 </select>
                                 <span asp-validation-for="OwnerUserId" class="text-danger"></span>
                             </div>
+                            <div class="project-form-field">
+                                <label asp-for="StatusId">Projektstatus</label>
+                                <select asp-for="StatusId" class="form-select">
+                                    <option value="0">Vælg projektstatus</option>
+                                    @foreach (var status in Model.Statuses.OrderBy(status => status.StatusName))
+                                    {
+                                        <option value="@status.StatusId">@status.StatusName</option>
+                                    }
+
+
+                                </select>
+                                <span asp-validation-for="StatusId" class="text-danger"></span>
+                            </div>
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <a class="button button-light" asp-page="/Projekter">Annuller</a>
-                        <button type="submit" class="button button-dark">Opret projekt</button>
+                        <a class="button button-light"
+                           asp-page="/Projekter"
+                           asp-route-selectedProjectId="@Model.SelectedProject.ProjectId">Annuller</a>
+                        <button type="submit" class="button button-dark">Gem ændringer</button>
                     </div>
                 </form>
             </section>
@@ -103,6 +215,7 @@
                         <h2 id="tasks-heading">Projekter <span class="project-count-badge">I alt: @Model.TotalProjectCount</span></h2>
 
 
+                        @* Værktøjslinje øverst i panelet med overskrift, projektantal samt filter- og sorteringsmuligheder *@
                         <form method="get" class="task-filters">
                             <label class="visually-hidden" for="type-filter">Projekttype</label>
                             <select id="type-filter" name="typeFilter">
@@ -142,6 +255,8 @@
                                     <option value="@customerName" selected="@(Model.CustomerFilter == customerName)">@customerName</option>
                                 }
                             </select>
+
+                            @*Here we sort the list of projects either decending or accsending *@
                             <input type="hidden" name="sortDirection" value="@Model.SortDirection" />
                             @if (Model.SelectedProject is not null)
                             {
@@ -163,7 +278,7 @@
 
 
 
-
+                    @* Creates the container for the list*@
                     <div class="table-scroll">
                         <table class="tasks-table">
                             <thead>
@@ -205,6 +320,9 @@
 
                 <section class="panel notes-panel" aria-labelledby="notes-heading">
                     <div class="notes-toolbar">
+
+                        @*Toolbar for Note with dropdown and a button to Add a note*@
+
                         <h2 id="notes-heading">Noter</h2>
                         <label class="visually-hidden" for="notes-filter">Vis noter</label>
                         <select id="notes-filter"><option>Vis: Projekt #204</option></select>
@@ -228,9 +346,12 @@
                         <h2 id="project-details-heading">Projektoplysninger</h2>
                     </div>
                     <div class="details-actions">
-                        <button class="button button-light" type="button">Rediger</button>
                         @if (Model.SelectedProject is not null)
                         {
+                            <a class="button button-light"
+                               asp-page="/Projekter"
+                               asp-route-selectedProjectId="@Model.SelectedProject.ProjectId"
+                               asp-route-showEditForm="true">Rediger</a>
                             <form method="post" asp-page-handler="Delete">
                                 <input type="hidden" name="ProjectId" value="@Model.SelectedProject.ProjectId" />
                                 <button class="button button-light" type="submit">Slet</button>

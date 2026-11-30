@@ -12,12 +12,13 @@ public class ProjekterModel : PageModel
 {
     private readonly ProjectRepo _projectRepo;
     private readonly UserRepo _userRepo;
+    private readonly StatusRepo _statusRepo;
 
-
-    public ProjekterModel(ProjectRepo projectRepo, UserRepo userRepo)
+    public ProjekterModel(ProjectRepo projectRepo, UserRepo userRepo, StatusRepo statusRepo)
     {
         _projectRepo = projectRepo;
         _userRepo = userRepo;
+        _statusRepo = statusRepo;
     }
 
     [BindProperty]
@@ -48,9 +49,14 @@ public class ProjekterModel : PageModel
     [Range(1, int.MaxValue, ErrorMessage = "Der skal tilvælges en ansvarlig på projektet.")]
     public int OwnerUserId { get; set; }
 
+    [BindProperty]
+    [Range(1, int.MaxValue, ErrorMessage = "Vælg en projektstatus.")]
+    public int StatusId { get; set; }
+
     public List<Project> AllProjects { get; private set; } = new();
     public List<Project> Projects { get; private set; } = new();
     public List<User> Users { get; private set; } = new();
+    public List<Status> Statuses { get; private set; } = new();
     public Project? SelectedProject { get; private set; }
     public int TotalProjectCount => AllProjects.Count;
     public string TypeFilter { get; private set; } = string.Empty;
@@ -62,6 +68,7 @@ public class ProjekterModel : PageModel
     public string SortDirection { get; private set; } = "desc";
     public string NextSortDirection => SortDirection == "asc" ? "desc" : "asc";
     public bool ShowCreateForm { get; private set; }
+    public bool ShowEditForm { get; private set; }
 
     public void OnGet(
         string? typeFilter,
@@ -69,12 +76,14 @@ public class ProjekterModel : PageModel
         string? customerFilter,
         string? sortDirection,
         int? selectedProjectId,
-        bool showCreateForm = false)
+        bool showCreateForm = false,
+        bool showEditForm = false)
     {
 
         // Gets the data from the database / repos
         AllProjects = _projectRepo.GetAll();
         Users = _userRepo.GetAll();
+        Statuses = _statusRepo.GetAll();
 
         // Stores incomming filtervalues in the page properties so UI can remember what was selected
         // if a filter is null, it defaults to an empty string to avoid null reference
@@ -90,6 +99,18 @@ public class ProjekterModel : PageModel
         SelectedProject = selectedProjectId.HasValue
             ? AllProjects.FirstOrDefault(project => project.ProjectId == selectedProjectId.Value)
             : null;
+        ShowEditForm = showEditForm && SelectedProject is not null;
+        if (ShowEditForm)
+        {
+            ProjectId = SelectedProject!.ProjectId;
+            ProjectTitle = SelectedProject.ProjectTitle;
+            Type = SelectedProject.Type;
+            StartDate = SelectedProject.StartDate;
+            History = SelectedProject.History ?? string.Empty;
+            CustomerId = SelectedProject.CustomerId;
+            OwnerUserId = SelectedProject.OwnerUserId;
+            StatusId = SelectedProject.StatusId;
+        }
 
         // Starts building the filtered query from the full list of projects.
         var filteredProjects = AllProjects.AsEnumerable();
@@ -133,7 +154,8 @@ public class ProjekterModel : PageModel
             StartDate = StartDate!.Value,
             History = History,
             CustomerId = CustomerId,
-            OwnerUserId = OwnerUserId
+            OwnerUserId = OwnerUserId,
+            StatusId = StatusId
         };
 
         try
@@ -147,8 +169,8 @@ public class ProjekterModel : PageModel
         }
         catch (DbUpdateException)
         {
-            ModelState.AddModelError(string.Empty, "Projektet kunne ikke oprettes. Kontrollér Kunde-ID og ansvarlig.");
-            
+            ModelState.AddModelError(string.Empty, "Projektet kunne ikke oprettes. Kontrollér Kunde-ID, ansvarlig og projektstatus.");
+
         }
         return ShowFormAgain();
     }
@@ -160,7 +182,66 @@ public class ProjekterModel : PageModel
             .OrderByDescending(project => project.ProjectTitle, StringComparer.Create(CultureInfo.GetCultureInfo("da-DK"), ignoreCase: true))
             .ToList();
         Users = _userRepo.GetAll();
+        Statuses = _statusRepo.GetAll();
         ShowCreateForm = true;
+        return Page();
+    }
+
+    public IActionResult OnPostUpdate()
+    {
+        if(ProjectId <= 0)
+        {
+            return NotFound();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return ShowEditFormAgain();
+        }
+        var updatedProject = new Project
+        {
+            ProjectId = ProjectId, // Important so EF Core matches the primary key in SetValues()
+            ProjectTitle = ProjectTitle,
+            Type = Type,
+            StartDate = StartDate!.Value,
+            History = History,
+            CustomerId = CustomerId,
+            OwnerUserId = OwnerUserId,
+            StatusId = StatusId
+        };
+
+        try
+        {
+            var result = _projectRepo.Update(updatedProject, ProjectId);
+            if (result == null)
+            {
+                return NotFound();
+            }
+
+            return RedirectToPage("/Projekter", new { selectedProjectId = ProjectId });
+        }
+        catch (ArgumentException ex)
+        {
+            ModelState.AddModelError(ex.ParamName ?? string.Empty, ex.Message);
+        }
+        catch (DbUpdateException)
+        {
+            ModelState.AddModelError(string.Empty, "Projektet kunne ikke opdateres. Kontrollér Kunde-ID, ansvarlig og projektstatus.");
+        }
+
+        return ShowEditFormAgain();
+    }
+
+    private IActionResult ShowEditFormAgain()
+    {
+        AllProjects = _projectRepo.GetAll();
+        Projects = AllProjects
+            .OrderByDescending(project => project.ProjectTitle, StringComparer.Create(CultureInfo.GetCultureInfo("da-DK"), ignoreCase: true))
+            .ToList();
+        Users = _userRepo.GetAll();
+        Statuses = _statusRepo.GetAll();
+        SelectedProject = AllProjects.FirstOrDefault(p => p.ProjectId == ProjectId);
+        ShowEditForm = SelectedProject is not null;
         return Page();
     }
 
