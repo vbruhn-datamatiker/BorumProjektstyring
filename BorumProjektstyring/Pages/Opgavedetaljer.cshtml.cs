@@ -101,7 +101,9 @@ namespace BorumProjektstyring.Pages
             PostalCode = task.PostalCode;
             
             Type = task.TaskType;
-            Status = task.TaskStatus;
+
+
+            Status = task.Status;
 
             StartDate = task.TaskStartDate.ToString("dd-MM-yyyy");
 
@@ -183,7 +185,7 @@ namespace BorumProjektstyring.Pages
 
             //Properties, brugeren må ændre på 
             taskToUpdate.Type = Type;
-            taskToUpdate.Status = Status; 
+            taskToUpdate.Status.StatusName = Status; 
             taskToUpdate.Location.Address = LocationAddress;
             taskToUpdate.Location.PostalCode = PostalCode;
             taskToUpdate.DepartmentId = DepartmentId;

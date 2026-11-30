@@ -15,13 +15,11 @@ namespace BorumProjektstyring.Pages
 
         private readonly UserService _userService;
         private readonly IRepo<User> _userRepo;
-        private readonly IRepo<UserAuthentication> _userAuthRepo;
 
         public ProfileModel(IUserAuthRepo repo)
         {
             _userService = new UserService(repo);
             _userRepo = new UserRepo();
-            _userAuthRepo = new UserAuthRepo(); 
         }
 
         [BindProperty]
@@ -53,17 +51,14 @@ namespace BorumProjektstyring.Pages
             }
 
             var user = _userRepo.GetById(userId);
-            var userAuth = _userAuthRepo.GetById(userId);
 
             if (user is null)
             {
                 return NotFound();
             }
 
-            // Need to update database so User and UserAuth are in sync, as emails are not the same on these tables.
-            // This is a temporary solution until we have a better way to handle this.
             Profile.Username = user.Name;
-            Profile.Email = userAuth.Username;
+            Profile.Email = user.Email;
             Profile.Phone = user.Phone;
             UserId = userId;
 
@@ -81,10 +76,10 @@ namespace BorumProjektstyring.Pages
                 return RedirectToPage("/Login");
             }
 
-            var userAuth = _userAuthRepo.GetById(userId);
-            var username = userAuth?.Username;
+            var user = _userRepo.GetById(userId);
+            var email = user?.Email;
 
-            if (string.IsNullOrWhiteSpace(username))
+            if (string.IsNullOrWhiteSpace(email))
             {
                 return RedirectToPage("/Login");
             }
@@ -96,12 +91,12 @@ namespace BorumProjektstyring.Pages
                 return Page();
             }
 
-            if (!_userService.AuthenticateUser(username, Password.CurrentPassword!))
+            if (!_userService.AuthenticateUser(email, Password.CurrentPassword!))
             {
                 PasswordError = "Den nuværende adgangskode er forkert.";
             }
             else if (!_userService.ChangePassword(
-                username,
+                email,
                 Password.NewPassword!,
                 out var passwordError))
             {
@@ -132,12 +127,6 @@ namespace BorumProjektstyring.Pages
                 return NotFound();
             }
 
-            var userAuth = _userAuthRepo.GetById(userId);
-            if (userAuth is null)
-            {
-                return NotFound();
-            }
-
             ModelState.Clear();
             if (!TryValidateModel(Profile, nameof(Profile)))
             {
@@ -147,10 +136,8 @@ namespace BorumProjektstyring.Pages
             user.Name = Profile.Username!;
             user.Email = Profile.Email!;
             user.Phone = Profile.Phone!;
-            userAuth.Username = Profile.Email!;
 
             _userRepo.Update(user, userId);
-            _userAuthRepo.Update(userAuth, userId);
             UserSuccess = "Dine oplysninger er opdateret.";
             LoadProfileValues();
             return Page();
@@ -166,17 +153,13 @@ namespace BorumProjektstyring.Pages
             }
 
             var user = _userRepo.GetById(userId);
-            var userAuth = _userAuthRepo.GetById(userId);
-
             if (user is null)
             {
                 return;
             }
 
-            // Need to update database so User and UserAuth are in sync, as emails are not the same on these tables.
-            // This (using userAuth.Username) is a temporary solution until we have a better way to handle this.
             Profile.Username = user.Name;
-            Profile.Email = userAuth?.Username;
+            Profile.Email = user.Email;
             Profile.Phone = user.Phone;
         }
 

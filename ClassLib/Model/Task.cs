@@ -15,7 +15,7 @@ public partial class Task
 
     public string Type { get; set; }
 
-    public string Status { get; set; }
+    public int StatusId { get; set; }
 
     public DateTime StartDate { get; set; }
 
@@ -32,6 +32,8 @@ public partial class Task
     public virtual ICollection<Note> Notes { get; set; } = new List<Note>();
 
     public virtual Project Project { get; set; }
+
+    public virtual Status Status { get; set; }
 
     public virtual ICollection<TimeLog> TimeLogs { get; set; } = new List<TimeLog>();
 }

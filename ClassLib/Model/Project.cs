@@ -19,19 +19,17 @@ public partial class Project
 
     public int CustomerId { get; set; }
 
-    public int UserId { get; set; }
+    public int OwnerUserId { get; set; }
+
+    public int StatusId { get; set; }
 
     public virtual Customer Customer { get; set; }
 
     public virtual ICollection<Note> Notes { get; set; } = new List<Note>();
 
+    public virtual User OwnerUser { get; set; }
+
+    public virtual Status Status { get; set; }
+
     public virtual ICollection<Task> Tasks { get; set; } = new List<Task>();
-
-    public virtual User User { get; set; }
-
-    public override string ToString()
-    {
-        return $"ProjectId: {ProjectId}, ProjectTitle: {ProjectTitle}, Type: {Type}, StartDate: {StartDate}, History: {History}, CustomerId: {CustomerId}, UserId: {UserId}";
-    }
-    
 }

@@ -16,9 +16,9 @@ public class UserService
         _userRepo = userRepo;
     }
 
-    public bool AuthenticateUser(string username, string password)
+    public bool AuthenticateUser(string email, string password)
     {
-        var user = _userRepo.GetAuthByUserName(username);
+        var user = _userRepo.GetAuthByEmail(email);
 
         if (user is null)
         {
@@ -33,14 +33,14 @@ public class UserService
         return result != PasswordVerificationResult.Failed;
     }
 
-    public bool ChangePassword(string username, string newPassword, out string error)
+    public bool ChangePassword(string email, string newPassword, out string error)
     {
         if (!PasswordPolicy.IsValid(newPassword, out error))
         {
             return false;
         }
 
-        var user = _userRepo.GetAuthByUserName(username);
+        var user = _userRepo.GetAuthByEmail(email);
 
         if (user is null)
         {

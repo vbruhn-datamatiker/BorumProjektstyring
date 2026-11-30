@@ -61,7 +61,7 @@ public class ProjekterModel : PageModel
 
         if (!string.IsNullOrWhiteSpace(AssigneeFilter))
         {
-            filteredProjects = filteredProjects.Where(project => project.User?.Name == AssigneeFilter);
+            filteredProjects = filteredProjects.Where(project => project.OwnerUser?.Name == AssigneeFilter);
         }
 
         if (!string.IsNullOrWhiteSpace(CustomerFilter))
@@ -89,7 +89,7 @@ public class ProjekterModel : PageModel
             StartDate = startDate,
             History = history,
             CustomerId = customerId,
-            UserId = userId
+            OwnerUserId = userId
         };
 
        

@@ -121,7 +121,7 @@
                             <select id="assignee-filter" name="assigneeFilter">
                                 <option value="">Ansvarlig: Alle</option>
                                 @foreach (var userName in Model.AllProjects
-                                    .Select(project => project.User?.Name)
+                                    .Select(project => project.OwnerUser?.Name)
                                     .Where(name => !string.IsNullOrWhiteSpace(name))
                                     .Distinct()
                                     .OrderBy(name => name))
@@ -193,7 +193,7 @@
                                         <td>@project.Type</td>
                                         <td>@project.StartDate.ToString("dd-MM-yyyy")</td>
                                         <td>@project.Customer?.Name</td>
-                                        <td>@project.User?.Name</td>
+                                        <td>@project.OwnerUser?.Name</td>
                                     </tr>
                                 }
                             </tbody>
@@ -254,7 +254,7 @@
                             <div><dt>Startdato</dt><dd>@Model.SelectedProject.StartDate.ToString("dd-MM-yyyy")</dd></div>
                             <div><dt>Kunde</dt><dd>@(Model.SelectedProject.Customer?.Name ?? "Ikke angivet")</dd></div>
                             <div><dt>Kunde-ID</dt><dd>@Model.SelectedProject.CustomerId</dd></div>
-                            <div class="fact-wide"><dt>Ansvarlig</dt><dd>@(Model.SelectedProject.User?.Name ?? "Ikke angivet")</dd></div>
+                            <div class="fact-wide"><dt>Ansvarlig</dt><dd>@(Model.SelectedProject.OwnerUser?.Name ?? "Ikke angivet")</dd></div>
                         </dl>
                         <section class="project-history-details">
                             <h3>Historik</h3>

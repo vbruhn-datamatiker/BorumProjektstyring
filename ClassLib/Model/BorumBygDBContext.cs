@@ -30,6 +30,8 @@ public partial class BorumBygDBContext : DbContext
 
     public virtual DbSet<Project> Projects { get; set; }
 
+    public virtual DbSet<Status> Statuses { get; set; }
+
     public virtual DbSet<Task> Tasks { get; set; }
 
     public virtual DbSet<TimeLog> TimeLogs { get; set; }
@@ -38,8 +40,11 @@ public partial class BorumBygDBContext : DbContext
 
     public virtual DbSet<UserAuthentication> UserAuthentications { get; set; }
 
-    public virtual DbSet<VwTaskWithInfo> VwTaskWithInfos { get; set; }
+    public virtual DbSet<VwEmployeeTimeLog> VwEmployeeTimeLogs { get; set; }
 
+    public virtual DbSet<VwProjectOverview> VwProjectOverviews { get; set; }
+
+    public virtual DbSet<VwTaskWithInfo> VwTaskWithInfos { get; set; }
     internal string SetDefaultConnectionString()
     {
         var connectionString = new Microsoft.Extensions.Configuration.ConfigurationBuilder()
@@ -49,7 +54,6 @@ public partial class BorumBygDBContext : DbContext
 
         return connectionString;
     }
-
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 
@@ -117,6 +121,11 @@ public partial class BorumBygDBContext : DbContext
                 .IsRequired()
                 .HasMaxLength(150);
 
+            entity.HasOne(d => d.OwnerUser).WithMany(p => p.Notes)
+                .HasForeignKey(d => d.OwnerUserId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Notes_Users");
+
             entity.HasOne(d => d.Project).WithMany(p => p.Notes)
                 .HasForeignKey(d => d.ProjectId)
                 .HasConstraintName("FK_Notes_Projects");
@@ -128,11 +137,6 @@ public partial class BorumBygDBContext : DbContext
             entity.HasOne(d => d.TimeLog).WithMany(p => p.Notes)
                 .HasForeignKey(d => d.TimeLogId)
                 .HasConstraintName("FK_Notes_TimeLogs");
-
-            entity.HasOne(d => d.User).WithMany(p => p.Notes)
-                .HasForeignKey(d => d.UserId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Notes_Users");
         });
 
         modelBuilder.Entity<PostalCode>(entity =>
@@ -162,23 +166,36 @@ public partial class BorumBygDBContext : DbContext
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Projects_Customers");
 
-            entity.HasOne(d => d.User).WithMany(p => p.Projects)
-                .HasForeignKey(d => d.UserId)
+            entity.HasOne(d => d.OwnerUser).WithMany(p => p.Projects)
+                .HasForeignKey(d => d.OwnerUserId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Projects_Users");
+
+            entity.HasOne(d => d.Status).WithMany(p => p.Projects)
+                .HasForeignKey(d => d.StatusId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Projects_Status");
+        });
+
+        modelBuilder.Entity<Status>(entity =>
+        {
+            entity.HasKey(e => e.StatusId).HasName("PK__Status__C8EE2063F77E39FE");
+
+            entity.ToTable("Status");
+
+            entity.Property(e => e.StatusName)
+                .IsRequired()
+                .HasMaxLength(50);
         });
 
         modelBuilder.Entity<Task>(entity =>
         {
-            entity.HasIndex(e => new { e.CreatorUserId, e.Status }, "IX_Tasks_CreatorUserId_Status");
+            entity.HasIndex(e => new { e.CreatorUserId, e.StatusId }, "IX_Tasks_CreatorUserId_Status");
 
-            entity.HasIndex(e => new { e.ProjectId, e.Status }, "IX_Tasks_ProjectId_Status");
+            entity.HasIndex(e => new { e.ProjectId, e.StatusId }, "IX_Tasks_ProjectId_Status");
 
             entity.Property(e => e.EndDate).HasColumnType("datetime");
             entity.Property(e => e.StartDate).HasColumnType("datetime");
-            entity.Property(e => e.Status)
-                .IsRequired()
-                .HasMaxLength(50);
             entity.Property(e => e.Type).HasMaxLength(100);
 
             entity.HasOne(d => d.CreatorUser).WithMany(p => p.Tasks)
@@ -195,6 +212,11 @@ public partial class BorumBygDBContext : DbContext
                 .HasForeignKey(d => d.ProjectId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Tasks_Projects");
+
+            entity.HasOne(d => d.Status).WithMany(p => p.Tasks)
+                .HasForeignKey(d => d.StatusId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Tasks_Status");
         });
 
         modelBuilder.Entity<TimeLog>(entity =>
@@ -222,6 +244,8 @@ public partial class BorumBygDBContext : DbContext
 
         modelBuilder.Entity<User>(entity =>
         {
+            entity.HasIndex(e => e.Email, "UQ_Users_Email").IsUnique();
+
             entity.Property(e => e.Email)
                 .IsRequired()
                 .HasMaxLength(256);
@@ -235,23 +259,61 @@ public partial class BorumBygDBContext : DbContext
         {
             entity.HasKey(e => e.UserId);
 
-            entity.HasIndex(e => e.Username, "UQ_UserAuthentications_Username").IsUnique();
-
             entity.Property(e => e.UserId).ValueGeneratedNever();
             entity.Property(e => e.MustChangePassword).HasDefaultValue(true, "DF_UserAuthentications_MustChangePassword");
             entity.Property(e => e.Password)
                 .IsRequired()
-                .HasColumnType("varbinary(512)");
+                .HasMaxLength(512);
             entity.Property(e => e.Role)
                 .IsRequired()
                 .HasMaxLength(50);
-            entity.Property(e => e.Username)
-                .IsRequired()
-                .HasMaxLength(100);
 
             entity.HasOne(d => d.User).WithOne(p => p.UserAuthentication)
                 .HasForeignKey<UserAuthentication>(d => d.UserId)
                 .HasConstraintName("FK_UserAuthentications_Users");
+        });
+
+        modelBuilder.Entity<VwEmployeeTimeLog>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("vw_EmployeeTimeLogs");
+
+            entity.Property(e => e.EmployeeEmail)
+                .IsRequired()
+                .HasMaxLength(256);
+            entity.Property(e => e.EmployeeName)
+                .IsRequired()
+                .HasMaxLength(150);
+            entity.Property(e => e.HoursLogged).HasColumnType("decimal(5, 2)");
+            entity.Property(e => e.LogDate).HasColumnType("datetime");
+            entity.Property(e => e.LogType).HasMaxLength(100);
+            entity.Property(e => e.ProjectTitle)
+                .IsRequired()
+                .HasMaxLength(150);
+            entity.Property(e => e.TaskType).HasMaxLength(100);
+        });
+
+        modelBuilder.Entity<VwProjectOverview>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("vw_ProjectOverview");
+
+            entity.Property(e => e.CustomerName)
+                .IsRequired()
+                .HasMaxLength(150);
+            entity.Property(e => e.OwnerName)
+                .IsRequired()
+                .HasMaxLength(150);
+            entity.Property(e => e.ProjectStartDate).HasColumnType("datetime");
+            entity.Property(e => e.ProjectStatus)
+                .IsRequired()
+                .HasMaxLength(50);
+            entity.Property(e => e.ProjectTitle)
+                .IsRequired()
+                .HasMaxLength(150);
+            entity.Property(e => e.ProjectType).HasMaxLength(100);
         });
 
         modelBuilder.Entity<VwTaskWithInfo>(entity =>
@@ -277,11 +339,11 @@ public partial class BorumBygDBContext : DbContext
                 .IsRequired()
                 .HasMaxLength(150);
             entity.Property(e => e.ProjectType).HasMaxLength(100);
-            entity.Property(e => e.TaskEndDate).HasColumnType("datetime");
-            entity.Property(e => e.TaskStartDate).HasColumnType("datetime");
-            entity.Property(e => e.TaskStatus)
+            entity.Property(e => e.Status)
                 .IsRequired()
                 .HasMaxLength(50);
+            entity.Property(e => e.TaskEndDate).HasColumnType("datetime");
+            entity.Property(e => e.TaskStartDate).HasColumnType("datetime");
             entity.Property(e => e.TaskType).HasMaxLength(100);
         });
 

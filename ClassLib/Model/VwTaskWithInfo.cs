@@ -33,9 +33,9 @@ public partial class VwTaskWithInfo
 
     public string TaskType { get; set; }
 
-    public string TaskStatus { get; set; }
-
     public DateTime TaskStartDate { get; set; }
 
     public DateTime? TaskEndDate { get; set; }
+
+    public string Status { get; set; }
 }

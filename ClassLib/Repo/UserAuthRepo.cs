@@ -1,5 +1,6 @@
 ﻿using ClassLib.Interface;
 using ClassLib.Model;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -35,9 +36,13 @@ namespace ClassLib.Repo
             return _context.UserAuthentications.ToList();
         }
 
-        public UserAuthentication GetById(int id)
+
+
+        public UserAuthentication? GetById(int id)
         {
-            return _context.UserAuthentications.Find(id);
+            return _context.UserAuthentications
+                .Include(userAuth => userAuth.User)
+                .FirstOrDefault(userAuth => userAuth.UserId == id);
         }
         
 
@@ -68,9 +73,11 @@ namespace ClassLib.Repo
             return user;
         }
 
-        public UserAuthentication? GetAuthByUserName(string username)
+        public UserAuthentication? GetAuthByEmail(string email)
         {
-            return _context.UserAuthentications.FirstOrDefault(u => u.Username == username);
+            return _context.UserAuthentications
+                .Include(userAuth => userAuth.User)
+                .FirstOrDefault(userAuth => userAuth.User.Email == email);
         }
 
     }

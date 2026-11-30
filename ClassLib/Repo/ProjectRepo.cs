@@ -38,7 +38,7 @@ namespace ClassLib.Repo
         {
             return _context.Projects
                 .Include(project => project.Customer)
-                .Include(project => project.User)
+                .Include(project => project.OwnerUser)
                 .ToList();
         }
 
@@ -81,8 +81,8 @@ namespace ClassLib.Repo
                 return null;
             }
 
-            project.UserId = user.UserId;
-            project.User = user;
+            project.OwnerUserId = user.UserId;
+            project.OwnerUser = user;
             _context.SaveChanges();
             return project;
         }

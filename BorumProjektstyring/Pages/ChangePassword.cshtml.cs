@@ -62,13 +62,13 @@ public class ChangePasswordModel : PageModel
 
         var userAuth = _userAuthRepo.GetById(userId);
 
-        if (userAuth is null)
+        if (userAuth?.User is null)
         {
             return RedirectToPage("/Login");
         }
 
         if (!_userService.ChangePassword(
-                userAuth.Username,
+                userAuth.User.Email,
                 NewPassword,
                 out var passwordError))
         {
@@ -79,7 +79,7 @@ public class ChangePasswordModel : PageModel
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, userAuth.UserId.ToString()),
-            new(ClaimTypes.Name, userAuth.Username),
+            new(ClaimTypes.Name, userAuth.User.Email),
             new(ClaimTypes.Role, userAuth.Role),
             new("MustChangePassword", "false")
         };

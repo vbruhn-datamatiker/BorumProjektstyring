@@ -1,6 +1,6 @@
 ﻿{
    "CodeGenerationMode": 6,
-   "ContextClassName": "borum_dev_com_db_1Context",
+   "ContextClassName": "BorumBygDBContext",
    "ContextNamespace": null,
    "FilterSchemas": false,
    "IncludeConnectionString": true,
@@ -43,6 +43,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[dbo].[Status]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[dbo].[Tasks]",
          "ObjectType": 0
       },
@@ -57,6 +61,14 @@
       {
          "Name": "[dbo].[Users]",
          "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[vw_EmployeeTimeLogs]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[dbo].[vw_ProjectOverview]",
+         "ObjectType": 3
       },
       {
          "Name": "[dbo].[vw_TaskWithInfo]",

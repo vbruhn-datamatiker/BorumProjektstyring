@@ -11,8 +11,6 @@ public partial class UserAuthentication
 
     public string Role { get; set; }
 
-    public string Username { get; set; }
-
     public byte[] Password { get; set; }
 
     public bool MustChangePassword { get; set; }

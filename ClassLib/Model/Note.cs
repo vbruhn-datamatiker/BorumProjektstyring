@@ -19,13 +19,13 @@ public partial class Note
 
     public int? ProjectId { get; set; }
 
-    public int UserId { get; set; }
+    public int OwnerUserId { get; set; }
+
+    public virtual User OwnerUser { get; set; }
 
     public virtual Project Project { get; set; }
 
     public virtual Task Task { get; set; }
 
     public virtual TimeLog TimeLog { get; set; }
-
-    public virtual User User { get; set; }
 }
