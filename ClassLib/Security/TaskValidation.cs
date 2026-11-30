@@ -7,6 +7,6 @@ namespace ClassLib.Security
     public partial class Task
     {
 
-        //TODO lav validation!
+        //TODO lav validation! Skal det være en static class eller en partial class?
     }
 }

@@ -34,6 +34,8 @@ namespace ClassLib.Repo
         public TaskModel Add(TaskModel task)
         {
 
+            //TODO Kald på TaskValidation her for at være sikker på, at alle valideringer er på plads. Tjek for CustomerRepo for guide.
+
             _dbContext.Tasks.Add(task);
 
             _dbContext.SaveChanges();
@@ -98,6 +100,8 @@ namespace ClassLib.Repo
         /// </returns>
         public TaskModel? GetById(int taskId)
         {
+            //TODO skal jeg også inkludere Status nu hvor status i databasen er blevet til StatusId, der læser fra sin egen tabel?
+
 
             return _dbContext.Tasks
                 .Include(task => task.Location) //Sørger for, at task'ens location også inkluderes til brug på selve hjemmesiden.
@@ -121,6 +125,9 @@ namespace ClassLib.Repo
         /// </returns>
         public TaskModel Update(TaskModel newTask, int idOnTaskToUpdate)
         {
+
+            //TODO skal vi også have validate her?
+
             var taskToUpdate = GetById(idOnTaskToUpdate);
 
             if(taskToUpdate == null)
