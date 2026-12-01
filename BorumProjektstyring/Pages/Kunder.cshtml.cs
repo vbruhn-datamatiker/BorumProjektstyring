@@ -73,13 +73,17 @@ namespace BorumProjektstyring.Pages
 
         // OnGet
         public void OnGet(string? search, string? sortDirection, bool showCreateModal = false,
-                  bool showEditModal = false, int updateId = 0)
+                  bool showUpdateModal = false, int updateId = 0)
         {
             // Filter
             Search = search ?? string.Empty;
             SortDirection = sortDirection == "desc" ? "desc" : "asc";
             
+            // Create customer modal
             ShowCreateModal = showCreateModal; // true when URL has ?showCreateModal=true
+            // Update customer modal
+            ShowUpdateModal = showUpdateModal || updateId > 0;
+
 
             // Replaced Customers = _customerRepo.GetAll() 
             var customers = _customerRepo.GetAll().AsEnumerable();
