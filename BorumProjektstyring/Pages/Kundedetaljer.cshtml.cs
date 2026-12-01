@@ -213,6 +213,8 @@ namespace BorumProjektstyring.Pages
             return Page();
         }
 
+        //Add a method to delete a project from the customer details page. This method should ensure that the project belongs to the customer before deleting it, and it should redirect back to the customer details page after deletion.
+
         public IActionResult OnPostDelete(int id)
         {
             var customer = _customerRepo.GetById(id);
