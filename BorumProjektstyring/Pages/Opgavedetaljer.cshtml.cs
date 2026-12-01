@@ -1,7 +1,9 @@
 using ClassLib.Repo;
+using ClassLib.Model;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.ComponentModel.DataAnnotations;
+using System.Data;
 
 
 
@@ -14,10 +16,16 @@ namespace BorumProjektstyring.Pages
 
         private readonly TaskRepo _taskRepo;
 
-        public Opgavedetaljer(VwTaskWithInfoRepo viewRepo, TaskRepo taskRepo)
+        private readonly StatusRepo _statusRepo;
+
+        private readonly ProjectRepo _projectRepo;
+
+        public Opgavedetaljer(VwTaskWithInfoRepo viewRepo, TaskRepo taskRepo, StatusRepo statusRepo, ProjectRepo projectRepo)
         {
             _viewRepo = viewRepo;
             _taskRepo = taskRepo;
+            _statusRepo = statusRepo;
+            _projectRepo = projectRepo;
         }
 
         
@@ -53,14 +61,18 @@ namespace BorumProjektstyring.Pages
         public string PostalCode { get; set; }
 
         [BindProperty]
-        [Required(ErrorMessage = "Indtast opgavens type eller beskrivelse")]
-        [StringLength(255, ErrorMessage="Opgavens beskrivelse må ikke overskride 255 tegn")]
+        [Required(ErrorMessage = "Indtast opgavens type dvs. beskrivelse")]
+        [StringLength(100, ErrorMessage="Opgavens beskrivelse må ikke overskride 255 tegn")]
         public string Type { get; set; } = string.Empty;
 
         [BindProperty]
-        [Required(ErrorMessage = "Vælg status på opgaven")] //TODO er denne nødvendig ved en dropdown-menu?
-        //TODO Lav denne som en dropdown menu inde i cshtml'en = Se Validering_opgave!
-        public string Status { get; set; } = string.Empty;
+        [Range(1, int.MaxValue, ErrorMessage = "Vælg status på opgaven")] //TODO er denne nødvendig ved en dropdown-menu?
+        public int StatusId { get; set; }
+
+        public string StatusName { get; set; } = string.Empty;
+
+        //TODO Er denne liste af status'er nødvendig?
+        public List<Status> StatusOptions { get; set; } = new();
 
         public string StartDate { get; set; } = string.Empty;
 
@@ -71,6 +83,8 @@ namespace BorumProjektstyring.Pages
         public int CreatorUserId { get; set; }
 
         public string CreatorName { get; set; }
+
+        public Project? Project { get; set; }
 
 
         /// <summary>
@@ -84,37 +98,52 @@ namespace BorumProjektstyring.Pages
         public IActionResult OnGet()
         {
             
-            var task = _viewRepo.GetByTaskId(TaskId);
+            var taskToView = _viewRepo.GetByTaskId(TaskId);
 
-            if(task == null)
+            if(taskToView == null)
             {
                 return NotFound(); //Fejlkode 404, hvis Task'en er null/ikke eksisterer.
             }
 
-            TaskId = task.TaskId;
-            DepartmentId = task.DepartmentId;
+            var project = _projectRepo.GetById(taskToView.ProjectId);
+
+            if (project == null)
+            {
+                return NotFound();
+            }
+
+            var taskEntity = _taskRepo.GetById(TaskId);
+
+            if (taskEntity == null)
+            {
+                return NotFound();
+            }
+
+            Project = project;
+
+            TaskId = taskToView.TaskId;
+            DepartmentId = taskToView.DepartmentId;
                         
-            LocationId = task.LocationId;
-
-            LocationAddress = task.LocationAddress;
-
-            PostalCode = task.PostalCode;
+            LocationId = taskToView.LocationId;
+            LocationAddress = taskToView.LocationAddress;
+            PostalCode = taskToView.PostalCode;
             
-            Type = task.TaskType;
+            Type = taskToView.TaskType;
 
+            StatusId = taskEntity.StatusId;
+            StatusName = taskToView.Status;
 
-            Status = task.Status;
+            StatusOptions = _statusRepo.GetAll();
 
-            StartDate = task.TaskStartDate.ToString("dd-MM-yyyy");
-
+            StartDate = taskToView.TaskStartDate.ToString("dd-MM-yyyy");
             //Viser kun en slutdato, hvis denne eksisterer - ellers vises "-"
-            EndDate = task.TaskEndDate?.ToString("dd-MM-yyyy") ?? "-";
+            EndDate = taskToView.TaskEndDate?.ToString("dd-MM-yyyy") ?? "-";
 
-            ProjectId = task.ProjectId;
+            ProjectId = taskToView.ProjectId;
 
-            CreatorUserId = task.UserId;
+            CreatorUserId = taskToView.UserId;
 
-            CreatorName = task.CreatorName;
+            CreatorName = taskToView.CreatorName;
 
             return Page();
         }
@@ -137,12 +166,11 @@ namespace BorumProjektstyring.Pages
                 return NotFound(); //Fejlkode 404, hvis tasken ikke eksisterer
             }
 
-
             _taskRepo.Delete(TaskId);
 
 
             //TODO HVILKEN PAGE SKAL BRUGEREN RETURNERES TIL?
-            return RedirectToPage("/ProjectPage");
+            return RedirectToPage("/Projekter");
         }
 
 
@@ -164,6 +192,7 @@ namespace BorumProjektstyring.Pages
             if(!ModelState.IsValid)
             {
                 ShowUpdateForm = true;
+                StatusOptions = _statusRepo.GetAll();
 
                 return Page();
             }
@@ -183,9 +212,23 @@ namespace BorumProjektstyring.Pages
                 return NotFound();
             }
 
+            var selectedStatus = _statusRepo.GetById(StatusId);
+
+            if(selectedStatus == null)
+                {
+
+                ModelState.AddModelError("Den valgte status eksisterer ikke.", nameof(StatusId));
+
+                StatusOptions = _statusRepo.GetAll();
+                ShowUpdateForm = true;
+
+                return Page();
+
+            }
+
             //Properties, brugeren må ændre på 
             taskToUpdate.Type = Type;
-            taskToUpdate.Status.StatusName = Status; 
+            taskToUpdate.StatusId = StatusId; 
             taskToUpdate.Location.Address = LocationAddress;
             taskToUpdate.Location.PostalCode = PostalCode;
             taskToUpdate.DepartmentId = DepartmentId;
@@ -196,7 +239,7 @@ namespace BorumProjektstyring.Pages
 
             //TODO sørg for at den redirecter tilbage til den selvsamme task via URL'ens id på tasken.
             return RedirectToPage(
-                "/TaskDetails", 
+                "/Opgavedetaljer", 
                 new { taskId = TaskId});
         }
 

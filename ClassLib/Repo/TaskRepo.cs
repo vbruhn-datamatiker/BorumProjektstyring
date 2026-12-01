@@ -23,7 +23,7 @@ namespace ClassLib.Repo
 
 
         /// <summary>
-        /// Adds a task to the database and saves the changes.
+        /// Adds a task to the database and saves the changes if the task's values/properties are valid.
         /// </summary>
         /// <param name="task">
         /// The task that are added to the database.
@@ -34,7 +34,12 @@ namespace ClassLib.Repo
         public TaskModel Add(TaskModel task)
         {
 
-            //TODO Kald på TaskValidation her for at være sikker på, at alle valideringer er på plads. Tjek for CustomerRepo for guide.
+            if(task == null)
+            {
+                throw new ArgumentNullException("Fejl. Opgaven eksisterer ikke");
+            }
+
+            task.Validate();
 
             _dbContext.Tasks.Add(task);
 
@@ -105,13 +110,14 @@ namespace ClassLib.Repo
 
             return _dbContext.Tasks
                 .Include(task => task.Location) //Sørger for, at task'ens location også inkluderes til brug på selve hjemmesiden.
+                .Include(task => task.Status) //Sørger for, at task'ens status også inkluderes til brug på hjemmesiden.
                 .FirstOrDefault(task => task.TaskId == taskId);
         }
 
-        //TODO Tjek op, om Update-metoden er skrevet korrekt. Både i dette repo, men også i alle andre repos
+        //TODO Tjek op, om Update-metoden er skrevet korrekt. Dette forslag, som CoPilot foreslår fremfor Entry(taskToUpdate).CurrentValues.SetValues(newTask);
 
         /// <summary>
-        /// Updates an existing task in the database with updated values and saves the changes to the database.
+        /// Updates an existing task in the database with updated values - if the updated values are valid - and saves the changes to the database.
         /// </summary>
         /// <param name="task">
         /// The task containing the updated values.
@@ -126,17 +132,37 @@ namespace ClassLib.Repo
         public TaskModel Update(TaskModel newTask, int idOnTaskToUpdate)
         {
 
-            //TODO skal vi også have validate her?
+            if(newTask == null)
+            {
+                throw new ArgumentNullException("Fejl. Den nye opgave, du ønsker at opdatere den gamle opgave med, eksisterer ikke");
+            }
+
+            
 
             var taskToUpdate = GetById(idOnTaskToUpdate);
 
             if(taskToUpdate == null)
             {
-                throw new KeyNotFoundException($"Error. A task with id {idOnTaskToUpdate} does not exist.");
+                throw new KeyNotFoundException($"Fejl. En opgave med id: {idOnTaskToUpdate} eksisterer ikke.");
             }
 
-           
-                _dbContext.Entry(taskToUpdate).CurrentValues.SetValues(newTask);
+            newTask.Validate();
+
+            //TODO Skal alle properties kunne opdateres - eller kun et udvalg? fx giver det mening, hvis startdato, projectId og CreatorUserId ikke skal opdateres, for så er det bedre at slette pgaven fra projektet og lave en ny opgave til det korrekte projekt fx!
+
+            //properties, der skal opdateres:
+            taskToUpdate.Type = newTask.Type;
+            taskToUpdate.StatusId = newTask.StatusId;
+            taskToUpdate.DepartmentId = newTask.DepartmentId;
+            taskToUpdate.Location.Address = newTask.Location.Address;
+            taskToUpdate.Location.PostalCode = newTask.Location.PostalCode;
+            taskToUpdate.StartDate = newTask.StartDate;
+            taskToUpdate.EndDate = newTask.EndDate;
+            taskToUpdate.ProjectId = newTask.ProjectId;
+            taskToUpdate.CreatorUserId = newTask.CreatorUserId;
+
+            //_dbContext.Entry(taskToUpdate).CurrentValues.SetValues(newTask);
+
                 _dbContext.SaveChanges(); //Fortæller EF Core, at ændringerne skal gemmes i vores database.  
 
 
