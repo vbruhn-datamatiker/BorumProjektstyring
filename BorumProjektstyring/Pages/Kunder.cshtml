@@ -109,17 +109,24 @@
 
             @* Search field *@
             <label class="visually-hidden" for="customer-search">Søg</label>
-            <input id="customer-search" name="search" class="search-input" type="search" value="@Model.Search" placeholder="Søg efter kunde..." />
+            @* Search label *@
+            <input id="customer-search" name="search" class="search-input" type="search" value="@Model.Search" placeholder="Søg efter kunde, kontaktperson eller email..." />
 
             <input type="hidden" name="sortDirection" value="@Model.SortDirection" />
 
             @* Search and filter buttons *@
-            <button class="button button-light" type="submit">Søg</button>
+            <button class="button button-light" type="submit">Søg</button> 
             <a class="button button-light" href="@Url.Page("/Kunder", new { search = Model.Search, sortDirection = Model.NextSortDirection })">
                 Navn @(Model.SortDirection == "asc" ? "↓ A–Å" : "↑ Å–A")
             </a>
             <a class="button button-light" href="@Url.Page("/Kunder")">Nulstil</a>
         </form>
+
+        @* Error message, if search does not yield any results *@
+        @if (Model.SearchMessage != null)
+        {
+            <p class="search-message">@Model.SearchMessage</p>
+        }
 
         @* ---=== CUSTOMER LIST ===--- *@
         <div id="customer-list">

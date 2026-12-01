@@ -55,11 +55,14 @@ namespace BorumProjektstyring.Pages
         [Range(1, int.MaxValue, ErrorMessage = "Ansvarlig-ID skal være et positivt tal.")]
         public int OwnerId { get; set; }
 
-        // Properties for filtering
+        // Properties for filtering ans searching 
         public string Search { get; private set; } = string.Empty;
+        public string? SearchMessage { get; private set; }
         public string SortDirection { get; private set; } = "asc";
         public string NextSortDirection => SortDirection == "asc" ? "desc" : "asc";
 
+
+        // OnGet
         public void OnGet(string? search, string? sortDirection, bool showCreateModal = false)
         {
             // Filter
@@ -71,13 +74,23 @@ namespace BorumProjektstyring.Pages
             // Replaced Customers = _customerRepo.GetAll() 
             var customers = _customerRepo.GetAll().AsEnumerable();
 
-            //Search: name, contact person or email contains the text (ignores upper/lower case)
+            //Search options: Customer name, contact person or email (ignores upper/lower case)
             if (!string.IsNullOrWhiteSpace(Search))
             {
                 customers = customers.Where(c =>
+                    // Customer name
                     (c.Name ?? "").Contains(Search, StringComparison.OrdinalIgnoreCase) ||
+                    // Contact person
                     (c.ContactPerson ?? "").Contains(Search, StringComparison.OrdinalIgnoreCase) ||
+                    // Email
                     (c.Email ?? "").Contains(Search, StringComparison.OrdinalIgnoreCase));
+
+                // Search gave no results
+                if (!customers.Any())
+                {
+                    SearchMessage = $"Kunne ikke finde kunde, kontaktperson eller email. Prøv igen. \"{Search}\".";
+                }
+
             }
 
             // Sort by name A-Å or Å-A

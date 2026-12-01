@@ -232,3 +232,13 @@
     gap: .45rem;
     margin-bottom: .75rem;
 }
+
+/* Search error message */
+.search-message {
+    padding: .6rem .75rem;
+    color: #8a1f1f;
+    background: #fdf0f0;
+    border: 1px solid #f0c8c8;
+    border-radius: .2rem;
+    font-size: .7rem;
+}
