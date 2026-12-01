@@ -1,5 +1,6 @@
 using ClassLib.Model;
 using ClassLib.Repo;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -14,7 +15,11 @@ namespace BorumProjektstyring.Pages
 
         public List<Customer> Customers { get; private set; } = new List<Customer>();
 
+        // Bool for CreateCustomer Modal
         public bool ShowCreateModal { get; private set; }
+
+        //Bool for UpdateCustomer Modal
+        public bool ShowUpdateModal { get; private set; }
 
         // ---=== Properties for create customer ===---
 
@@ -55,6 +60,10 @@ namespace BorumProjektstyring.Pages
         [Range(1, int.MaxValue, ErrorMessage = "Ansvarlig-ID skal være et positivt tal.")]
         public int OwnerId { get; set; }
 
+        // Id of the customer being update
+        [BindProperty]
+        public int UpdateId { get; set; }
+
         // Properties for filtering ans searching 
         public string Search { get; private set; } = string.Empty;
         public string? SearchMessage { get; private set; }
@@ -63,7 +72,8 @@ namespace BorumProjektstyring.Pages
 
 
         // OnGet
-        public void OnGet(string? search, string? sortDirection, bool showCreateModal = false)
+        public void OnGet(string? search, string? sortDirection, bool showCreateModal = false,
+                  bool showEditModal = false, int updateId = 0)
         {
             // Filter
             Search = search ?? string.Empty;
@@ -99,6 +109,30 @@ namespace BorumProjektstyring.Pages
                     ? customers.OrderBy(c => c.Name, danish)
                     : customers.OrderByDescending(c => c.Name, danish))
                 .ToList();
+
+            // Update customer 
+            if (updateId > 0)
+            {
+                var customerToEdit = _customerRepo.GetById(updateId);
+
+                if (customerToEdit == null) 
+                {
+                    // Error message
+                    SearchMessage = "Kunne ikke finde kunde, prøv venligst igen."; 
+                } 
+                else
+                {
+                    UpdateId = customerToEdit.CustomerId;
+                    Name = customerToEdit.Name;
+                    ContactPerson = customerToEdit.ContactPerson;
+                    Email = customerToEdit.Email;
+                    Phone = customerToEdit.Phone;
+                    Website = customerToEdit.Website;
+                    OwnerId = customerToEdit.OwnerId;
+                }
+
+            }
+
         }
 
 
@@ -150,6 +184,56 @@ namespace BorumProjektstyring.Pages
             Customers = _customerRepo.GetAll().OrderBy(c => c.Name).ToList();
             ShowCreateModal = true;   // reopen the pop-up with the error
             return Page();
+        }
+
+        // Like ShowFormAgain(), but reopens the edit section
+        private IActionResult ShowUpdateFormAgain()
+        {
+            Customers = _customerRepo.GetAll().OrderBy(c => c.Name).ToList();
+            ShowUpdateModal = true;
+            return Page();
+        }
+
+        // UpdateCustomer()
+        public IActionResult OnPostUpdateCustomer()
+        {
+            if (!ModelState.IsValid)
+            {
+                return ShowUpdateFormAgain();
+            }
+
+            var customerToUpdate = _customerRepo.GetById(UpdateId);
+            if (customerToUpdate == null)
+            {
+                return NotFound(); // Error 404 if customer does not exist
+            }
+
+            var updatedCustomer = new Customer
+            {
+                Name = Name,
+                ContactPerson = ContactPerson,
+                Email = Email,
+                Phone = Phone,
+                Website = Website,
+                OwnerId = OwnerId
+            };
+
+            try
+            {
+                _customerRepo.Update(updatedCustomer, UpdateId);
+                return RedirectToPage("/Kunder");
+            }
+            catch (ArgumentException ex)
+            {
+                ModelState.AddModelError(ex.ParamName ?? string.Empty, ex.Message);
+            }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(string.Empty, "Kunden kunne ikke opdateres. Tjek at Ansvarlig-ID er korrekt.");
+            }
+
+            return ShowUpdateFormAgain();
+
         }
     }
 }

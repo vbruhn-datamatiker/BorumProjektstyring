@@ -24,10 +24,13 @@
     <main class="customer-content">
         <section class="customer-heading">
             <h1>Alle Kunder</h1>
+
             @* ---=== Create customer "button" ===--- *@
             <a class="button button-dark" href="@Url.Page("/Kunder", new { showCreateModal = true })">
                 <span aria-hidden="true">＋</span> Opret ny kunde
             </a>
+            @* Update Customer button *@
+            <a class="button button-light" href="@Url.Page("/Kunder", new { showEditModal = true })">✎ Rediger kunde</a>
         </section>
 
         @* ---=== Create customer forms ===--- *@
@@ -78,7 +81,7 @@
                             @* WEBSITE *@
                             <div class="customer-form-field">
                                 <label asp-for="Website">Hjemmeside</label>
-                                <input asp-for="Website" class="form-control" maxlength="25" required />
+                                <input asp-for="Website" class="form-control" maxlength="255" required />
                                 <span asp-validation-for="Website" class="text-danger"></span>
                             </div>
 
@@ -101,6 +104,87 @@
                     </form>
             </section>
             }
+
+        @if (Model.ShowUpdateModal)
+        {
+            <section class="panel customer-modal" aria-labelledby="editCustomerLabel">
+                <div class="modal-header">
+                    <div>
+                        <p class="eyebrow">Kunder</p>
+                        <h2 class="modal-title" id="editCustomerLabel">Rediger kunde</h2>
+                    </div>
+                </div>
+
+                @* Choose customer (GET, reloads the page with ?editId=...) *@
+                <form method="get" class="customer-form">
+                    <label for="editId">Vælg kunde</label>
+                    <select id="editId" name="editId" class="form-control" onchange="this.form.submit()">
+                        <option value="">-- Vælg en kunde --</option>
+                        @foreach (var c in Model.Customers)
+                        {
+                            <option value="@c.CustomerId" selected="@(c.CustomerId == Model.UpdateId)">@c.Name (#@c.CustomerId)</option>
+                        }
+                    </select>
+                </form>
+
+                @* Update fields, only shown when a customer is chosen *@
+                @if (Model.UpdateId > 0)
+                {
+                    <form method="post" asp-page-handler="UpdateCustomer">
+                        <input type= "hidden" asp -for= "EditId" />
+                        < div class= "modal-body customer-form" >
+                            < div asp - validation - summary = "ModelOnly" class= "text-danger" ></ div >
+                            
+                            @* NAME *@
+                            <div class="customer-form-field">
+                                <label asp-for="Name">Kundenavn</label>
+                                [input asp-for="Name" class="form-control" required maxlength="150" /]
+                                <span asp-validation-for="Name" class="text-danger"></span>
+                            </div>
+
+                            @* CONTACT PERSON *@
+                            <div class="customer-form-field">
+                                <label asp-for="ContactPerson">Kontaktperson</label>
+                                [input asp-for="ContactPerson" class="form-control" maxlength="150" required /]
+                                <span asp-validation-for="ContactPerson" class="text-danger"></span>
+                            </div>
+
+                            @* EMAIL *@
+                            <div class="customer-form-field">
+                                <label asp-for="Email">Email</label>
+                                [input asp-for="Email" class="form-control" type="email" maxlength="256" required /]
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+
+                            @* PHONE *@
+                            <div class="customer-form-field">
+                                <label asp-for="Phone">Telefon</label>
+                                [input asp-for="Phone" class="form-control" type="tel" maxlength="20" required /]
+                                <span asp-validation-for="Phone" class="text-danger"></span>
+                            </div>
+
+                            @* WEBSITE *@
+                            <div class="customer-form-field">
+                                <label asp-for="Website">Hjemmeside</label>
+                                [input asp-for="Website" class="form-control" maxlength="255" required /]
+                                <span asp-validation-for="Website" class="text-danger"></span>
+                            </div>
+
+                            @* OWNER ID *@
+                            <div class="customer-form-field">
+                                <label asp-for="OwnerId">Ansvarlig-ID</label>
+                                [input asp-for="OwnerId" class="form-control" type="number" min="1" required /]
+                                <span asp-validation-for="OwnerId" class="text-danger"></span>
+                            </div>
+                        </ div >
+                        < div class= "modal-footer" >
+                            < a class= "button button-light" href = "@Url.Page("/Kunder")" > Annuller </ a >
+                            < button type = "submit" class= "button button-dark" > Gem ændringer </ button >
+                        </ div >
+                    </form>
+                }
+            </section>
+        }
 
         @* ---=== CUSTOMER SEARCH AND FILTER ===---*@
 
