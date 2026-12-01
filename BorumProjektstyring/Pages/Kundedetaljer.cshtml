@@ -7,10 +7,14 @@ e.g /customerDetailsPage/abc gives a
     ViewData["Title"] = Model.Customer.Name;
 }
 
+@*TODO: Missing the form which display notes*@
+
 <div class="customer-page">
     <header class="topbar">
         <nav class="breadcrumbs" aria-label="Brødkrummesti">
-            <a asp-page="/CustomerPage">Kunder</a>
+          
+
+            @* Show the customer name for the current page *@
             <span>/</span>
             <span aria-current="page">@Model.Customer.Name</span>
         </nav>
@@ -24,22 +28,286 @@ e.g /customerDetailsPage/abc gives a
         </div>
     </header>
 
-    @*---=== PAGE CONTENT ===---*@
-    <main class="customer-content">
-        <section class="customer-heading">
-            <h1>@Model.Customer.Name</h1>
+
+ 
+   
+  
+
+
+    @*---=== PAGE CONTENT ===--- Shows the customer details *@
+
+    <main class="project-content">
+        @* New shared page-heading layout adapted from Projekter.cshtml. *@
+        <section class="project-heading">
+            <div>
+                <h1>@Model.Customer.Name</h1>
+            </div>
+            <a class="button button-dark"
+               asp-page="/Kundedetaljer"
+               asp-route-id="@Model.Customer.CustomerId"
+               asp-route-showCreateForm="true"><span aria-hidden="true">＋</span> Nyt projekt</a>
         </section>
 
-        <section class="customer-summary" aria-label="Kundeoplysninger">
-            <div class="customer-primary">
-                <strong>Kunde #@Model.Customer.CustomerId</strong>
-                <span>Kontakt: @Model.Customer.ContactPerson</span>
+        @* Form for creating a new project *@
+        @if (Model.ShowCreateForm)
+        {
+            <form method="post"
+                  asp-page-handler="CreateProjectToCustomer"
+                  asp-route-id="@Model.Customer.CustomerId"
+                  class="panel project-modal">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="modal-header">
+                    <div>
+                        <p class="eyebrow">Projekter</p>
+                        <h2 class="modal-title">Opret nyt projekt</h2>
+                    </div>
+                </div>
+
+                <div class="modal-body project-form">
+                    <div class="project-form-field">
+                        <label asp-for="ProjectTitle">Projektnavn</label>
+                        <input asp-for="ProjectTitle" class="form-control" />
+                        <span asp-validation-for="ProjectTitle" class="text-danger"></span>
+                    </div>
+                    <div class="project-form-field">
+                        <label asp-for="Type">Type</label>
+                        <input asp-for="Type" class="form-control" />
+                        <span asp-validation-for="Type" class="text-danger"></span>
+                    </div>
+                    <div class="project-form-field">
+                        <label asp-for="StartDate">Startdato</label>
+                        <input asp-for="StartDate" type="date" class="form-control" />
+                        <span asp-validation-for="StartDate" class="text-danger"></span>
+                    </div>
+                    <div class="project-form-field">
+                        <label asp-for="History">Historik</label>
+                        <textarea asp-for="History" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="project-form-row">
+                        <div class="project-form-field">
+                            <label asp-for="CustomerId">Kunde-ID</label>
+                            <input asp-for="CustomerId" type="number" class="form-control" min="1" readonly />
+                            <span asp-validation-for="CustomerId" class="text-danger"></span>
+                        </div>
+                        <div class="project-form-field">
+                            <label asp-for="OwnerUserId">Ansvarlig</label>
+                            <select asp-for="OwnerUserId" class="form-select">
+                                <option value="0">Vælg ansvarlig</option>
+                                @foreach (var user in Model.Users.OrderBy(user => user.Name))
+                                {
+                                    <option value="@user.UserId">@user.Name</option>
+                                }
+                            </select>
+                            <span asp-validation-for="OwnerUserId" class="text-danger"></span>
+                        </div>
+                        <div class="project-form-field">
+                            <label asp-for="StatusId">Projektstatus</label>
+                            <select asp-for="StatusId" class="form-select">
+                                <option value="0">Vælg projektstatus</option>
+                                @foreach (var status in Model.Statuses.OrderBy(status => status.StatusName))
+                                {
+                                    <option value="@status.StatusId">@status.StatusName</option>
+                                }
+                            </select>
+                            <span asp-validation-for="StatusId" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <a class="button button-light" asp-page="/Kundedetaljer" asp-route-id="@Model.Customer.CustomerId">Annuller</a>
+                    <button type="submit" class="button button-dark">Opret projekt</button>
+                </div>
+            </form>
+        }
+
+
+        @* New two-column workspace layout adapted from Projekter.cshtml. *@
+        <div class="project-workspace">
+            @* Customer information panel displays the selected project's details when a project is chosen. *@
+            <aside class="panel project-details customer-details" aria-labelledby="customer-details-heading">
+                @* Show customer information until a project is selected. *@
+                @if (Model.SelectedProject is null)
+                {
+                    <div class="details-heading">
+                        <div>
+                            <p class="eyebrow">Kunde</p>
+                            <h2 id="customer-details-heading">@Model.Customer.Name</h2>
+                        </div>
+                    </div>
+                    <dl class="project-facts customer-facts">
+                        <div><dt>Kunde-ID</dt><dd>#@Model.Customer.CustomerId</dd></div>
+                        <div class="fact-wide"><dt>Kontaktperson</dt><dd>@Model.Customer.ContactPerson</dd></div>
+                        <div class="fact-wide"><dt>Email</dt><dd><a href="mailto:@Model.Customer.Email">@Model.Customer.Email</a></dd></div>
+                        <div class="fact-wide"><dt>Telefon</dt><dd><a href="tel:@Model.Customer.Phone">@Model.Customer.Phone</a></dd></div>
+                        <div class="fact-wide"><dt>Hjemmeside</dt><dd>@Model.Customer.Website</dd></div>
+                    </dl>
+                }
+                else if (Model.ShowEditForm)
+                {
+                    @* Show the selected project's editable fields when edit mode is requested. *@
+                    <div class="details-heading">
+                        <div>
+                            <p class="eyebrow">Valgt projekt</p>
+                            <h2 id="customer-details-heading">Rediger projekt</h2>
+                        </div>
+                    </div>
+                    @* Post project changes to OnPostUpdateOnCustomer; no client-side script is required. *@
+                    <form method="post"
+                          asp-page-handler="UpdateOnCustomer"
+                          asp-route-id="@Model.Customer.CustomerId"
+                          class="customer-edit-form">
+                        <input type="hidden" asp-for="ProjectId" />
+                        <input type="hidden" asp-for="CustomerId" />
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        <div class="project-form">
+                            <div class="project-form-field">
+                                <label asp-for="ProjectTitle">Projektnavn</label>
+                                <input asp-for="ProjectTitle" class="form-control" />
+                                <span asp-validation-for="ProjectTitle" class="text-danger"></span>
+                            </div>
+                            <div class="project-form-field">
+                                <label asp-for="Type">Type</label>
+                                <input asp-for="Type" class="form-control" />
+                                <span asp-validation-for="Type" class="text-danger"></span>
+                            </div>
+                            <div class="project-form-field">
+                                <label asp-for="StartDate">Startdato</label>
+                                <input asp-for="StartDate" type="date" class="form-control" />
+                                <span asp-validation-for="StartDate" class="text-danger"></span>
+                            </div>
+                            <div class="project-form-field">
+                                <label asp-for="History">Historik</label>
+                                <textarea asp-for="History" class="form-control" rows="3"></textarea>
+                                <span asp-validation-for="History" class="text-danger"></span>
+                            </div>
+                            <div class="project-form-field">
+                                <label asp-for="OwnerUserId">Ansvarlig</label>
+                                <select asp-for="OwnerUserId" class="form-select">
+                                    <option value="0">Vælg ansvarlig</option>
+                                    @foreach (var user in Model.Users.OrderBy(user => user.Name))
+                                    {
+                                        <option value="@user.UserId">@user.Name</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="OwnerUserId" class="text-danger"></span>
+                            </div>
+                            <div class="project-form-field">
+                                <label asp-for="StatusId">Projektstatus</label>
+                                <select asp-for="StatusId" class="form-select">
+                                    <option value="0">Vælg projektstatus</option>
+                                    @foreach (var status in Model.Statuses.OrderBy(status => status.StatusName))
+                                    {
+                                        <option value="@status.StatusId">@status.StatusName</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="StatusId" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="customer-edit-actions">
+                            <a class="button button-light"
+                               asp-page="/Kundedetaljer"
+                               asp-route-id="@Model.Customer.CustomerId"
+                               asp-route-selectedProjectId="@Model.SelectedProject.ProjectId">Annuller</a>
+                            <button type="submit" class="button button-dark">Gem ændringer</button>
+                        </div>
+                    </form>
+
+                
+
+                }
+                else
+                {
+                    @* Show read-only project information and its edit link when edit mode is off. *@
+                    <div class="details-heading">
+                        <div>
+                            <p class="eyebrow">Valgt projekt</p>
+                            <h2 id="customer-details-heading">Projektoplysninger</h2>
+                        </div>
+                        <a class="button button-light"
+                           asp-page="/Kundedetaljer"
+                           asp-route-id="@Model.Customer.CustomerId"
+                           asp-route-selectedProjectId="@Model.SelectedProject.ProjectId"
+                           asp-route-showEditForm="true">Rediger projekt</a>
+                    </div>
+                    <div class="project-title-block">
+                        <h3>@Model.SelectedProject.ProjectTitle</h3>
+                        <p class="project-detail-type">@(string.IsNullOrWhiteSpace(Model.SelectedProject.Type) ? "Ikke angivet" : Model.SelectedProject.Type)</p>
+                    </div>
+                    <dl class="project-facts">
+                        <div><dt>Projekt-ID</dt><dd>#@Model.SelectedProject.ProjectId</dd></div>
+                        <div><dt>Status</dt><dd>@(Model.SelectedProject.Status?.StatusName ?? "Ikke angivet")</dd></div>
+                        <div><dt>Startdato</dt><dd>@Model.SelectedProject.StartDate.ToString("yyyy-MM-dd")</dd></div>
+                        <div><dt>Kunde</dt><dd>@Model.Customer.Name</dd></div>
+                        <div><dt>Kunde-ID</dt><dd>#@Model.Customer.CustomerId</dd></div>
+                        <div class="fact-wide"><dt>Ansvarlig</dt><dd>@(Model.SelectedProject.OwnerUser?.Name ?? "Ikke angivet")</dd></div>
+                    </dl>
+                    <section class="project-history-details">
+                        <h3>Historik</h3>
+                        <p>@(string.IsNullOrWhiteSpace(Model.SelectedProject.History) ? "Ingen historik angivet." : Model.SelectedProject.History)</p>
+                    </section>
+                }
+
+                <div class="details-actions">
+                    @if (Model.SelectedProject is not null)
+                    {
+                        <a class="button button-light"
+                           asp-page="/Kundedetaljer"
+                           asp-route-selectedProjectId="@Model.SelectedProject.ProjectId"
+                           asp-route-showEditForm="true">Rediger</a>
+                        @* Notes: ProjectId identifies the selected project; the route id keeps the customer context. *@
+                        <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Customer.CustomerId">
+                            <input type="hidden" name="ProjectId" value="@Model.SelectedProject.ProjectId" />
+                            <button class="button button-light" type="submit">Slet</button>
+                        </form>
+                    }
+                </div>
+
+
+            </aside>
+
+            <div class="project-main-column">
+                @*---=== PROJECTS TABLE ===---   List all projects which belong to the customer *@
+                <section class="panel tasks-panel customer-projects" aria-labelledby="customer-projects-heading">
+                    <div class="tasks-toolbar">
+                        <h2 id="customer-projects-heading">Projekter</h2>
+                    </div>
+
+                    @* New table keeps each customer's project details in the shared projects layout. *@
+                    <div id="customer-projects" class="table-scroll">
+                        <table class="tasks-table customer-projects-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Projektnavn</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Ansvarlig</th>
+                                    <th scope="col">Startdato</th>
+                                    <th scope="col">Beskrivelse</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var project in Model.Projects)
+                                {
+                                    <tr class="@(Model.SelectedProject?.ProjectId == project.ProjectId ? "selected-row" : null)">
+                                        <td>
+                                            @* Project title links back to this customer with the selected project ID. *@
+                                            <a class="project-select-button"
+                                               asp-page="/Kundedetaljer"
+                                               asp-route-id="@Model.Customer.CustomerId"
+                                               asp-route-selectedProjectId="@project.ProjectId">@project.ProjectTitle</a>
+                                        </td>
+                                        <td>@project.Status?.StatusName</td>
+                                        <td>@project.OwnerUser?.Name</td>
+                                        <td>@project.StartDate.ToString("yyyy-MM-dd")</td>
+                                        <td>@project.History</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
             </div>
-            <div class="customer-contact">
-                <a href="mailto:@Model.Customer.Email">@Model.Customer.Email</a>
-                <a href="tel:@Model.Customer.Phone">@Model.Customer.Phone</a>
-            </div>
-            <span class="customer-website">@Model.Customer.Website</span>
-        </section>
+        </div>
     </main>
 </div>

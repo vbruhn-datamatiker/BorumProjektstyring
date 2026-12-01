@@ -65,7 +65,11 @@ namespace ClassLib.Repo
         /// <returns>A list of projects associated with the specified customer.</returns>
         public List<Project> GetProjectsByCustomerId(int customerId)
         {
-            return _context.Projects.Where(p => p.CustomerId == customerId).ToList();
+            return _context.Projects
+                .Where(project => project.CustomerId == customerId)
+                .Include(project => project.Status)
+                .Include(project => project.OwnerUser)
+                .ToList();
         }
 
         /// <summary>
