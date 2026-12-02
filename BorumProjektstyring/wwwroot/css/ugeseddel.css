@@ -4,6 +4,87 @@
     font-size: .72rem;
 }
 
+.timesheet-week-navigation,
+.task-search {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin-bottom: .75rem;
+}
+
+.timesheet-week-navigation {
+    justify-content: space-between;
+}
+
+.timesheet-week-navigation a {
+    color: #586066;
+    font-size: .68rem;
+}
+
+.timesheet-week-navigation strong {
+    color: #444;
+    font-size: .78rem;
+}
+
+.timesheet-week-navigation small {
+    color: #999;
+    font-weight: 400;
+}
+
+.task-search label {
+    color: #586066;
+    font-size: .68rem;
+}
+
+.task-search input {
+    min-width: 16rem;
+    height: 1.8rem;
+    padding: .2rem .4rem;
+    border: 1px solid #d5dce1;
+    border-radius: .15rem;
+    font: inherit;
+}
+
+.task-search button,
+.timesheet-page > form > button,
+.task-search-result button {
+    padding: .35rem .65rem;
+    color: #464b4f;
+    background: #f5f7f8;
+    border: 1px solid #d5dce1;
+    border-radius: .15rem;
+    font: inherit;
+}
+
+.task-search-results {
+    max-height: 12rem;
+    margin-bottom: .9rem;
+    overflow-y: auto;
+    border: 1px solid #e5e8eb;
+    background: #fff;
+}
+
+.task-search-result {
+    margin: 0;
+    border-bottom: 1px solid #e8ebee;
+}
+
+.task-search-result:last-child {
+    border-bottom: 0;
+}
+
+.task-search-result button {
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    text-align: left;
+}
+
+.task-search-result button:hover {
+    background: #f7f9fa;
+}
+
 .timesheet-breadcrumb {
     display: flex;
     gap: .55rem;

@@ -2,6 +2,8 @@ using System.Text.RegularExpressions;
 
 namespace ClassLib.Security;
 
+// We use a static class for the password policy so that we can easily call it from anywhere in the code without having to create an instance of a class (object).
+// 
 public static class PasswordPolicy
 {
     public const int MinimumLength = 10;
