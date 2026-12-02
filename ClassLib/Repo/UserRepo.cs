@@ -56,5 +56,15 @@ namespace ClassLib.Repo
             }
             return entity;
         }
+
+        // .GetAll() for Users with their login info (role), for the admin list
+        public List<User> GetAllWithAuth()
+        {
+            return _context.Users
+                .Include(u => u.UserAuthentication)
+                .OrderBy(u => u.Name)
+                .ToList();
+        }
+
     }
 }
