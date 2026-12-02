@@ -27,6 +27,7 @@ namespace BorumProjektstyring.Pages
 
         public Customer Customer { get; private set; }
 
+        public List<Project> AllProjects { get; private set; } = new();
         public List<Project> Projects { get; private set; } = new();
 
         [BindProperty]
@@ -68,6 +69,13 @@ namespace BorumProjektstyring.Pages
         public bool ShowEditForm { get; private set; }
 
 
+        // Properties for filtering
+        public string TypeFilter { get; private set; } = string.Empty;
+        public string AssigneeFilter { get; private set; } = string.Empty;
+        public string CustomerFilter { get; private set; } = string.Empty;
+
+
+
         public IActionResult OnPostCreateProjectToCustomer(int id)
         {
             var customer = _customerRepo.GetById(id);
@@ -77,7 +85,8 @@ namespace BorumProjektstyring.Pages
             }
 
             Customer = customer;
-            Projects = _projectRepo.GetProjectsByCustomerId(id)
+            AllProjects = _projectRepo.GetProjectsByCustomerId(id).ToList();
+            Projects = AllProjects
                 .OrderBy(project => project.ProjectTitle)
                 .ToList();
             Statuses = new StatusRepo().GetAll();
@@ -106,7 +115,14 @@ namespace BorumProjektstyring.Pages
 
 
         // id comes from the URL: /CustomerDetailsPage/3
-        public IActionResult OnGet(int id, bool showCreateForm = false, bool showEditForm = false, int? selectedProjectId = null)
+        public IActionResult OnGet(
+            int id,
+            string? typeFilter = null,
+            string? assigneeFilter = null,
+            string? customerFilter = null,
+            bool showCreateForm = false,
+            bool showEditForm = false,
+            int? selectedProjectId = null)
         {
             Customer = _customerRepo.GetById(id);
             if (Customer == null)
@@ -114,12 +130,33 @@ namespace BorumProjektstyring.Pages
                 return NotFound();
             }
 
-            Projects = _projectRepo.GetProjectsByCustomerId(id)
+            AllProjects = _projectRepo.GetProjectsByCustomerId(id).ToList();
+            TypeFilter = typeFilter ?? string.Empty;
+            AssigneeFilter = assigneeFilter ?? string.Empty;
+            CustomerFilter = customerFilter ?? string.Empty;
+
+            var filteredProjects = AllProjects.AsEnumerable();
+            if (!string.IsNullOrWhiteSpace(TypeFilter))
+            {
+                filteredProjects = filteredProjects.Where(project => project.Type == TypeFilter);
+            }
+
+            if (!string.IsNullOrWhiteSpace(AssigneeFilter))
+            {
+                filteredProjects = filteredProjects.Where(project => project.OwnerUser?.Name == AssigneeFilter);
+            }
+
+            if (!string.IsNullOrWhiteSpace(CustomerFilter))
+            {
+                filteredProjects = filteredProjects.Where(project => project.Customer?.Name == CustomerFilter);
+            }
+
+            Projects = filteredProjects
                 .OrderBy(project => project.ProjectTitle)
                 .ToList();
-            // Resolve selections only from this customer's projects.
+            // Resolve selections only from this customer's projects, independent of active list filters.
             SelectedProject = selectedProjectId.HasValue
-                ? Projects.FirstOrDefault(project => project.ProjectId == selectedProjectId.Value)
+                ? AllProjects.FirstOrDefault(project => project.ProjectId == selectedProjectId.Value)
                 : null;
             Statuses = _statusRepo.GetAll();
             Users = _userRepo.GetAll();
@@ -157,7 +194,8 @@ namespace BorumProjektstyring.Pages
                 return NotFound();
             }
 
-            Projects = _projectRepo.GetProjectsByCustomerId(id)
+            AllProjects = _projectRepo.GetProjectsByCustomerId(id).ToList();
+            Projects = AllProjects
                 .OrderBy(project => project.ProjectTitle)
                 .ToList();
             SelectedProject = Projects.FirstOrDefault(project => project.ProjectId == ProjectId);

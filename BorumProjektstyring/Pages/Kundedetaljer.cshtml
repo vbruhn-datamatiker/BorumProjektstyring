@@ -229,6 +229,9 @@ e.g /customerDetailsPage/abc gives a
                            asp-page="/Kundedetaljer"
                            asp-route-id="@Model.Customer.CustomerId"
                            asp-route-selectedProjectId="@Model.SelectedProject.ProjectId"
+                           asp-route-typeFilter="@Model.TypeFilter"
+                           asp-route-assigneeFilter="@Model.AssigneeFilter"
+                           asp-route-customerFilter="@Model.CustomerFilter"
                            asp-route-showEditForm="true">Rediger projekt</a>
                     </div>
                     <div class="project-title-block">
@@ -272,6 +275,75 @@ e.g /customerDetailsPage/abc gives a
                 <section class="panel tasks-panel customer-projects" aria-labelledby="customer-projects-heading">
                     <div class="tasks-toolbar">
                         <h2 id="customer-projects-heading">Projekter</h2>
+                        @* GET submits the selected filters as URL parameters, so the page can rebuild the list in OnGet. *@
+                        <form method="get"
+                              asp-page="/Kundedetaljer"
+                              asp-route-id="@Model.Customer.CustomerId"
+                              class="customer-search">
+                            @* Filter the list by project type; options come from this customer's projects. *@
+                            <label class="visually-hidden" for="type-filter">Projekttype</label>
+                            <select id="type-filter" name="typeFilter">
+                                <option value="">Type: Alle</option>
+                                @foreach (var type in Model.AllProjects
+                                    .Select(project => project.Type)
+                                    .Where(type => !string.IsNullOrWhiteSpace(type))
+                                    .Distinct()
+                                    .OrderBy(type => type))
+                                {
+                                    <option value="@type" selected="@(Model.TypeFilter == type)">@type</option>
+                                }
+                            </select>
+
+                            @* Filter by assigned user; the selected name is sent as assigneeFilter. *@
+                            <label class="visually-hidden" for="assignee-filter">Ansvarlig</label>
+                            <select id="assignee-filter" name="assigneeFilter">
+                                <option value="">Ansvarlig: Alle</option>
+                                @foreach (var userName in Model.AllProjects
+                                    .Select(project => project.OwnerUser?.Name)
+                                    .Where(name => !string.IsNullOrWhiteSpace(name))
+                                    .Distinct()
+                                    .OrderBy(name => name))
+                                {
+                                    <option value="@userName" selected="@(Model.AssigneeFilter == userName)">@userName</option>
+                                }
+                            </select>
+
+                            @* Filter by customer name using the customer values on this page's projects. *@
+                            <label class="visually-hidden" for="customer-filter">Kunde</label>
+                            <select id="customer-filter" name="customerFilter">
+                                <option value="">Kunde: Alle</option>
+                                @foreach (var customerName in Model.AllProjects
+                                    .Select(project => project.Customer?.Name)
+                                    .Where(name => !string.IsNullOrWhiteSpace(name))
+                                    .Distinct()
+                                    .OrderBy(name => name))
+                                {
+                                    <option value="@customerName" selected="@(Model.CustomerFilter == customerName)">@customerName</option>
+                                }
+                            </select>
+
+                            @* Keep the selected project and any open form when the filter GET request reloads the page. *@
+                            @if (Model.SelectedProject is not null)
+                            {
+                                <input type="hidden" name="selectedProjectId" value="@Model.SelectedProject.ProjectId" />
+                            }
+                            @if (Model.ShowCreateForm)
+                            {
+                                <input type="hidden" name="showCreateForm" value="true" />
+                            }
+                            @if (Model.ShowEditForm)
+                            {
+                                <input type="hidden" name="showEditForm" value="true" />
+                            }
+                            @* Apply the selected filters. Reset reloads this customer with no filter values. *@
+                            <button class="button button-light" type="submit">Filtrer</button>
+                            <a class="button button-light"
+                               asp-page="/Kundedetaljer"
+                               asp-route-id="@Model.Customer.CustomerId"
+                               asp-route-selectedProjectId="@Model.SelectedProject?.ProjectId"
+                               asp-route-showCreateForm="@(Model.ShowCreateForm ? "true" : null)"
+                               asp-route-showEditForm="@(Model.ShowEditForm ? "true" : null)">Nulstil</a>
+                        </form>
                     </div>
 
                     @* New table keeps each customer's project details in the shared projects layout. *@
@@ -295,6 +367,9 @@ e.g /customerDetailsPage/abc gives a
                                             <a class="project-select-button"
                                                asp-page="/Kundedetaljer"
                                                asp-route-id="@Model.Customer.CustomerId"
+                                               asp-route-typeFilter="@Model.TypeFilter"
+                                               asp-route-assigneeFilter="@Model.AssigneeFilter"
+                                               asp-route-customerFilter="@Model.CustomerFilter"
                                                asp-route-selectedProjectId="@project.ProjectId">@project.ProjectTitle</a>
                                         </td>
                                         <td>@project.Status?.StatusName</td>

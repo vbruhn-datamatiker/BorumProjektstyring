@@ -5,11 +5,14 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
 
 namespace BorumProjektstyring.Pages;
 
+//[Authorize(Roles = "Bruger")]
 public class ProjekterModel : PageModel
 {
+ 
     private readonly ProjectRepo _projectRepo;
     private readonly UserRepo _userRepo;
     private readonly StatusRepo _statusRepo;
