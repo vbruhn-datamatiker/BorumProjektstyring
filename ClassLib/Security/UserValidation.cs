@@ -7,6 +7,7 @@ public partial class User
 {
     // UserValidation - same pattern as CustomerValidation
 
+    // Roles
     public static readonly string[] AllowedRoles = { "Admin", "Koordinator", "Bruger" };
 
     /// <summary>Throws ArgumentException if a property is invalid.</summary>
