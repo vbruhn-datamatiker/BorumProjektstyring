@@ -53,10 +53,9 @@
                 <form method="post" asp-page="/Logout" class="logout-form">
                     <button class="button button-light logout-button">Log ud <span aria-hidden="true">↪</span></button>
                 </form>
-                <form method="post" asp-page="/profile" class="profile-form">
-                    <button class="button button-light profile-button" asp-area="" asp-page="/Profile">Profil</button>
+                    @* // We use a GET navigation to /Profile instead of submitting a POST form.  *@
+                <a class="button button-light profile-button" asp-area="" asp-page="/Profile">Profil</a>
                     <span class="topbar-user-icon" aria-hidden="true">♙</span>
-                </form>
                 </nav>
             </header>
             

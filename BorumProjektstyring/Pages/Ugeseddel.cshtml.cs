@@ -27,14 +27,24 @@ public class UgeseddelModel : PageModel
     public DateTime WeekEnd { get; private set; }
     public IReadOnlyList<DateTime> WeekDates { get; private set; } = [];
     public IReadOnlyList<TaskWeekRow> Tasks { get; private set; } = [];
-    public IReadOnlyList<VwTaskWithInfo> SearchResults { get; private set; } = [];
+    public IReadOnlyList<ProjectSearchResult> ProjectResults { get; private set; } = [];
+    public IReadOnlyList<VwTaskWithInfo> ProjectTasks { get; private set; } = [];
+    public string? SelectedProjectTitle { get; private set; }
     public CultureInfo DanishCulture { get; } = CultureInfo.GetCultureInfo("da-DK");
 
     [BindProperty(SupportsGet = true)]
-    public string? Search { get; set; }
+    public string? ProjectSearch { get; set; }
+
+    [BindProperty(SupportsGet = true)]
+    public int? SelectedProjectId { get; set; }
 
     [BindProperty]
     public List<TimeEntryInput> Entries { get; set; } = [];
+
+
+    // TempData property to hold the success message after saving the time entries
+    [TempData]
+    public string? SuccessMessage { get; set; }
 
     public IActionResult OnGet(int? year, int? week)
     {
@@ -43,8 +53,10 @@ public class UgeseddelModel : PageModel
         return Page();
     }
 
-    public IActionResult OnPostAddTask(int taskId, int year, int week)
+    public IActionResult OnPostAddTask(int taskId, int year, int week, string? projectSearch = null, int? selectedProjectId = null)
     {
+        ProjectSearch = projectSearch;
+        SelectedProjectId = selectedProjectId;
         SetWeek(year, week);
         var userId = GetCurrentUserId();
         var task = _taskRepo.GetByTaskId(taskId);
@@ -62,11 +74,13 @@ public class UgeseddelModel : PageModel
             _timeLogRepo.Upsert(userId, taskId, date, ExtraType, 0m);
         }
 
-        return RedirectToPage(new { year = Year, week = Week });
+        return RedirectToPage(new { year = Year, week = Week, projectSearch = ProjectSearch, selectedProjectId = SelectedProjectId });
     }
 
-    public IActionResult OnPostSave(int year, int week)
+    public IActionResult OnPostSave(int year, int week, string? projectSearch = null, int? selectedProjectId = null)
     {
+        ProjectSearch = projectSearch;
+        SelectedProjectId = selectedProjectId;
         SetWeek(year, week);
         var userId = GetCurrentUserId();
         var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -99,7 +113,7 @@ public class UgeseddelModel : PageModel
 
         if (!ModelState.IsValid)
         {
-            LoadPage();
+            LoadPage(preserveSubmittedEntries: true);
             return Page();
         }
 
@@ -108,7 +122,8 @@ public class UgeseddelModel : PageModel
             _timeLogRepo.Upsert(userId, entry.TaskId, entry.Date.Date, entry.Type, entry.Hours);
         }
 
-        return RedirectToPage(new { year = Year, week = Week });
+        SuccessMessage = $"Uge {Week} {Year} er gemt.";
+        return RedirectToPage(new { year = Year, week = Week, projectSearch = ProjectSearch, selectedProjectId = SelectedProjectId });
     }
 
     private void SetWeek(int? year, int? week)
@@ -131,12 +146,18 @@ public class UgeseddelModel : PageModel
         WeekDates = Enumerable.Range(0, 7).Select(offset => WeekStart.AddDays(offset)).ToList();
     }
 
-    private void LoadPage()
+    private void LoadPage(bool preserveSubmittedEntries = false)
     {
+        var submittedEntries = preserveSubmittedEntries
+            ? Entries.ToList()
+            : [];
         var userId = GetCurrentUserId();
         Entries = [];
         var logs = _timeLogRepo.GetForUserAndDateRange(userId, WeekStart, WeekEnd.AddDays(1));
-        var taskIds = logs.Select(log => log.TaskId).Distinct().ToList();
+        var taskIds = logs.Select(log => log.TaskId)
+            .Concat(submittedEntries.Select(entry => entry.TaskId))
+            .Distinct()
+            .ToList();
         var rows = new List<TaskWeekRow>();
 
         foreach (var taskId in taskIds)
@@ -157,8 +178,14 @@ public class UgeseddelModel : PageModel
 
             foreach (var date in WeekDates)
             {
-                var regular = logs.FirstOrDefault(log => log.TaskId == taskId && log.Date.Date == date && log.Type == RegularType)?.Hours ?? 0m;
-                var extra = logs.FirstOrDefault(log => log.TaskId == taskId && log.Date.Date == date && log.Type == ExtraType)?.Hours ?? 0m;
+                var regular = submittedEntries.FirstOrDefault(entry =>
+                    entry.TaskId == taskId && entry.Date.Date == date && entry.Type == RegularType)?.Hours
+                    ?? logs.FirstOrDefault(log => log.TaskId == taskId && log.Date.Date == date && log.Type == RegularType)?.Hours
+                    ?? 0m;
+                var extra = submittedEntries.FirstOrDefault(entry =>
+                    entry.TaskId == taskId && entry.Date.Date == date && entry.Type == ExtraType)?.Hours
+                    ?? logs.FirstOrDefault(log => log.TaskId == taskId && log.Date.Date == date && log.Type == ExtraType)?.Hours
+                    ?? 0m;
                 row.Days.Add(new TaskDayRow { Date = date, RegularHours = regular, ExtraHours = extra });
                 Entries.Add(new TimeEntryInput { TaskId = taskId, Date = date, Type = RegularType, Hours = regular });
                 Entries.Add(new TimeEntryInput { TaskId = taskId, Date = date, Type = ExtraType, Hours = extra });
@@ -168,7 +195,33 @@ public class UgeseddelModel : PageModel
         }
 
         Tasks = rows;
-        SearchResults = _taskRepo.SearchAvailableForWeek(Search, WeekStart, WeekEnd);
+        // The picker is intentionally two-step: first search projects, then show all
+        // available tasks for the selected project. Query-string state makes the
+        // selection bookmarkable and keeps it through normal page redirects.
+        var matchingTasks = _taskRepo.SearchAvailableForWeek(ProjectSearch, WeekStart, WeekEnd);
+        ProjectResults = matchingTasks
+            .GroupBy(task => new { task.ProjectId, task.ProjectTitle })
+            .OrderBy(project => project.Key.ProjectTitle)
+            .Select(project => new ProjectSearchResult
+            {
+                ProjectId = project.Key.ProjectId,
+                ProjectTitle = project.Key.ProjectTitle,
+                TaskCount = project.Count()
+            })
+            .ToList();
+
+        if (SelectedProjectId.HasValue)
+        {
+            // Do not let the project search term hide tasks after a project is selected.
+            var projectTasks = _taskRepo.SearchAvailableForWeek(null, WeekStart, WeekEnd)
+                .Where(task => task.ProjectId == SelectedProjectId.Value)
+                .OrderBy(task => task.TaskType)
+                .ThenBy(task => task.TaskStartDate)
+                .ToList();
+
+            ProjectTasks = projectTasks;
+            SelectedProjectTitle = projectTasks.FirstOrDefault()?.ProjectTitle;
+        }
     }
 
     private bool IsValidEntry(TimeEntryInput entry)
@@ -214,6 +267,13 @@ public class UgeseddelModel : PageModel
         public DateTime Date { get; set; }
         public string Type { get; set; } = string.Empty;
         public decimal Hours { get; set; }
+    }
+
+    public sealed class ProjectSearchResult
+    {
+        public int ProjectId { get; init; }
+        public string ProjectTitle { get; init; } = string.Empty;
+        public int TaskCount { get; init; }
     }
 
     public sealed class TaskWeekRow

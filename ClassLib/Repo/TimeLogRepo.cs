@@ -17,7 +17,7 @@ namespace ClassLib.Repo
 
         public TimeLog Add(TimeLog entity)
         {
-            // Calls validation before customer is created
+            entity.Validate();
             _context.TimeLogs.Add(entity);
             _context.SaveChanges();
             return entity;
@@ -26,7 +26,7 @@ namespace ClassLib.Repo
 
         public TimeLog Delete(int id)
         {
-            var timeLog = _context.TimeLogs.Find(id);
+            var timeLog = GetById(id);
             _context.TimeLogs.Remove(timeLog);
             _context.SaveChanges();
             return timeLog;
@@ -39,7 +39,12 @@ namespace ClassLib.Repo
 
         public TimeLog? GetById(int id)
         {
-            return _context.TimeLogs.Find(id);
+            var timeLog = _context.TimeLogs.Find(id);
+            if (timeLog == null)
+            {
+                throw new InvalidOperationException("Tidsregistrering ikke fundet.");
+            }
+            return timeLog;
         }
 
         public TimeLog? GetByUserId(int userId)
@@ -65,13 +70,18 @@ namespace ClassLib.Repo
                 t.Type == type);
         }
 
+        // Upsert method: If a TimeLog entry exists for the given userId, taskId, date, and type, it updates the hours.
+        // If it doesn't exist, it creates a new TimeLog entry with the provided details.
         public TimeLog Upsert(int userId, int taskId, DateTime date, string type, decimal hours)
         {
             var day = date.Date;
             var isOverTime = string.Equals(type, "Extra", StringComparison.OrdinalIgnoreCase);
             var timeLog = GetForUserTaskDateAndType(userId, taskId, day, type);
 
-            if (timeLog is null)
+            // If the timeLog is null, it means we need to create a new entry; otherwise, we update the existing one.
+            var isNew = timeLog == null;
+
+            if (isNew)
             {
                 timeLog = new TimeLog
                 {
@@ -82,8 +92,6 @@ namespace ClassLib.Repo
                     IsOverTime = isOverTime,
                     Hours = hours
                 };
-
-                _context.TimeLogs.Add(timeLog);
             }
             else
             {
@@ -91,12 +99,19 @@ namespace ClassLib.Repo
                 timeLog.IsOverTime = isOverTime;
             }
 
+            timeLog.Validate();
+
+            if (isNew)
+                _context.TimeLogs.Add(timeLog);
+
             _context.SaveChanges();
             return timeLog;
         }
 
+ 
         public TimeLog Update(TimeLog entity, int id)
         {
+            entity.Validate();
             var timeLog = GetById(id);
             if (timeLog != null)
             {

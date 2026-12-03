@@ -15,33 +15,73 @@
         <p class="timesheet-input-legend"><span class="legend-regular">Øverste felt</span> Almindelige timer <span class="legend-separator">·</span> <span class="legend-extra">Nederste felt</span> Ekstraarbejde</p>
     </header>
 
+    @if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+    {
+        <div class="alert alert-success" role="status">@Model.SuccessMessage</div>
+    }
+
     <div class="timesheet-week-navigation" aria-label="Vælg uge">
         <a asp-page="/Ugeseddel" asp-route-year="@ISOWeek.GetYear(Model.WeekStart.AddDays(-7))" asp-route-week="@ISOWeek.GetWeekOfYear(Model.WeekStart.AddDays(-7))">Forrige uge</a>
         <strong>Uge @Model.Week <small>@Model.Year</small></strong>
         <a asp-page="/Ugeseddel" asp-route-year="@ISOWeek.GetYear(Model.WeekStart.AddDays(7))" asp-route-week="@ISOWeek.GetWeekOfYear(Model.WeekStart.AddDays(7))">Næste uge</a>
     </div>
 
-    <form method="get" class="task-search">
-        <input type="hidden" name="year" value="@Model.Year" />
-        <input type="hidden" name="week" value="@Model.Week" />
-        <label for="taskSearch">Find opgave</label>
-        <input id="taskSearch" name="Search" value="@Model.Search" autocomplete="off" />
-        <button type="submit">Søg</button>
-    </form>
-
-    @if (Model.SearchResults.Count > 0)
+    @* Select a project before displaying its tasks to keep the picker compact. *@
+    @if (Model.SelectedProjectId is null)
     {
-        <div class="task-search-results" role="listbox" aria-label="Opgaver i den valgte uge">
-            @foreach (var task in Model.SearchResults)
+        <form method="get" class="task-search">
+            <input type="hidden" name="year" value="@Model.Year" />
+            <input type="hidden" name="week" value="@Model.Week" />
+            <label for="projectSearch">Find projekt</label>
+            <input id="projectSearch" name="ProjectSearch" value="@Model.ProjectSearch" autocomplete="off" />
+            <button type="submit">Søg</button>
+        </form>
+
+        @if (Model.ProjectResults.Count > 0)
+        {
+            <div class="task-search-results project-search-results" role="listbox" aria-label="Projekter med opgaver i den valgte uge">
+                @foreach (var project in Model.ProjectResults)
+                {
+                    <a asp-page="/Ugeseddel"
+                       asp-route-year="@Model.Year"
+                       asp-route-week="@Model.Week"
+                       asp-route-projectSearch="@Model.ProjectSearch"
+                       asp-route-selectedProjectId="@project.ProjectId">
+                        @project.ProjectTitle (@project.TaskCount opgaver)
+                    </a>
+                }
+            </div>
+        }
+    }
+    else
+    {
+        <div class="task-search-results" role="listbox" aria-label="Opgaver i det valgte projekt">
+            <div>
+                <strong>Opgaver i @Model.SelectedProjectTitle</strong>
+                <a asp-page="/Ugeseddel"
+                   asp-route-year="@Model.Year"
+                   asp-route-week="@Model.Week">
+                    Vælg et andet projekt
+                </a>
+            </div>
+
+            @foreach (var task in Model.ProjectTasks)
             {
                 <form method="post" asp-page-handler="AddTask" class="task-search-result">
                     <input type="hidden" name="year" value="@Model.Year" />
                     <input type="hidden" name="week" value="@Model.Week" />
+                    <input type="hidden" name="projectSearch" value="@Model.ProjectSearch" />
+                    <input type="hidden" name="selectedProjectId" value="@Model.SelectedProjectId" />
                     <input type="hidden" name="taskId" value="@task.TaskId" />
                     <button type="submit">
                         @task.ProjectTitle - @task.TaskType (@task.LocationAddress)
                     </button>
                 </form>
+            }
+
+            @if (Model.ProjectTasks.Count == 0)
+            {
+                <p>Der er ingen tilgængelige opgaver i projektet i den valgte uge.</p>
             }
         </div>
     }
@@ -49,6 +89,8 @@
     <form method="post" asp-page-handler="Save">
         <input type="hidden" name="year" value="@Model.Year" />
         <input type="hidden" name="week" value="@Model.Week" />
+        <input type="hidden" name="projectSearch" value="@Model.ProjectSearch" />
+        <input type="hidden" name="selectedProjectId" value="@Model.SelectedProjectId" />
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
         <div class="timesheet-table-wrapper">

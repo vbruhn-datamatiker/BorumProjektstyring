@@ -64,6 +64,23 @@
     background: #fff;
 }
 
+.project-search-results > a {
+    display: block;
+    padding: .55rem .65rem;
+    color: #464b4f;
+    border-bottom: 1px solid #e8ebee;
+    text-decoration: none;
+}
+
+.project-search-results > a:last-child {
+    border-bottom: 0;
+}
+
+.project-search-results > a:hover,
+.project-search-results > a:focus {
+    background: #f7f9fa;
+}
+
 .task-search-result {
     margin: 0;
     border-bottom: 1px solid #e8ebee;
