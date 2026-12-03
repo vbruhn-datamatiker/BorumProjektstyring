@@ -13,6 +13,13 @@ public class AdminService
     private readonly IUserAuthRepo _authRepo;
     private readonly PasswordHasher<UserAuthentication> _hasher = new();
 
+    // Bools for soft delete
+    // SOFT DELETE: deactivate
+    //public bool DeactivateUser(int userId) => _userRepo.SoftDelete(userId) != null;
+
+    // Restore - Undo
+    //public bool RestoreUser(int userId) => _userRepo.Restore(userId) != null;
+
     public AdminService(UserRepo userRepo, IUserAuthRepo authRepo)
     {
         _userRepo = userRepo;
@@ -84,6 +91,7 @@ public class AdminService
         return true;
     }
 
+
     private static void ValidateRole(string role)
     {
         if (!User.AllowedRoles.Contains(role))
@@ -92,4 +100,5 @@ public class AdminService
 
     private byte[] Hash(UserAuthentication auth, string password)
         => Encoding.UTF8.GetBytes(_hasher.HashPassword(auth, password));
+
 }
