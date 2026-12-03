@@ -91,7 +91,7 @@ namespace BorumProjektstyring.Pages
         public List<Note> SelectedProjectNotes { get; private set; } = new();
 
 
-
+        #region OnPostCreateProjectToCustomer()
         public IActionResult OnPostCreateProjectToCustomer(int id)
         {
             var customer = _customerRepo.GetById(id);
@@ -128,8 +128,9 @@ namespace BorumProjektstyring.Pages
 
             return RedirectToPage("/Kundedetaljer", new { id = customer.CustomerId });
         }
+        #endregion
 
-
+        #region OnGet()
         // id comes from the URL: /CustomerDetailsPage/3
         public IActionResult OnGet(
             int id,
@@ -232,7 +233,9 @@ namespace BorumProjektstyring.Pages
 
             return Page();
         }
+        #endregion
 
+        #region OnPostUpdateOnCustomer()
         // Validate and save the edited project, keeping it scoped to the current customer.
         public IActionResult OnPostUpdateOnCustomer(int id)
         {
@@ -298,7 +301,9 @@ namespace BorumProjektstyring.Pages
 
             return Page();
         }
-
+        #endregion
+        
+        #region OnPostCreateNote()
         public IActionResult OnPostCreateNote(
             int id,
             int selectedProjectId,
@@ -377,7 +382,9 @@ namespace BorumProjektstyring.Pages
                 selectedProjectId: selectedProjectId, showCreateNoteForm: true);
             return Page();
         }
+        #endregion
 
+        #region OnPostDelete() - For Project
         // Delete a project only after confirming it belongs to the customer in the current route.
         public IActionResult OnPostDelete(int id)
         {
@@ -399,6 +406,6 @@ namespace BorumProjektstyring.Pages
             _projectRepo.Delete(project.ProjectId);
             return RedirectToPage("/Kundedetaljer", new { id = customer.CustomerId });
         }
-
+        #endregion
     }
 }
