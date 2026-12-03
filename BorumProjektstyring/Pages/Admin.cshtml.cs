@@ -81,6 +81,13 @@ namespace BorumProjektstyring.Pages
         // UpdateUser() - and reset password if a new one is typed
         public IActionResult OnPostUpdateUser()
         {
+            // Makes Admin unable to remove their own admin role (to avoid having no admins in the system)
+            if (User.FindFirstValue(ClaimTypes.NameIdentifier) == UpdateId.ToString() && Role != "Admin")
+            {
+                ModelState.AddModelError("Role", "Du kan ikke fjerne din egen admin-rolle.");
+                return ShowAgain(create: false);
+            }
+
             try
             {
                 var changes = new User { Name = Name, Email = Email, Phone = Phone };
