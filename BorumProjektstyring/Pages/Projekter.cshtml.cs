@@ -85,9 +85,14 @@ public class ProjekterModel : PageModel
 
     // Properties used to create a note for the selected project
     [BindProperty]
+    [Required(ErrorMessage = "Projektnavnet skal udfyldes.")]
+    [RegularExpression(@"^[a-zA-ZæøåÆØÅ].{0,19}$", ErrorMessage = "Titel på projekt skal starte med et bokstav")]
+    [StringLength(20, ErrorMessage = "Navnet må ikke fylde mere end 20 tegn.")]
     public string NoteTitle { get; set; } = string.Empty;
 
     [BindProperty]
+    [Required(ErrorMessage = "Beskrivelse skal udfyldes.")]
+    [StringLength(250, ErrorMessage = "Beskrivelsen må ikke fylde mere end 250 tegn.")]
     public string NoteDescription { get; set; } = string.Empty;
 
     public bool ShowCreateNoteForm { get; private set; }
@@ -297,7 +302,7 @@ public class ProjekterModel : PageModel
             return NotFound();
         }
 
-        // Validate only the note fields against their requirements.
+        //Validate only the note fields against their requirements.
         var hasNoteValidationErrors = false;
         if (string.IsNullOrWhiteSpace(NoteTitle))
         {
@@ -342,6 +347,12 @@ public class ProjekterModel : PageModel
                 customerFilter,
                 sortDirection
             });
+        }
+        catch(ArgumentException ex)
+        {
+            ModelState.AddModelError(ex.ParamName ?? string.Empty, ex.Message);
+            OnGet(typeFilter, assigneeFilter, customerFilter, sortDirection, selectedProjectId, showCreateNoteForm: true);
+            return Page();
         }
         catch (DbUpdateException)
         {

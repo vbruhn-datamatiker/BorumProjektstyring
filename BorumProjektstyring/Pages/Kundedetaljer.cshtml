@@ -252,6 +252,80 @@ e.g /customerDetailsPage/abc gives a
                     </section>
                 }
 
+                @if (Model.SelectedProject is not null)
+                {
+                    @* Show the selected project's notes and provide a no-script create form. *@
+                    <div class="project-note-actions">
+                        <details class="project-notes">
+                            <summary class="button button-light">Se noter</summary>
+                            @if (Model.SelectedProjectNotes.Count == 0)
+                            {
+                                <p>Der er ingen noter til dette projekt.</p>
+                            }
+                            else
+                            {
+                                @foreach (var note in Model.SelectedProjectNotes)
+                                {
+                                    <article class="note-item">
+                                        <div>
+                                            <h3>@note.Title</h3>
+                                            <p>@note.Description</p>
+                                        </div>
+                                        <div class="coordinator">
+                                            Koordinator: @(Model.Users.FirstOrDefault(user => user.UserId == note.OwnerUserId)?.Name ?? "Ikke angivet")
+                                        </div>
+                                    </article>
+                                }
+                            }
+                        </details>
+                        <a class="button button-light"
+                           asp-page="/Kundedetaljer"
+                           asp-route-id="@Model.Customer.CustomerId"
+                           asp-route-selectedProjectId="@Model.SelectedProject.ProjectId"
+                           asp-route-typeFilter="@Model.TypeFilter"
+                           asp-route-assigneeFilter="@Model.AssigneeFilter"
+                           asp-route-customerFilter="@Model.CustomerFilter"
+                           asp-route-showCreateNoteForm="true">＋ Opret note</a>
+                    </div>
+                    @* Button for Saving a Note to a project*@
+                    @if (Model.ShowCreateNoteForm)
+                    {
+                        <form method="post"
+                              asp-page-handler="CreateNote"
+                              asp-route-id="@Model.Customer.CustomerId"
+                              class="project-note-form">
+                            <input type="hidden" name="selectedProjectId" value="@Model.SelectedProject.ProjectId" />
+                            <input type="hidden" name="typeFilter" value="@Model.TypeFilter" />
+                            <input type="hidden" name="assigneeFilter" value="@Model.AssigneeFilter" />
+                            <input type="hidden" name="customerFilter" value="@Model.CustomerFilter" />
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                            <div class="project-form-field">
+                                <label asp-for="NoteTitle">Titel</label>
+                                <input asp-for="NoteTitle" class="form-control" maxlength="150" />
+                                <span asp-validation-for="NoteTitle" class="text-danger"></span>
+                            </div>
+                            <div class="project-form-field">
+                                <label asp-for="NoteDescription">Beskrivelse</label>
+                                <textarea asp-for="NoteDescription" class="form-control" rows="3"></textarea>
+                                <span asp-validation-for="NoteDescription" class="text-danger"></span>
+                            </div>
+                            <button class="button button-dark" type="submit">Gem note</button>
+
+                            @*Button for canceling note creation*@
+                            <div class="modal-footer">
+                                <a class="button button-light"
+                                   asp-page="/Kundedetaljer"
+                                   asp-route-id="@Model.Customer.CustomerId"
+                                   asp-route-selectedProjectId="@Model.SelectedProject.ProjectId"
+                                   asp-route-typeFilter="@Model.TypeFilter"
+                                   asp-route-assigneeFilter="@Model.AssigneeFilter"
+                                   asp-route-customerFilter="@Model.CustomerFilter">Annuller</a>
+                            </div>
+                        </form>
+                    }
+                }
+
                 <div class="details-actions">
                     @if (Model.SelectedProject is not null)
                     {

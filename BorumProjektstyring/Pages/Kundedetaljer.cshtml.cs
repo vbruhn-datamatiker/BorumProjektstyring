@@ -2,12 +2,13 @@ using ClassLib.Model;
 using ClassLib.Repo;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 
 namespace BorumProjektstyring.Pages
 {
 
-    //TODO : Missing a connection to notes for projects and customers. Need to create a new repo for notes and connect it here.
+    // Notes are loaded for the selected project and managed through the note repository.
     public class CustomerDetailsPageModel : PageModel
     {
         private readonly CustomerRepo _customerRepo = new CustomerRepo();
@@ -15,12 +16,15 @@ namespace BorumProjektstyring.Pages
         private readonly StatusRepo _statusRepo = new StatusRepo();
         private readonly UserRepo _userRepo = new UserRepo();
 
-        public CustomerDetailsPageModel(CustomerRepo customerRepo, ProjectRepo projectRepo, StatusRepo statusRepo, UserRepo userRepo)
+        private readonly NoteRepo _noteRepo = new NoteRepo();
+
+        public CustomerDetailsPageModel(CustomerRepo customerRepo, ProjectRepo projectRepo, StatusRepo statusRepo, UserRepo userRepo, NoteRepo noteRepo)
         {
             _customerRepo = customerRepo;
             _projectRepo = projectRepo;
             _statusRepo = statusRepo;
             _userRepo = userRepo;
+            _noteRepo = noteRepo;
         }
 
 
@@ -30,6 +34,8 @@ namespace BorumProjektstyring.Pages
         public List<Project> AllProjects { get; private set; } = new();
         public List<Project> Projects { get; private set; } = new();
 
+
+        // Properties for creating or editing a project
         [BindProperty]
         public int ProjectId { get; set; }
 
@@ -63,6 +69,8 @@ namespace BorumProjektstyring.Pages
         public int StatusId { get; set; }
 
         public Project? SelectedProject { get; private set; }
+
+        // Properties for Status and User lists to populate dropdowns in the create/edit forms
         public List<Status> Statuses { get; private set; } = new();
         public List<User> Users { get; private set; } = new();
         public bool ShowCreateForm { get; private set; }
@@ -73,6 +81,14 @@ namespace BorumProjektstyring.Pages
         public string TypeFilter { get; private set; } = string.Empty;
         public string AssigneeFilter { get; private set; } = string.Empty;
         public string CustomerFilter { get; private set; } = string.Empty;
+
+        // Properties for creating and editing notes
+        [BindProperty]
+        public string NoteTitle { get; set; } = string.Empty;
+        [BindProperty]
+        public string NoteDescription { get; set; } = string.Empty;
+        public bool ShowCreateNoteForm { get; private set; }
+        public List<Note> SelectedProjectNotes { get; private set; } = new();
 
 
 
@@ -122,7 +138,8 @@ namespace BorumProjektstyring.Pages
             string? customerFilter = null,
             bool showCreateForm = false,
             bool showEditForm = false,
-            int? selectedProjectId = null)
+            int? selectedProjectId = null,
+            bool showCreateNoteForm = false)
         {
             Customer = _customerRepo.GetById(id);
             if (Customer == null)
@@ -164,10 +181,41 @@ namespace BorumProjektstyring.Pages
             // Edit mode is available only for a project selected from this customer's project list.
             ShowEditForm = showEditForm && SelectedProject is not null;
 
+
             if (ShowCreateForm)
             {
                 CustomerId = Customer.CustomerId;
             }
+
+
+            // Looks if there is notes for the selected project and gets them from the NoteRepo
+            if (SelectedProject is not null)
+            {
+                SelectedProjectNotes = _noteRepo.GetNotesByProjectId(SelectedProject.ProjectId);
+                ShowCreateNoteForm = showCreateNoteForm;
+            }
+            else
+            {
+                SelectedProjectNotes = new List<Note>();
+                ShowCreateNoteForm = false;
+            }
+
+
+            ShowEditForm = showEditForm && SelectedProject is not null;
+            if (ShowEditForm)
+            {
+                ProjectId = SelectedProject!.ProjectId;
+                ProjectTitle = SelectedProject.ProjectTitle;
+                Type = SelectedProject.Type;
+                StartDate = SelectedProject.StartDate;
+                History = SelectedProject.History ?? string.Empty;
+                CustomerId = SelectedProject.CustomerId;
+                OwnerUserId = SelectedProject.OwnerUserId;
+                StatusId = SelectedProject.StatusId;
+            }
+
+
+
 
             // Pre-fill the edit form with the selected project's current values.
             if (ShowEditForm)
@@ -251,8 +299,86 @@ namespace BorumProjektstyring.Pages
             return Page();
         }
 
-        //Add a method to delete a project from the customer details page. This method should ensure that the project belongs to the customer before deleting it, and it should redirect back to the customer details page after deletion.
+        public IActionResult OnPostCreateNote(
+            int id,
+            int selectedProjectId,
+            string? typeFilter,
+            string? assigneeFilter,
+            string? customerFilter)
+        {
+            var customer = _customerRepo.GetById(id);
+            if (customer == null)
+            {
+                return NotFound();
+            }
 
+            var selectedProject = _projectRepo.GetProjectsByCustomerId(id)
+                .FirstOrDefault(project => project.ProjectId == selectedProjectId);
+            if (selectedProject == null)
+            {
+                return NotFound();
+            }
+
+            var hasNoteValidationErrors = false;
+            if (string.IsNullOrWhiteSpace(NoteTitle))
+            {
+                ModelState.AddModelError(nameof(NoteTitle), "Skriv en titel til noten.");
+                hasNoteValidationErrors = true;
+            }
+            else if (NoteTitle.Length > 150)
+            {
+                ModelState.AddModelError(nameof(NoteTitle), "Titlen må højst være 150 tegn.");
+                hasNoteValidationErrors = true;
+            }
+
+            if (string.IsNullOrWhiteSpace(NoteDescription))
+            {
+                ModelState.AddModelError(nameof(NoteDescription), "Skriv en beskrivelse til noten.");
+                hasNoteValidationErrors = true;
+            }
+
+            if (hasNoteValidationErrors)
+            {
+                OnGet(id, typeFilter, assigneeFilter, customerFilter,
+                    selectedProjectId: selectedProjectId, showCreateNoteForm: true);
+                return Page();
+            }
+
+            var note = new Note
+            {
+                Title = NoteTitle.Trim(),
+                Description = NoteDescription.Trim(),
+                ProjectId = selectedProject.ProjectId,
+                OwnerUserId = selectedProject.OwnerUserId
+            };
+
+            try
+            {
+                _noteRepo.Add(note);
+                return RedirectToPage("/Kundedetaljer", new
+                {
+                    id = customer.CustomerId,
+                    selectedProjectId,
+                    typeFilter,
+                    assigneeFilter,
+                    customerFilter
+                });
+            }
+            catch (ArgumentException ex)
+            {
+                ModelState.AddModelError(ex.ParamName ?? string.Empty, ex.Message);
+            }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(string.Empty, "Noten kunne ikke gemmes. Prøv igen.");
+            }
+
+            OnGet(id, typeFilter, assigneeFilter, customerFilter,
+                selectedProjectId: selectedProjectId, showCreateNoteForm: true);
+            return Page();
+        }
+
+        // Delete a project only after confirming it belongs to the customer in the current route.
         public IActionResult OnPostDelete(int id)
         {
             var customer = _customerRepo.GetById(id);
