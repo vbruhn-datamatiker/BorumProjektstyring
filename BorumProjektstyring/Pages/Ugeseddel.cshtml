@@ -1,5 +1,6 @@
 ﻿@page
 @model BorumProjektstyring.Pages.UgeseddelModel
+@using ClassLib.Model
 @using System.Globalization
 
 <div class="timesheet-page">
@@ -149,6 +150,29 @@
                             <td class="total-column">@task.WeeklyTotal.ToString("0.00", Model.DanishCulture)</td>
                         </tr>
                     }
+                    <tr class="absence-row">
+                        <th scope="row">Fravær</th>
+                        @for (var absenceIndex = 0; absenceIndex < Model.Absences.Count; absenceIndex++)
+                        {
+                            var absence = Model.Absences[absenceIndex];
+                            <td class="@(absence.Date.Date == DateTime.Today ? "current-day" : string.Empty)">
+                                <input type="hidden"
+                                       name="Absences[@absenceIndex].Date"
+                                       value="@absence.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+                                <select name="Absences[@absenceIndex].Type"
+                                        aria-label="Fravær @absence.Date.ToString("dddd", Model.DanishCulture)">
+                                    <option value="">Ingen</option>
+                                    <option value="@AbsenceTypes.Sickness" selected="@(absence.Type == AbsenceTypes.Sickness ? "selected" : null)">Sygdom</option>
+                                    <option value="@AbsenceTypes.Vacation" selected="@(absence.Type == AbsenceTypes.Vacation ? "selected" : null)">Ferie</option>
+                                </select>
+                                <input type="text"
+                                       name="Absences[@absenceIndex].Description"
+                                       value="@absence.Description"
+                                       aria-label="Bemærkning til fravær @absence.Date.ToString("dddd", Model.DanishCulture)" />
+                            </td>
+                        }
+                        <td class="total-column"></td>
+                    </tr>
                 </tbody>
             </table>
         </div>

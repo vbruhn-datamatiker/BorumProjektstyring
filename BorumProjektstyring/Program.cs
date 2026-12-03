@@ -22,6 +22,7 @@ namespace BorumProjektstyring
             builder.Services.AddScoped<TaskRepo>();
             builder.Services.AddScoped<ITaskWithInfoRepo, VwTaskWithInfoRepo>();
             builder.Services.AddScoped<ITimeLogRepo, TimeLogRepo>();
+            builder.Services.AddScoped<IAbsenceRepo, AbsenceRepo>();
 
             builder.Services.AddDbContext<BorumBygDBContext>();
             builder.Services.AddScoped<CustomerRepo>();

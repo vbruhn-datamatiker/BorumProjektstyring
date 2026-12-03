@@ -13,12 +13,17 @@ public class UgeseddelModel : PageModel
     public const string ExtraType = "Extra";
 
     private readonly ITimeLogRepo _timeLogRepo;
+    private readonly IAbsenceRepo _absenceRepo;
     private readonly ITaskWithInfoRepo _taskRepo;
 
-    public UgeseddelModel(ITimeLogRepo timeLogRepo, ITaskWithInfoRepo taskRepo)
+    public UgeseddelModel(
+        ITimeLogRepo timeLogRepo,
+        ITaskWithInfoRepo taskRepo,
+        IAbsenceRepo absenceRepo)
     {
         _timeLogRepo = timeLogRepo;
         _taskRepo = taskRepo;
+        _absenceRepo = absenceRepo;
     }
 
     public int Year { get; private set; }
@@ -40,6 +45,9 @@ public class UgeseddelModel : PageModel
 
     [BindProperty]
     public List<TimeEntryInput> Entries { get; set; } = [];
+
+    [BindProperty]
+    public List<AbsenceInput> Absences { get; set; } = [];
 
 
     // TempData property to hold the success message after saving the time entries
@@ -111,15 +119,46 @@ public class UgeseddelModel : PageModel
             validEntries.Add(entry);
         }
 
+        var seenAbsenceDates = new HashSet<DateTime>();
+        var validAbsences = new List<AbsenceInput>();
+
+        foreach (var absence in Absences)
+        {
+            if (!seenAbsenceDates.Add(absence.Date.Date))
+            {
+                ModelState.AddModelError(string.Empty, "Ugesedlen indeholder et gentaget fravær.");
+                continue;
+            }
+
+            if (!IsValidAbsence(absence))
+            {
+                continue;
+            }
+
+            validAbsences.Add(absence);
+        }
+
         if (!ModelState.IsValid)
         {
-            LoadPage(preserveSubmittedEntries: true);
+            LoadPage(preserveSubmittedEntries: true, preserveSubmittedAbsences: true);
             return Page();
         }
 
         foreach (var entry in validEntries)
         {
             _timeLogRepo.Upsert(userId, entry.TaskId, entry.Date.Date, entry.Type, entry.Hours);
+        }
+
+        foreach (var absence in validAbsences)
+        {
+            if (string.IsNullOrWhiteSpace(absence.Type))
+            {
+                _absenceRepo.DeleteForUserAndDate(userId, absence.Date.Date);
+            }
+            else
+            {
+                _absenceRepo.Upsert(userId, absence.Date.Date, absence.Type, absence.Description);
+            }
         }
 
         SuccessMessage = $"Uge {Week} {Year} er gemt.";
@@ -146,14 +185,21 @@ public class UgeseddelModel : PageModel
         WeekDates = Enumerable.Range(0, 7).Select(offset => WeekStart.AddDays(offset)).ToList();
     }
 
-    private void LoadPage(bool preserveSubmittedEntries = false)
+    private void LoadPage(
+        bool preserveSubmittedEntries = false,
+        bool preserveSubmittedAbsences = false)
     {
         var submittedEntries = preserveSubmittedEntries
             ? Entries.ToList()
             : [];
+        var submittedAbsences = preserveSubmittedAbsences
+            ? Absences.ToList()
+            : [];
         var userId = GetCurrentUserId();
         Entries = [];
+        Absences = [];
         var logs = _timeLogRepo.GetForUserAndDateRange(userId, WeekStart, WeekEnd.AddDays(1));
+        var savedAbsences = _absenceRepo.GetForUserAndDateRange(userId, WeekStart, WeekEnd.AddDays(1));
         var taskIds = logs.Select(log => log.TaskId)
             .Concat(submittedEntries.Select(entry => entry.TaskId))
             .Distinct()
@@ -195,6 +241,11 @@ public class UgeseddelModel : PageModel
         }
 
         Tasks = rows;
+        Absences = WeekDates
+            .Select(date => submittedAbsences.FirstOrDefault(absence => absence.Date.Date == date.Date)
+                ?? ToAbsenceInput(savedAbsences.FirstOrDefault(absence => absence.Date.Date == date.Date), date))
+            .ToList();
+
         // The picker is intentionally two-step: first search projects, then show all
         // available tasks for the selected project. Query-string state makes the
         // selection bookmarkable and keeps it through normal page redirects.
@@ -244,10 +295,65 @@ public class UgeseddelModel : PageModel
         return ModelState.IsValid;
     }
 
+    private bool IsValidAbsence(AbsenceInput absence)
+    {
+        if (absence.Date.Date < WeekStart || absence.Date.Date > WeekEnd)
+        {
+            ModelState.AddModelError(string.Empty, "En fraværsdato ligger uden for den valgte uge.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(absence.Type) &&
+            absence.Type is not AbsenceTypes.Sickness and not AbsenceTypes.Vacation)
+        {
+            ModelState.AddModelError(string.Empty, "Fraværstypen er ugyldig.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(absence.Type) && HasWorkedHoursOnDate(absence.Date))
+        {
+            ModelState.AddModelError(string.Empty, "Der kan ikke registreres fravær på en dag med arbejdstimer.");
+        }
+
+        return ModelState.IsValid;
+    }
+
+    private bool HasWorkedHoursOnDate(DateTime date)
+    {
+        var submittedEntriesForDate = Entries
+            .Where(entry => entry.Date.Date == date.Date)
+            .ToList();
+
+        if (submittedEntriesForDate.Count > 0)
+        {
+            return submittedEntriesForDate.Any(entry => entry.Hours > 0);
+        }
+
+        var userId = GetCurrentUserId();
+        return _timeLogRepo
+            .GetForUserAndDateRange(userId, date.Date, date.Date.AddDays(1))
+            .Any(log => log.Hours > 0);
+    }
+
+    private static AbsenceInput ToAbsenceInput(Absence? absence, DateTime date)
+    {
+        return new AbsenceInput
+        {
+            Date = date,
+            Type = absence?.Discriminator,
+            Description = absence?.Description
+        };
+    }
+
     private bool IsAvailableForWeek(VwTaskWithInfo task)
     {
         return task.TaskStartDate.Date <= WeekEnd &&
             (task.TaskEndDate is null || task.TaskEndDate.Value.Date >= WeekStart);
+    }
+
+    public sealed class AbsenceInput
+    {
+        public DateTime Date { get; set; }
+        public string? Type { get; set; }
+        public string? Description { get; set; }
     }
 
     private int GetCurrentUserId()

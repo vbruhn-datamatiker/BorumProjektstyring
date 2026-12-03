@@ -183,8 +183,127 @@ public sealed class UgeseddelModelTests
         Assert.All(timeLogs.Upserts, entry => Assert.Equal(0m, entry.Hours));
     }
 
-    private static UgeseddelModel CreateModel(FakeTimeLogRepo timeLogs, FakeTaskRepo tasks)
+    [Theory]
+    [InlineData(AbsenceTypes.Sickness)]
+    [InlineData(AbsenceTypes.Vacation)]
+    public void OnPostSave_SavesTheSelectedAbsenceType(string absenceType)
     {
+        var absences = new FakeAbsenceRepo();
+        var model = CreateModel(new FakeTimeLogRepo(), new FakeTaskRepo(), absences);
+        model.Absences = [AbsenceInput(new DateTime(2025, 1, 2), absenceType, "Planned")];
+
+        var result = model.OnPostSave(2025, 1);
+
+        Assert.IsType<RedirectToPageResult>(result);
+        var saved = Assert.Single(absences.Upserts);
+        Assert.Equal(42, saved.UserId);
+        Assert.Equal(new DateTime(2025, 1, 2), saved.Date);
+        Assert.Equal(absenceType, saved.Type);
+        Assert.Equal("Planned", saved.Description);
+    }
+
+    [Fact]
+    public void OnPostSave_WithEmptyAbsenceType_ClearsTheAbsence()
+    {
+        var absences = new FakeAbsenceRepo();
+        absences.Absences.Add(new Absence
+        {
+            AbsenceId = 1,
+            UserId = 42,
+            Date = new DateTime(2025, 1, 2),
+            Discriminator = AbsenceTypes.Sickness
+        });
+        var model = CreateModel(new FakeTimeLogRepo(), new FakeTaskRepo(), absences);
+        model.Absences = [AbsenceInput(new DateTime(2025, 1, 2), null)];
+
+        var result = model.OnPostSave(2025, 1);
+
+        Assert.IsType<RedirectToPageResult>(result);
+        Assert.Contains((42, new DateTime(2025, 1, 2)), absences.Deletes);
+        Assert.Empty(absences.Absences);
+    }
+
+    [Fact]
+    public void OnPostSave_WithExistingAbsence_UpdatesIt()
+    {
+        var absences = new FakeAbsenceRepo();
+        absences.Absences.Add(new Absence
+        {
+            AbsenceId = 1,
+            UserId = 42,
+            Date = new DateTime(2025, 1, 2),
+            Discriminator = AbsenceTypes.Sickness
+        });
+        var model = CreateModel(new FakeTimeLogRepo(), new FakeTaskRepo(), absences);
+        model.Absences = [AbsenceInput(new DateTime(2025, 1, 2), AbsenceTypes.Vacation)];
+
+        var result = model.OnPostSave(2025, 1);
+
+        Assert.IsType<RedirectToPageResult>(result);
+        var saved = Assert.Single(absences.Absences);
+        Assert.Equal(AbsenceTypes.Vacation, saved.Discriminator);
+        Assert.Single(absences.Upserts);
+    }
+
+    [Fact]
+    public void OnPostSave_WithDuplicateAbsenceDates_DoesNotSaveEitherAbsence()
+    {
+        var absences = new FakeAbsenceRepo();
+        var model = CreateModel(new FakeTimeLogRepo(), new FakeTaskRepo(), absences);
+        model.Absences =
+        [
+            AbsenceInput(new DateTime(2025, 1, 2), AbsenceTypes.Sickness),
+            AbsenceInput(new DateTime(2025, 1, 2), AbsenceTypes.Vacation)
+        ];
+
+        var result = model.OnPostSave(2025, 1);
+
+        Assert.IsType<PageResult>(result);
+        Assert.Empty(absences.Upserts);
+        Assert.Contains(model.ModelState.Values.SelectMany(value => value.Errors), error =>
+            error.ErrorMessage == "Ugesedlen indeholder et gentaget fravær.");
+    }
+
+    [Fact]
+    public void OnPostSave_WithAbsenceOutsideSelectedWeek_DoesNotSave()
+    {
+        var absences = new FakeAbsenceRepo();
+        var model = CreateModel(new FakeTimeLogRepo(), new FakeTaskRepo(), absences);
+        model.Absences = [AbsenceInput(new DateTime(2025, 1, 6), AbsenceTypes.Sickness)];
+
+        var result = model.OnPostSave(2025, 1);
+
+        Assert.IsType<PageResult>(result);
+        Assert.Empty(absences.Upserts);
+        Assert.Contains(model.ModelState.Values.SelectMany(value => value.Errors), error =>
+            error.ErrorMessage == "En fraværsdato ligger uden for den valgte uge.");
+    }
+
+    [Fact]
+    public void OnPostSave_WithWorkHoursOnAbsentDay_DoesNotSaveEitherEntry()
+    {
+        var timeLogs = new FakeTimeLogRepo();
+        var absences = new FakeAbsenceRepo();
+        var task = AvailableTask(10, new DateTime(2025, 1, 1));
+        var model = CreateModel(timeLogs, new FakeTaskRepo(task), absences);
+        model.Entries = [Entry(10, new DateTime(2025, 1, 2), UgeseddelModel.RegularType, 7.5m)];
+        model.Absences = [AbsenceInput(new DateTime(2025, 1, 2), AbsenceTypes.Sickness)];
+
+        var result = model.OnPostSave(2025, 1);
+
+        Assert.IsType<PageResult>(result);
+        Assert.Empty(timeLogs.Upserts);
+        Assert.Empty(absences.Upserts);
+        Assert.Contains(model.ModelState.Values.SelectMany(value => value.Errors), error =>
+            error.ErrorMessage == "Der kan ikke registreres fravær på en dag med arbejdstimer.");
+    }
+
+    private static UgeseddelModel CreateModel(
+        FakeTimeLogRepo timeLogs,
+        FakeTaskRepo tasks,
+        FakeAbsenceRepo? absences = null)
+    {
+        absences ??= new FakeAbsenceRepo();
         var httpContext = new DefaultHttpContext
         {
             User = new ClaimsPrincipal(new ClaimsIdentity(
@@ -192,13 +311,56 @@ public sealed class UgeseddelModelTests
                 "TestAuthentication"))
         };
 
-        var model = new UgeseddelModel(timeLogs, tasks)
+        var model = new UgeseddelModel(timeLogs, tasks, absences)
         {
             PageContext = new PageContext { HttpContext = httpContext },
             TempData = new TempDataDictionary(httpContext, new TestTempDataProvider())
         };
 
         return model;
+    }
+
+    private sealed class FakeAbsenceRepo : IAbsenceRepo
+    {
+        public List<Absence> Absences { get; } = [];
+        public List<AbsenceUpsertCall> Upserts { get; } = [];
+        public List<(int UserId, DateTime Date)> Deletes { get; } = [];
+
+        public List<Absence> GetAll() => Absences;
+        public Absence GetById(int id) => Absences.First(absence => absence.AbsenceId == id);
+        public Absence Add(Absence entity) { Absences.Add(entity); return entity; }
+        public Absence Update(Absence entity, int id) => entity;
+        public Absence Delete(int id) => Absences.First(absence => absence.AbsenceId == id);
+
+        public List<Absence> GetForUserAndDateRange(int userId, DateTime from, DateTime toExclusive) =>
+            Absences.Where(absence => absence.UserId == userId &&
+                absence.Date >= from && absence.Date < toExclusive).ToList();
+
+        public Absence? GetForUserAndDate(int userId, DateTime date) =>
+            Absences.FirstOrDefault(absence => absence.UserId == userId && absence.Date.Date == date.Date);
+
+        public Absence Upsert(int userId, DateTime date, string type, string? description)
+        {
+            var absence = GetForUserAndDate(userId, date);
+            if (absence is null)
+            {
+                absence = new Absence { UserId = userId, Date = date.Date };
+                Absences.Add(absence);
+            }
+
+            absence.Discriminator = type;
+            absence.Description = description;
+            Upserts.Add(new AbsenceUpsertCall(userId, date.Date, type, description));
+            return absence;
+        }
+
+        public void DeleteForUserAndDate(int userId, DateTime date)
+        {
+            Deletes.Add((userId, date.Date));
+            var absence = GetForUserAndDate(userId, date);
+            if (absence is not null)
+                Absences.Remove(absence);
+        }
     }
 
     private sealed class TestTempDataProvider : ITempDataProvider
@@ -212,6 +374,9 @@ public sealed class UgeseddelModelTests
 
     private static UgeseddelModel.TimeEntryInput Entry(int taskId, DateTime date, string type, decimal hours) =>
         new() { TaskId = taskId, Date = date, Type = type, Hours = hours };
+
+    private static UgeseddelModel.AbsenceInput AbsenceInput(DateTime date, string? type, string? description = null) =>
+        new() { Date = date, Type = type, Description = description };
 
     private static VwTaskWithInfo AvailableTask(int taskId, DateTime startDate) =>
         AvailableTask(taskId, 100, "Test project", startDate);
@@ -253,6 +418,7 @@ public sealed class UgeseddelModelTests
     }
 
     private sealed record UpsertCall(int UserId, int TaskId, DateTime Date, string Type, decimal Hours);
+    private sealed record AbsenceUpsertCall(int UserId, DateTime Date, string Type, string? Description);
 
     private sealed class FakeTaskRepo : ITaskWithInfoRepo
     {
