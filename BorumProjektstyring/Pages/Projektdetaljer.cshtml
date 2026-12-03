@@ -22,7 +22,6 @@
             <div>
                 <p class="breadcrumb-label">Kunder / @Model.CustomerName</p>
                 <h1>@Model.Project.ProjectTitle</h1>
-                <p class="project-number">Projekt #@Model.Project.ProjectId</p>
             </div>
 
             <!-- These buttons are intentionally not functional yet. -->
@@ -36,48 +35,20 @@
             </div>
         </header>
 
-        <!-- =========================
-             CUSTOMER INFORMATION
-             ========================= -->
-        <section class="customer-card" aria-labelledby="customer-heading">
-            <div class="customer-card-main">
-                <h2 id="customer-heading">@Model.CustomerName</h2>
-                <p>Kunde #@Model.CustomerId</p>
-                <p>Kontakt: @Model.ContactPerson</p>
-            </div>
-
-            <div class="customer-card-contact">
-                <a href="mailto:@Model.Email">@Model.Email</a>
-                <a href="tel:@Model.Phone">@Model.Phone</a>
-            </div>
-
-            @if (Model.Customer is not null)
-            {
-                <!-- Link to the existing customer details Razor Page. -->
-                <a class="button button-secondary"
-                   asp-page="/Kundedetaljer"
-                   asp-route-id="@Model.Customer.CustomerId">
-                    Se kunde
-                </a>
-            }
-        </section>
 
         <!-- =========================
              PROJECT INFORMATION
              ========================= -->
         <section class="project-summary" aria-labelledby="project-information-heading">
             <h2 id="project-information-heading" class="visually-hidden">
-                Projektinformation
+                Projektdetaljer
             </h2>
 
             <div>
-                <span class="summary-label">Projektbeskrivelse</span>
-                <strong>@Model.ProjectType</strong>
+                <span class="summary-label">Projektnr.</span>
+                <strong>#@Model.Project.ProjectId</strong>
             </div>
-            <div>
-                <span class="summary-label">Startdato</span>
-                <strong>@Model.StartDate</strong>
-            </div>
+            
             <div>
                 <span class="summary-label">Projekttype</span>
                 <strong>@Model.Project.Type</strong>
@@ -86,6 +57,48 @@
                 <span class="summary-label">Status</span>
                 <strong>@(Model.Project.Status?.StatusName ?? "-")</strong>
             </div>
+            <div>
+                <span class="summary-label">Startdato</span>
+                <strong>@Model.StartDate</strong>
+            </div>
+
+            <div class="project-history">
+                <span class="summary-label">Historik</span>
+                <p>@(Model.Project.History ?? "Projektet har ingen historik")</p>
+            </div>
+            
+        </section>
+
+        
+        <!-- =========================
+             CUSTOMER INFORMATION
+             ========================= -->
+        <section class="customer-card" aria-labelledby="customer-heading">
+            <div class="customer-card-main">
+                <h2 id="customer-heading">@Model.CustomerName</h2>
+                <p>Kunde #@Model.CustomerId</p>
+                <p>Kontaktperson: @Model.ContactPerson</p>
+            </div>
+
+            <div class="customer-card-contact">
+                <a href="mailto:@Model.Email">@Model.Email</a>
+                <span>@Model.Phone</span>
+            </div>
+
+            <div class="customer-card-website">
+                <span class="summary-label">Web: </span>
+                <span>@(Model.Customer?.Website ?? "Ingen hjemmeside tilknyttet kunden")</span>
+            </div>
+
+            @if (Model.Customer is not null)
+            {
+                <!-- Link to the existing customer details Razor Page. -->
+                <a class="button button-secondary customer-details-button"
+                   asp-page="/Kundedetaljer"
+                   asp-route-id="@Model.Customer.CustomerId">
+                    Se kunde
+                </a>
+            }
         </section>
 
         <!-- =========================
@@ -100,8 +113,8 @@
             <section class="tasks-panel" aria-labelledby="tasks-heading">
                 <div class="section-heading">
                     <div>
-                        <p class="eyebrow">OPGAVER</p>
-                        <h2 id="tasks-heading">Projekter (@Model.AllTasks.Count)</h2>
+                        <p class="eyebrow">Opgaver (@Model.AllTasks.Count)</p>
+                        <h2 id="tasks-heading"> Opgaver (@Model.AllTasks.Count)</h2>
                     </div>
                     <span class="task-list-help">Klik på en opgave for at se detaljer</span>
                 </div>
@@ -111,6 +124,7 @@
                     <div class="task-row task-row-heading" role="row">
                         <span>Opgave / type</span>
                         <span>Status</span>
+                        <span>Lokation</span>
                         <span>Oprettet af</span>
                         <span>Start - slut</span>
                     </div>
@@ -142,11 +156,12 @@
                                    asp-route-projectId="@Model.Project.ProjectId"
                                    asp-route-taskId="@task.TaskId">
                                     <span>@(task.Status?.StatusName ?? "-")</span>
+                                    <span>@(task.Location?.Address ?? "-")</span>
                                     <span>@(task.CreatorUser?.Name ?? "-")</span>
                                     <span>
                                         @task.StartDate.ToString("dd.MM.yyyy")
-                                        -
-                                        @(task.EndDate?.ToString("dd.MM.yyyy") ?? "-")
+                                        →
+                                        @(task.EndDate?.ToString("dd.MM.yyyy") ?? "xx.xx")
                                     </span>
                                 </a>
                             </div>
@@ -223,4 +238,10 @@
         </div>
     }
 </div>
+
+
+
+
+
+
 

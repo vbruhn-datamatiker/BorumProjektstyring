@@ -1,4 +1,4 @@
-.project-details-page {
+﻿.project-details-page {
     max-width: 1280px;
     margin: 0 auto;
     padding: 28px 32px 48px;
@@ -88,7 +88,7 @@ h1 {
 
 .customer-card {
     display: grid;
-    grid-template-columns: 1.2fr 1fr auto;
+    grid-template-columns: 1.2fr 1fr 1fr auto;
     align-items: center;
     gap: 24px;
     margin-top: 24px;
@@ -109,6 +109,7 @@ h1 {
 }
 
 .customer-card a:not(.button) {
+    display: block;
     color: #3d5d78;
 }
 
@@ -118,6 +119,34 @@ h1 {
     gap: 18px;
     margin-top: 14px;
     padding: 16px;
+}
+
+.customer-card-website {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: .78rem;
+}
+
+.customer-details-button {
+    justify-self: end;
+    white-space: nowrap;
+}
+
+.project-history {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 4px;
+    padding-top: 14px;
+    border-top: 1px solid #e1e3e5;
+}
+
+.project-history p {
+    margin: 0;
+    color: #4f5357;
+    font-size: .78rem;
 }
 
 .project-summary div {
@@ -157,8 +186,8 @@ h1 {
 
 .task-row {
     display: grid;
-    grid-template-columns: minmax(190px, 1.5fr) .9fr 1fr 1.1fr;
-    min-width: 650px;
+    grid-template-columns: minmax(190px, 1.5fr) .9fr 1.3fr 1fr 1.1fr;
+    min-width: 760px;
     border-bottom: 1px solid #e1e3e5;
     font-size: .78rem;
 }
@@ -309,3 +338,7 @@ h1 {
         flex: 1;
     }
 }
+
+
+
+
