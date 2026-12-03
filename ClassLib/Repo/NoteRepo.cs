@@ -6,7 +6,7 @@ using System.Text;
 
 namespace ClassLib.Repo
 {
-    internal class NoteRepo : IRepo<Note>
+    public class NoteRepo : IRepo<Note>
     {
         private BorumBygDBContext _context;
 
@@ -15,6 +15,7 @@ namespace ClassLib.Repo
             _context = new BorumBygDBContext();
         }
 
+        #region CRUD Methods
         public Note Add(Note entity)
         {
             // Calls validation before note is created
@@ -53,6 +54,11 @@ namespace ClassLib.Repo
             }
             return entity;
         }
-
+        #endregion
+        
+        public List<Note> GetNotesByProjectId(int projectId)
+        {
+            return _context.Notes.Where(n => n.ProjectId == projectId).ToList();
+        }
     }
 }

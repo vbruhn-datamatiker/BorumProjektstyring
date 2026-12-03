@@ -16,14 +16,18 @@ public class ProjekterModel : PageModel
     private readonly ProjectRepo _projectRepo;
     private readonly UserRepo _userRepo;
     private readonly StatusRepo _statusRepo;
+    private readonly NoteRepo _noteRepo;
 
-    public ProjekterModel(ProjectRepo projectRepo, UserRepo userRepo, StatusRepo statusRepo)
+    public ProjekterModel(ProjectRepo projectRepo, UserRepo userRepo, StatusRepo statusRepo, NoteRepo noteRepo)
     {
         _projectRepo = projectRepo;
         _userRepo = userRepo;
         _statusRepo = statusRepo;
+        _noteRepo = noteRepo;
     }
 
+
+    // Properties for Project creation and editing
     [BindProperty]
     public int ProjectId { get; set; }
 
@@ -56,12 +60,18 @@ public class ProjekterModel : PageModel
     [Range(1, int.MaxValue, ErrorMessage = "Vælg en projektstatus.")]
     public int StatusId { get; set; }
 
+
+    // Properties for displaying projects and filtering
     public List<Project> AllProjects { get; private set; } = new();
     public List<Project> Projects { get; private set; } = new();
     public List<User> Users { get; private set; } = new();
     public List<Status> Statuses { get; private set; } = new();
     public Project? SelectedProject { get; private set; }
+
+    // Property to get the total count of projects
     public int TotalProjectCount => AllProjects.Count;
+
+    // Properties for filtering
     public string TypeFilter { get; private set; } = string.Empty;
     public string AssigneeFilter { get; private set; } = string.Empty;
     public string CustomerFilter { get; private set; } = string.Empty;
@@ -73,6 +83,16 @@ public class ProjekterModel : PageModel
     public bool ShowCreateForm { get; private set; }
     public bool ShowEditForm { get; private set; }
 
+    // Properties used to create a note for the selected project
+    [BindProperty]
+    public string NoteTitle { get; set; } = string.Empty;
+
+    [BindProperty]
+    public string NoteDescription { get; set; } = string.Empty;
+
+    public bool ShowCreateNoteForm { get; private set; }
+    public List<Note> SelectedProjectNotes { get; private set; } = new();
+
     public void OnGet(
         string? typeFilter,
         string? assigneeFilter,
@@ -80,7 +100,8 @@ public class ProjekterModel : PageModel
         string? sortDirection,
         int? selectedProjectId,
         bool showCreateForm = false,
-        bool showEditForm = false)
+        bool showEditForm = false,
+        bool showCreateNoteForm = false)
     {
 
         // Gets the data from the database / repos
@@ -102,7 +123,21 @@ public class ProjekterModel : PageModel
         SelectedProject = selectedProjectId.HasValue
             ? AllProjects.FirstOrDefault(project => project.ProjectId == selectedProjectId.Value)
             : null;
-        ShowEditForm = showEditForm && SelectedProject is not null;
+
+        // Looks if there is notes for the selected project and gets them from the NoteRepo
+        if (SelectedProject is not null)
+        {
+            SelectedProjectNotes = _noteRepo.GetNotesByProjectId(SelectedProject.ProjectId);
+            ShowCreateNoteForm = showCreateNoteForm;
+        }
+        else
+        {
+            SelectedProjectNotes = new List<Note>();
+            ShowCreateNoteForm = false;
+        }
+
+
+            ShowEditForm = showEditForm && SelectedProject is not null;
         if (ShowEditForm)
         {
             ProjectId = SelectedProject!.ProjectId;
@@ -246,6 +281,74 @@ public class ProjekterModel : PageModel
         SelectedProject = AllProjects.FirstOrDefault(p => p.ProjectId == ProjectId);
         ShowEditForm = SelectedProject is not null;
         return Page();
+    }
+
+    public IActionResult OnPostCreateNote(
+        int selectedProjectId,
+        string? typeFilter,
+        string? assigneeFilter,
+        string? customerFilter,
+        string? sortDirection)
+    {
+        // Confirm that the submitted project exists before associating the note with it.
+        var selectedProject = _projectRepo.GetById(selectedProjectId);
+        if (selectedProject is null)
+        {
+            return NotFound();
+        }
+
+        // Validate only the note fields against their requirements.
+        var hasNoteValidationErrors = false;
+        if (string.IsNullOrWhiteSpace(NoteTitle))
+        {
+            ModelState.AddModelError(nameof(NoteTitle), "Skriv en titel til noten.");
+            hasNoteValidationErrors = true;
+        }
+        else if (NoteTitle.Length > 150)
+        {
+            ModelState.AddModelError(nameof(NoteTitle), "Titlen må højst være 150 tegn.");
+            hasNoteValidationErrors = true;
+        }
+
+        if (string.IsNullOrWhiteSpace(NoteDescription))
+        {
+            ModelState.AddModelError(nameof(NoteDescription), "Skriv en beskrivelse til noten.");
+            hasNoteValidationErrors = true;
+        }
+
+        if (hasNoteValidationErrors)
+        {
+            // Reload the selected project and its notes while keeping validation messages visible.
+            OnGet(typeFilter, assigneeFilter, customerFilter, sortDirection, selectedProjectId, showCreateNoteForm: true);
+            return Page();
+        }
+
+        var newNote = new Note
+        {
+            Title = NoteTitle.Trim(),
+            Description = NoteDescription.Trim(),
+            ProjectId = selectedProject.ProjectId,
+            OwnerUserId = selectedProject.OwnerUserId
+        };
+
+        try
+        {
+            _noteRepo.Add(newNote);
+            return RedirectToPage("/Projekter", new
+            {
+                selectedProjectId,
+                typeFilter,
+                assigneeFilter,
+                customerFilter,
+                sortDirection
+            });
+        }
+        catch (DbUpdateException)
+        {
+            ModelState.AddModelError(string.Empty, "Noten kunne ikke gemmes. Prøv igen.");
+            OnGet(typeFilter, assigneeFilter, customerFilter, sortDirection, selectedProjectId, showCreateNoteForm: true);
+            return Page();
+        }
     }
 
     public IActionResult OnPostDelete()
