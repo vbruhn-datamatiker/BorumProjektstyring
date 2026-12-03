@@ -14,9 +14,7 @@ namespace BorumProjektstyring.Pages
 
         private readonly TaskRepo _taskRepo;
         private readonly ProjectRepo _projectRepo;
-
         private readonly CustomerRepo _customerRepo;
-
         private readonly StatusRepo _statusRepo;
 
         public ProjektdetaljerModel(TaskRepo taskRepo,  ProjectRepo projectRepo, CustomerRepo customerRepo, StatusRepo statusRepo)
@@ -31,6 +29,9 @@ namespace BorumProjektstyring.Pages
 
         [BindProperty(SupportsGet = true)] //binder TaskId via URL'en.
         public int ProjectId { get; set; }
+
+        [BindProperty(SupportsGet = true)]
+        public bool ShowCreateForm { get; set; } //Sørger for, at en bruger kan lave en ny opgave.
 
         [BindProperty(SupportsGet = true)]
         public int? TaskId { get; set; }
@@ -96,8 +97,8 @@ namespace BorumProjektstyring.Pages
 
         public string CreatorName { get; set; } = string.Empty;
 
-        
-               
+        //TODO mangler filtrering/søgning i OnGet-metoden!
+        #region   OnGet-metode
         public IActionResult OnGet()
         {
             //Only able to show the page if the project exists
@@ -108,18 +109,18 @@ namespace BorumProjektstyring.Pages
 
             //Gets the project, invluding its customer, owner of the project, and the project status
 
-            Project = _projectRepo.GetById(ProjectId);
+            var project = _projectRepo.GetById(ProjectId);
 
-            if(Project == null)
+            if (project == null)
             {
                 return NotFound();
             }
 
             //All the project information:
-            ProjectId = Project.ProjectId;
-            ProjectType = Project.Type;
-            StartDate = Project.StartDate.ToString("dd.MM.yyyy");
-            History = Project.History ?? string.Empty; //Hvis projektet har en history, vises disse, ellers vises en tom tekststreng.
+            ProjectId = project.ProjectId;
+            ProjectType = project.Type;
+            StartDate = project.StartDate.ToString("dd.MM.yyyy");
+            History = project.History ?? string.Empty; //Hvis projektet har en history, vises disse, ellers vises en tom tekststreng.
 
 
             //All the customer information:
@@ -143,11 +144,11 @@ namespace BorumProjektstyring.Pages
 
             //Show every task's status
 
-            //TODO Hvordan viser jeg alle opgavers status?
-            
+            TaskStatusOptions = _statusRepo.GetAll();
+
 
             //Show the chosen task in the right hand sidebar:
-            if(TaskId.HasValue)
+            if (TaskId.HasValue)
             {
                 SelectedTask = _taskRepo.GetById(TaskId.Value);
 
@@ -179,5 +180,48 @@ namespace BorumProjektstyring.Pages
             return Page();
 
         }
+        #endregion
+
+        #region OnPostCreateTask-metode
+
+        public IActionResult OnPostCreateTask()
+        {
+
+            if(!ModelState.IsValid)
+            {
+                ShowCreateForm = true;
+                return Page(); //Kontrollerer, at brugerens inputværdier er valide.
+            }
+
+            var taskToCreate = new TaskModel
+            {
+                DepartmentId = DepartmentId,
+                LocationAddress = LocationAddress,
+                PostalCode = PostalCode,
+                Type = TaskType,
+                TaskStatusOptions = TaskStatusOptions,
+                StartDate = StartDate.ToString("dd-MM-yyyy"),
+                ProjectId = Project.ProjectId,
+                CreatorUser = CreatorName
+
+            };
+
+            try
+            {
+
+                _taskRepo.Add(taskToCreate);
+
+                return RedirectToPage("/Projektdetaljer", new { projectId = ProjectId });
+
+            }
+
+            catch
+            {
+
+            }
+
+        }
+
+        #endregion
     }
 }

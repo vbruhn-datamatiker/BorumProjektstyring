@@ -29,9 +29,14 @@
                 <button type="button" class="button button-secondary" disabled>
                     Rediger projekt
                 </button>
-                <button type="button" class="button button-primary" disabled>
-                    + Ny opgave
-                </button>
+
+                <form method="post" asp-page-handler="CreateTask">
+                    <input type="hidden" asp-for="ProjectId" />
+
+                    <!-- My task input fields go here -->
+
+                    <button type="submit">Opret opgave</button>
+                </form>
             </div>
         </header>
 
@@ -39,6 +44,9 @@
         <!-- =========================
              PROJECT INFORMATION
              ========================= -->
+
+             //TODO sæt en Projectownername herinde også for at få US på plads!
+
         <section class="project-summary" aria-labelledby="project-information-heading">
             <h2 id="project-information-heading" class="visually-hidden">
                 Projektdetaljer
