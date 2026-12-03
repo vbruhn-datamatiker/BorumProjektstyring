@@ -1,4 +1,226 @@
-﻿@page
+﻿@page "{projectId:int}"
 @model BorumProjektstyring.Pages.ProjektdetaljerModel
 @{
+    ViewData["Title"] = "Projektdetaljer";
 }
+
+<link rel="stylesheet" href="~/Projektdetaljer.css" asp-append-version="true" />
+
+<!-- ================================================================
+     PROJECT DETAILS PAGE
+     The shared _Layout supplies the left navigation and the topbar.
+     This file contains only the content of the project details page.
+     ================================================================ -->
+
+<div class="project-details-page">
+    @if (Model.Project is not null)
+    {
+        <!-- =========================
+             PROJECT HEADER
+             ========================= -->
+        <header class="project-header">
+            <div>
+                <p class="breadcrumb-label">Kunder / @Model.CustomerName</p>
+                <h1>@Model.Project.ProjectTitle</h1>
+                <p class="project-number">Projekt #@Model.Project.ProjectId</p>
+            </div>
+
+            <!-- These buttons are intentionally not functional yet. -->
+            <div class="header-actions">
+                <button type="button" class="button button-secondary" disabled>
+                    Rediger projekt
+                </button>
+                <button type="button" class="button button-primary" disabled>
+                    + Ny opgave
+                </button>
+            </div>
+        </header>
+
+        <!-- =========================
+             CUSTOMER INFORMATION
+             ========================= -->
+        <section class="customer-card" aria-labelledby="customer-heading">
+            <div class="customer-card-main">
+                <h2 id="customer-heading">@Model.CustomerName</h2>
+                <p>Kunde #@Model.CustomerId</p>
+                <p>Kontakt: @Model.ContactPerson</p>
+            </div>
+
+            <div class="customer-card-contact">
+                <a href="mailto:@Model.Email">@Model.Email</a>
+                <a href="tel:@Model.Phone">@Model.Phone</a>
+            </div>
+
+            @if (Model.Customer is not null)
+            {
+                <!-- Link to the existing customer details Razor Page. -->
+                <a class="button button-secondary"
+                   asp-page="/Kundedetaljer"
+                   asp-route-id="@Model.Customer.CustomerId">
+                    Se kunde
+                </a>
+            }
+        </section>
+
+        <!-- =========================
+             PROJECT INFORMATION
+             ========================= -->
+        <section class="project-summary" aria-labelledby="project-information-heading">
+            <h2 id="project-information-heading" class="visually-hidden">
+                Projektinformation
+            </h2>
+
+            <div>
+                <span class="summary-label">Projektbeskrivelse</span>
+                <strong>@Model.ProjectType</strong>
+            </div>
+            <div>
+                <span class="summary-label">Startdato</span>
+                <strong>@Model.StartDate</strong>
+            </div>
+            <div>
+                <span class="summary-label">Projekttype</span>
+                <strong>@Model.Project.Type</strong>
+            </div>
+            <div>
+                <span class="summary-label">Status</span>
+                <strong>@(Model.Project.Status?.StatusName ?? "-")</strong>
+            </div>
+        </section>
+
+        <!-- =========================
+             PROJECT CONTENT COLUMNS
+             Left: all tasks for this project.
+             Right: details for the selected task.
+             ========================= -->
+        <div class="project-columns">
+            <!-- =========================
+                 TASK LIST
+                 ========================= -->
+            <section class="tasks-panel" aria-labelledby="tasks-heading">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">OPGAVER</p>
+                        <h2 id="tasks-heading">Projekter (@Model.AllTasks.Count)</h2>
+                    </div>
+                    <span class="task-list-help">Klik på en opgave for at se detaljer</span>
+                </div>
+
+                <div class="task-table" role="table" aria-label="Projektets opgaver">
+                    <!-- Task table headings -->
+                    <div class="task-row task-row-heading" role="row">
+                        <span>Opgave / type</span>
+                        <span>Status</span>
+                        <span>Oprettet af</span>
+                        <span>Start - slut</span>
+                    </div>
+
+                    @if (Model.AllTasks.Count == 0)
+                    {
+                        <p class="empty-state">Der er endnu ikke oprettet opgaver på dette projekt.</p>
+                    }
+                    else
+                    {
+                        @foreach (var task in Model.AllTasks)
+                        {
+                            <!--
+                                 The task type is its own link to Opgavedetaljer.
+                                 The remaining cells link back to this page with
+                                 TaskId, which fills the right-hand sidebar.
+                            -->
+                            <div class="task-row" role="row">
+                                <span class="task-type-cell">
+                                    <a class="task-type-link"
+                                       asp-page="/Opgavedetaljer"
+                                       asp-route-taskId="@task.TaskId">
+                                        #@task.TaskId - @task.Type
+                                    </a>
+                                </span>
+
+                                <a class="task-row-link"
+                                   asp-page="/Projektdetaljer"
+                                   asp-route-projectId="@Model.Project.ProjectId"
+                                   asp-route-taskId="@task.TaskId">
+                                    <span>@(task.Status?.StatusName ?? "-")</span>
+                                    <span>@(task.CreatorUser?.Name ?? "-")</span>
+                                    <span>
+                                        @task.StartDate.ToString("dd.MM.yyyy")
+                                        -
+                                        @(task.EndDate?.ToString("dd.MM.yyyy") ?? "-")
+                                    </span>
+                                </a>
+                            </div>
+                        }
+                    }
+                </div>
+            </section>
+
+            <!-- =========================
+                 SELECTED TASK SIDEBAR
+                 ========================= -->
+            <aside class="task-sidebar" aria-labelledby="selected-task-heading">
+                <p class="eyebrow">VALGT OPGAVE</p>
+
+                @if (Model.SelectedTask is null)
+                {
+                    <!-- Initial state: no task has been selected yet. -->
+                    <h2 id="selected-task-heading">Ingen opgave valgt</h2>
+                    <p class="sidebar-placeholder">
+                        Vælg en opgave på listen for at se opgavens detaljer.
+                    </p>
+                }
+                else
+                {
+                    <!-- Filled state: shown after a task row has been selected. -->
+                    <div class="selected-task-heading">
+                        <div>
+                            <h2 id="selected-task-heading">
+                                Opgave #@Model.SelectedTask.TaskId
+                            </h2>
+                            <p>@Model.TaskType</p>
+                        </div>
+                    </div>
+
+                    <!-- Selected task's main information -->
+                    <dl class="task-information">
+                        <div>
+                            <dt>Status</dt>
+                            <dd>@(Model.TaskStatusName.Length > 0 ? Model.TaskStatusName : "-")</dd>
+                        </div>
+                        <div>
+                            <dt>Afdelings-ID</dt>
+                            <dd>@Model.DepartmentId</dd>
+                        </div>
+                        <div>
+                            <dt>Startdato</dt>
+                            <dd>@Model.StartDate</dd>
+                        </div>
+                        <div>
+                            <dt>Slutdato</dt>
+                            <dd>@Model.EndDate</dd>
+                        </div>
+                        <div class="created-by-row">
+                            <dt>Oprettet af</dt>
+                            <dd>@(Model.CreatorName.Length > 0 ? Model.CreatorName : "-")</dd>
+                        </div>
+                    </dl>
+
+                    <!-- Requested button beside/after the creator information. -->
+                    <a class="button button-secondary view-task-button"
+                       asp-page="/Opgavedetaljer"
+                       asp-route-taskId="@Model.SelectedTask.TaskId">
+                        Vis opgave
+                    </a>
+
+                    <!-- Selected task location information -->
+                    <section class="location-section" aria-labelledby="location-heading">
+                        <h3 id="location-heading">Lokation</h3>
+                        <p>@(Model.LocationAddress.Length > 0 ? Model.LocationAddress : "-")</p>
+                        <p>@(Model.PostalCode.Length > 0 ? Model.PostalCode : "-")</p>
+                    </section>
+                }
+            </aside>
+        </div>
+    }
+</div>
+

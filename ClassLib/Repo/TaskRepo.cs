@@ -114,6 +114,22 @@ namespace ClassLib.Repo
                 .FirstOrDefault(task => task.TaskId == taskId);
         }
 
+
+        /// <summary>
+        /// Gets all tasks belonging to a specific project.
+        /// </summary>
+        public List<TaskModel> GetByProjectId(int projectId)
+        {
+            return _dbContext.Tasks
+                .Where(task => task.ProjectId == projectId)
+                .Include(task => task.Location)
+                .Include(task => task.Status)
+                .Include(task => task.CreatorUser)
+                .OrderBy(task => task.StartDate)
+                .ToList();
+        }
+
+
         //TODO Tjek op, om Update-metoden er skrevet korrekt. Dette forslag, som CoPilot foreslår fremfor Entry(taskToUpdate).CurrentValues.SetValues(newTask);
 
         /// <summary>

@@ -28,8 +28,8 @@ namespace BorumProjektstyring.Pages
             _projectRepo = projectRepo;
         }
 
-        
 
+        //TODO skal alle setter være private set?
         //TODO skal alle properties være binded eller ej? Også ift. validering?
         //TODO hvordan sørger jeg for, når en opgave opdateres, at den skriver de nuværende info for opgaven, som brugeren selv så kan slette/rette i? Ligesom Ulriks "opdater" bruger?
 
@@ -62,7 +62,7 @@ namespace BorumProjektstyring.Pages
 
         [BindProperty]
         [Required(ErrorMessage = "Indtast opgavens type dvs. beskrivelse")]
-        [StringLength(100, ErrorMessage="Opgavens beskrivelse må ikke overskride 255 tegn")]
+        [StringLength(100, ErrorMessage="Opgavens beskrivelse må ikke overskride 100 tegn")]
         public string Type { get; set; } = string.Empty;
 
         [BindProperty]

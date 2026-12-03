@@ -94,7 +94,8 @@ namespace BorumProjektstyring
                     path.StartsWithSegments("/css") ||
                     path.StartsWithSegments("/js") ||
                     path.StartsWithSegments("/lib") ||
-                    path.StartsWithSegments("/taskdetails.css");
+                    path.StartsWithSegments("/taskdetails.css") ||
+                    path.StartsWithSegments("/Projektdetaljer.css");
 
                 if (mustChangePassword && !isAllowedPath)
                 {
@@ -111,6 +112,16 @@ namespace BorumProjektstyring
                     environment.ContentRootPath,
                     "Pages",
                     "taskdetails.css");
+
+                return TypedResults.PhysicalFile(stylesheetPath, "text/css");
+            });
+
+            app.MapGet("/Projektdetaljer.css", (IWebHostEnvironment environment) =>
+            {
+                var stylesheetPath = Path.Combine(
+                    environment.ContentRootPath,
+                    "Pages",
+                    "Projektdetaljer.css");
 
                 return TypedResults.PhysicalFile(stylesheetPath, "text/css");
             });
