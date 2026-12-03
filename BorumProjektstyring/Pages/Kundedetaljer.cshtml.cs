@@ -88,6 +88,7 @@ namespace BorumProjektstyring.Pages
         [BindProperty]
         public string NoteDescription { get; set; } = string.Empty;
         public bool ShowCreateNoteForm { get; private set; }
+        public bool ShowNotes { get; private set; }
         public List<Note> SelectedProjectNotes { get; private set; } = new();
 
 
@@ -140,7 +141,8 @@ namespace BorumProjektstyring.Pages
             bool showCreateForm = false,
             bool showEditForm = false,
             int? selectedProjectId = null,
-            bool showCreateNoteForm = false)
+            bool showCreateNoteForm = false,
+            bool showNotes = false)
         {
             Customer = _customerRepo.GetById(id);
             if (Customer == null)
@@ -179,6 +181,8 @@ namespace BorumProjektstyring.Pages
             Statuses = _statusRepo.GetAll();
             Users = _userRepo.GetAll();
             ShowCreateForm = showCreateForm;
+            // Note actions are available only after choosing a project and opening its notes.
+            ShowNotes = showNotes && SelectedProject is not null;
             // Edit mode is available only for a project selected from this customer's project list.
             ShowEditForm = showEditForm && SelectedProject is not null;
 
@@ -235,7 +239,7 @@ namespace BorumProjektstyring.Pages
         }
         #endregion
 
-        #region OnPostUpdateOnCustomer()
+        #region OnPostUpdateOnCustomer() Projekt.
         // Validate and save the edited project, keeping it scoped to the current customer.
         public IActionResult OnPostUpdateOnCustomer(int id)
         {
@@ -381,6 +385,48 @@ namespace BorumProjektstyring.Pages
             OnGet(id, typeFilter, assigneeFilter, customerFilter,
                 selectedProjectId: selectedProjectId, showCreateNoteForm: true);
             return Page();
+        }
+        #endregion
+
+        #region OnPostDeleteNote() - For Note
+        // Delete a note only when it belongs to the project selected for this customer.
+        public IActionResult OnPostDeleteNote(
+            int id,
+            int selectedProjectId,
+            int noteId,
+            string? typeFilter = null,
+            string? assigneeFilter = null,
+            string? customerFilter = null)
+        {
+            var customer = _customerRepo.GetById(id);
+            if (customer == null)
+            {
+                return NotFound();
+            }
+            var selectedProject = _projectRepo.GetProjectsByCustomerId(id)
+                .FirstOrDefault(project => project.ProjectId == selectedProjectId);
+            if (selectedProject == null)
+            {
+                return NotFound();
+            }
+            var note = _noteRepo.GetNotesByProjectId(selectedProject.ProjectId)
+                .FirstOrDefault(item => item.NoteId == noteId);
+            if (note == null)
+            {
+                return NotFound();
+            }
+
+            _noteRepo.Delete(note.NoteId);
+            // Reopen the notes list after the POST redirect and preserve the current project filters.
+            return RedirectToPage("/Kundedetaljer", new
+            {
+                id = customer.CustomerId,
+                selectedProjectId,
+                typeFilter,
+                assigneeFilter,
+                customerFilter,
+                showNotes = true
+            });
         }
         #endregion
 

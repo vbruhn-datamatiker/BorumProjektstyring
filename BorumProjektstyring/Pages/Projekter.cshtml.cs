@@ -98,6 +98,7 @@ public class ProjekterModel : PageModel
     public bool ShowCreateNoteForm { get; private set; }
     public List<Note> SelectedProjectNotes { get; private set; } = new();
 
+    #region OnGet Method
     public void OnGet(
         string? typeFilter,
         string? assigneeFilter,
@@ -182,7 +183,9 @@ public class ProjekterModel : PageModel
                 : filteredProjects.OrderByDescending(project => project.ProjectTitle, danishNameComparer))
             .ToList();
     }
+    #endregion
 
+    #region OnPostCreateProject Method
     public IActionResult OnPostCreateProject()
     {
         if (!ModelState.IsValid)
@@ -217,6 +220,9 @@ public class ProjekterModel : PageModel
         }
         return ShowFormAgain();
     }
+    #endregion
+
+    #region ShowFormAgain Method
 
     private IActionResult ShowFormAgain()
     {
@@ -229,6 +235,9 @@ public class ProjekterModel : PageModel
         ShowCreateForm = true;
         return Page();
     }
+    #endregion
+
+    #region OnPostUpdate Method - For Projekt
 
     public IActionResult OnPostUpdate()
     {
@@ -274,7 +283,9 @@ public class ProjekterModel : PageModel
 
         return ShowEditFormAgain();
     }
+    #endregion
 
+    #region ShowEditFormAgain Method
     private IActionResult ShowEditFormAgain()
     {
         AllProjects = _projectRepo.GetAll();
@@ -287,7 +298,9 @@ public class ProjekterModel : PageModel
         ShowEditForm = SelectedProject is not null;
         return Page();
     }
+    #endregion
 
+    #region OnPostCreateNote Method
     public IActionResult OnPostCreateNote(
         int selectedProjectId,
         string? typeFilter,
@@ -361,6 +374,9 @@ public class ProjekterModel : PageModel
             return Page();
         }
     }
+    #endregion
+
+    #region OnPostDelete Method - For Projekt
 
     public IActionResult OnPostDelete()
     {
@@ -372,4 +388,5 @@ public class ProjekterModel : PageModel
         _projectRepo.Delete(ProjectId);
         return RedirectToPage("/Projekter");
     }
+    #endregion
 }

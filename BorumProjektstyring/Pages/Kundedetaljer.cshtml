@@ -256,7 +256,8 @@ e.g /customerDetailsPage/abc gives a
                 {
                     @* Show the selected project's notes and provide a no-script create form. *@
                     <div class="project-note-actions">
-                        <details class="project-notes">
+                        @* Native details keeps note actions hidden until the user opens Se noter; no script is needed. *@
+                        <details class="project-notes" open="@(Model.ShowNotes ? "open" : null)">
                             <summary class="button button-light">Se noter</summary>
                             @if (Model.SelectedProjectNotes.Count == 0)
                             {
@@ -269,7 +270,21 @@ e.g /customerDetailsPage/abc gives a
                                     <article class="note-item">
                                         <div>
                                             <h3>@note.Title</h3>
-                                            <p>@note.Description</p>
+                                            @* Delete is available only for a selected project while the Se noter section is open. *@
+                                            <div class="note-description-actions">
+                                                <p>@note.Description</p>
+                                                <form method="post"
+                                                      asp-page-handler="DeleteNote"
+                                                      asp-route-id="@Model.Customer.CustomerId"
+                                                      class="delete-note-form">
+                                                    <input type="hidden" name="selectedProjectId" value="@Model.SelectedProject.ProjectId" />
+                                                    <input type="hidden" name="noteId" value="@note.NoteId" />
+                                                    <input type="hidden" name="typeFilter" value="@Model.TypeFilter" />
+                                                    <input type="hidden" name="assigneeFilter" value="@Model.AssigneeFilter" />
+                                                    <input type="hidden" name="customerFilter" value="@Model.CustomerFilter" />
+                                                    <button class="button button-light" type="submit">Slet note</button>
+                                                </form>
+                                            </div>
                                         </div>
                                         <div class="coordinator">
                                             Koordinator: @(Model.Users.FirstOrDefault(user => user.UserId == note.OwnerUserId)?.Name ?? "Ikke angivet")
@@ -336,7 +351,7 @@ e.g /customerDetailsPage/abc gives a
                         @* Notes: ProjectId identifies the selected project; the route id keeps the customer context. *@
                         <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Customer.CustomerId">
                             <input type="hidden" name="ProjectId" value="@Model.SelectedProject.ProjectId" />
-                            <button class="button button-light" type="submit">Slet</button>
+                            <button class="button button-light" type="submit">Slet Projekt</button>
                         </form>
                     }
                 </div>
