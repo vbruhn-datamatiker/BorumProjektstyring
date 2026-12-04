@@ -82,6 +82,7 @@ public class AdminService
         return true;
     }
 
+    // Brugere skal arkiveres - Permanent Delete burde ligge i arkiv
     // DELETE: login first, then user (FK UserAuthentications -> Users)
     public bool DeleteUser(int userId)
     {

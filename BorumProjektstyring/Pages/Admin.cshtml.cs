@@ -27,6 +27,7 @@ namespace BorumProjektstyring.Pages
         public string? Message { get; private set; }
 
         // Shared by create and update (like Kunder)
+        // Insert Required
         [BindProperty] public int UpdateId { get; set; }
         [BindProperty] public string Name { get; set; } = string.Empty;
         [BindProperty] public string Email { get; set; } = string.Empty;
@@ -132,6 +133,7 @@ namespace BorumProjektstyring.Pages
                     return NotFound();
                 }
             }
+
             catch (DbUpdateException)
             {
                 Message = "Brugeren kan ikke slettes, fordi den har tilknyttede kunder, projekter eller opgaver.";
