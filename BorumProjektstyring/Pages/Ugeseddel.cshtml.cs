@@ -377,6 +377,8 @@ public class UgeseddelModel : PageModel
 
     public sealed class ProjectSearchResult
     {
+
+        // init is used to make the properties immutable after initialization, which is a good practice for DTOs (Data Transfer Objects) that are meant to be read-only after creation.
         public int ProjectId { get; init; }
         public string ProjectTitle { get; init; } = string.Empty;
         public int TaskCount { get; init; }

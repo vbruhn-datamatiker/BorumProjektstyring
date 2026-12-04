@@ -17,9 +17,11 @@ public sealed class CustomerValidationTests
     [InlineData("   ")]
     public void Validate_RejectsMissingName(string? name)
     {
+        // ARRANGE
         var customer = ValidCustomer();
         customer.Name = name!;
 
+        // ACT & ASSERT
         Assert.Throws<ArgumentException>(() => customer.Validate());
     }
 

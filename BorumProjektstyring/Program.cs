@@ -88,6 +88,8 @@ namespace BorumProjektstyring
 
             app.UseAuthentication();
 
+
+            // Custom middleware to enforce password change for users with MustChangePassword claim = TRUE
             app.Use(async (context, next) =>
             {
                 var mustChangePassword =
