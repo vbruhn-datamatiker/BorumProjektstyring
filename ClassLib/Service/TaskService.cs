@@ -11,6 +11,7 @@ namespace ClassLib.Service
 {
     public class TaskService
     {
+        //TODO skal min GetByProjectId fra TaskRepo herind?
 
         private TaskRepo _taskRepo;
 

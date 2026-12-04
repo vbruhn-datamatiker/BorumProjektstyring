@@ -1,7 +1,9 @@
 using ClassLib.Repo;
+using ClassLib.Model;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.ComponentModel.DataAnnotations;
+using System.Data;
 
 
 
@@ -14,14 +16,20 @@ namespace BorumProjektstyring.Pages
 
         private readonly TaskRepo _taskRepo;
 
-        public Opgavedetaljer(VwTaskWithInfoRepo viewRepo, TaskRepo taskRepo)
+        private readonly StatusRepo _statusRepo;
+
+        private readonly ProjectRepo _projectRepo;
+
+        public Opgavedetaljer(VwTaskWithInfoRepo viewRepo, TaskRepo taskRepo, StatusRepo statusRepo, ProjectRepo projectRepo)
         {
             _viewRepo = viewRepo;
             _taskRepo = taskRepo;
+            _statusRepo = statusRepo;
+            _projectRepo = projectRepo;
         }
 
-        
 
+        //TODO skal alle setter være private set?
         //TODO skal alle properties være binded eller ej? Også ift. validering?
         //TODO hvordan sørger jeg for, når en opgave opdateres, at den skriver de nuværende info for opgaven, som brugeren selv så kan slette/rette i? Ligesom Ulriks "opdater" bruger?
 
@@ -53,14 +61,18 @@ namespace BorumProjektstyring.Pages
         public string PostalCode { get; set; }
 
         [BindProperty]
-        [Required(ErrorMessage = "Indtast opgavens type eller beskrivelse")]
-        [StringLength(255, ErrorMessage="Opgavens beskrivelse må ikke overskride 255 tegn")]
+        [Required(ErrorMessage = "Indtast opgavens type dvs. beskrivelse")]
+        [StringLength(100, ErrorMessage="Opgavens beskrivelse må ikke overskride 100 tegn")]
         public string Type { get; set; } = string.Empty;
 
         [BindProperty]
-        [Required(ErrorMessage = "Vælg status på opgaven")] //TODO er denne nødvendig ved en dropdown-menu?
-        //TODO Lav denne som en dropdown menu inde i cshtml'en = Se Validering_opgave!
-        public string Status { get; set; } = string.Empty;
+        [Range(1, int.MaxValue, ErrorMessage = "Vælg status på opgaven")] //TODO er denne nødvendig ved en dropdown-menu?
+        public int StatusId { get; set; }
+
+        public string StatusName { get; set; } = string.Empty;
+
+        //TODO Er denne liste af status'er nødvendig?
+        public List<Status> StatusOptions { get; set; } = new();
 
         public string StartDate { get; set; } = string.Empty;
 
@@ -71,6 +83,8 @@ namespace BorumProjektstyring.Pages
         public int CreatorUserId { get; set; }
 
         public string CreatorName { get; set; }
+
+        public Project? Project { get; set; }
 
 
         /// <summary>
@@ -83,38 +97,55 @@ namespace BorumProjektstyring.Pages
         /// </returns>
         public IActionResult OnGet()
         {
-            
-            var task = _viewRepo.GetByTaskId(TaskId);
 
-            if(task == null)
+            //TODO Lav om til try-catch?
+            
+            var taskToView = _viewRepo.GetByTaskId(TaskId);
+
+            if(taskToView == null)
             {
                 return NotFound(); //Fejlkode 404, hvis Task'en er null/ikke eksisterer.
             }
 
-            TaskId = task.TaskId;
-            DepartmentId = task.DepartmentId;
+            var project = _projectRepo.GetById(taskToView.ProjectId);
+
+            if (project == null)
+            {
+                return NotFound();
+            }
+
+            var taskEntity = _taskRepo.GetById(TaskId);
+
+            if (taskEntity == null)
+            {
+                return NotFound();
+            }
+
+            Project = project;
+
+            TaskId = taskToView.TaskId;
+            DepartmentId = taskToView.DepartmentId;
                         
-            LocationId = task.LocationId;
-
-            LocationAddress = task.LocationAddress;
-
-            PostalCode = task.PostalCode;
+            LocationId = taskToView.LocationId;
+            LocationAddress = taskToView.LocationAddress;
+            PostalCode = taskToView.PostalCode;
             
-            Type = task.TaskType;
+            Type = taskToView.TaskType;
 
+            StatusId = taskEntity.StatusId;
+            StatusName = taskToView.Status;
 
-            Status = task.Status;
+            StatusOptions = _statusRepo.GetAll();
 
-            StartDate = task.TaskStartDate.ToString("dd-MM-yyyy");
-
+            StartDate = taskToView.TaskStartDate.ToString("dd-MM-yyyy");
             //Viser kun en slutdato, hvis denne eksisterer - ellers vises "-"
-            EndDate = task.TaskEndDate?.ToString("dd-MM-yyyy") ?? "-";
+            EndDate = taskToView.TaskEndDate?.ToString("dd-MM-yyyy") ?? "-";
 
-            ProjectId = task.ProjectId;
+            ProjectId = taskToView.ProjectId;
 
-            CreatorUserId = task.UserId;
+            CreatorUserId = taskToView.UserId;
 
-            CreatorName = task.CreatorName;
+            CreatorName = taskToView.CreatorName;
 
             return Page();
         }
@@ -130,6 +161,9 @@ namespace BorumProjektstyring.Pages
 
         public IActionResult OnPostDeleteTask()
         {
+
+            //TODO Lav om til try-catch?
+
             var taskToDelete = _taskRepo.GetById(TaskId);
 
             if(taskToDelete == null)
@@ -137,12 +171,11 @@ namespace BorumProjektstyring.Pages
                 return NotFound(); //Fejlkode 404, hvis tasken ikke eksisterer
             }
 
-
             _taskRepo.Delete(TaskId);
 
 
             //TODO HVILKEN PAGE SKAL BRUGEREN RETURNERES TIL?
-            return RedirectToPage("/ProjectPage");
+            return RedirectToPage("/Projektdetaljer", new {id = Project?.ProjectId});
         }
 
 
@@ -157,13 +190,15 @@ namespace BorumProjektstyring.Pages
 
         public IActionResult OnPostUpdateTask()
         {
+            //TODO skal laves til try-catch?
 
             //Sørger for at vise samme Razor Page med validation errors, hvis de indtastede værdier er invalide.
             //Sker ved, at ASP.NET Core validerer de værdier, brugeren indtaster i formen.
-            //Hvis én eller flere værdier er invalide, sørger vo for, at databasen ikke opdateres med "forkerte" værdier.
+            //Hvis én eller flere værdier er invalide, sørger vi for, at databasen ikke opdateres med "forkerte" værdier.
             if(!ModelState.IsValid)
             {
                 ShowUpdateForm = true;
+                StatusOptions = _statusRepo.GetAll();
 
                 return Page();
             }
@@ -183,9 +218,23 @@ namespace BorumProjektstyring.Pages
                 return NotFound();
             }
 
+            var selectedStatus = _statusRepo.GetById(StatusId);
+
+            if(selectedStatus == null)
+                {
+
+                ModelState.AddModelError("Den valgte status eksisterer ikke.", nameof(StatusId));
+
+                StatusOptions = _statusRepo.GetAll();
+                ShowUpdateForm = true;
+
+                return Page();
+
+            }
+
             //Properties, brugeren må ændre på 
             taskToUpdate.Type = Type;
-            taskToUpdate.Status.StatusName = Status; 
+            taskToUpdate.StatusId = StatusId; 
             taskToUpdate.Location.Address = LocationAddress;
             taskToUpdate.Location.PostalCode = PostalCode;
             taskToUpdate.DepartmentId = DepartmentId;
@@ -196,7 +245,7 @@ namespace BorumProjektstyring.Pages
 
             //TODO sørg for at den redirecter tilbage til den selvsamme task via URL'ens id på tasken.
             return RedirectToPage(
-                "/TaskDetails", 
+                "/Opgavedetaljer", 
                 new { taskId = TaskId});
         }
 
