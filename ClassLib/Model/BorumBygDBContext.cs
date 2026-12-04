@@ -227,8 +227,14 @@ public partial class BorumBygDBContext : DbContext
 
             entity.HasIndex(e => new { e.UserId, e.Date }, "IX_TimeLogs_UserId_Date");
 
+            entity.HasIndex(e => new { e.UserId, e.TaskId, e.Date, e.Type }, "UX_TimeLogs_User_Task_Date_Type")
+                .IsUnique();
+
             entity.Property(e => e.Date).HasColumnType("datetime");
             entity.Property(e => e.Hours).HasColumnType("decimal(5, 2)");
+            entity.Property(e => e.IsOverTime)
+                .IsRequired()
+                .HasColumnType("bit");
             entity.Property(e => e.Type).HasMaxLength(100);
 
             entity.HasOne(d => d.Task).WithMany(p => p.TimeLogs)

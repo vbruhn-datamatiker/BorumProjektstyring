@@ -3,6 +3,7 @@ using ClassLib.Repo;
 using ClassLib.Interface;
 using ClassLib.Service;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 
 namespace BorumProjektstyring
@@ -19,6 +20,9 @@ namespace BorumProjektstyring
             builder.Services.AddRazorPages();
             builder.Services.AddScoped<VwTaskWithInfoRepo>();
             builder.Services.AddScoped<TaskRepo>();
+            builder.Services.AddScoped<ITaskWithInfoRepo, VwTaskWithInfoRepo>();
+            builder.Services.AddScoped<ITimeLogRepo, TimeLogRepo>();
+            builder.Services.AddScoped<IAbsenceRepo, AbsenceRepo>();
 
             builder.Services.AddDbContext<BorumBygDBContext>();
             builder.Services.AddScoped<CustomerRepo>();
@@ -48,6 +52,11 @@ namespace BorumProjektstyring
 
             builder.Services.AddAuthorization(options =>
             {
+                // Set the fallback policy to require authentication for all pages by default (except those explicitly marked with [AllowAnonymous])
+                options.FallbackPolicy = new AuthorizationPolicyBuilder()
+                    .RequireAuthenticatedUser()
+                    .Build();
+
                 options.AddPolicy("Admin", policy => policy.RequireRole("Admin"));
                 options.AddPolicy("Koordinator", policy => policy.RequireRole("Koordinator"));
                 options.AddPolicy("Bruger", policy => policy.RequireRole("Bruger"));
@@ -81,6 +90,8 @@ namespace BorumProjektstyring
 
             app.UseAuthentication();
 
+
+            // Custom middleware to enforce password change for users with MustChangePassword claim = TRUE
             app.Use(async (context, next) =>
             {
                 var mustChangePassword =
@@ -128,9 +139,14 @@ namespace BorumProjektstyring
             });
 
             app.UseAuthorization();
-            
 
-            app.MapStaticAssets();
+            // Static assets must be publicly accessible because the login page needs
+            // its CSS, JavaScript, images, and fonts before a user is authenticated.
+            // This does not make Razor Pages anonymous; the fallback policy still
+            // requires authentication for pages unless they use [AllowAnonymous].
+            app.MapStaticAssets()
+               .AllowAnonymous();
+
             app.MapRazorPages()
                .WithStaticAssets();
 

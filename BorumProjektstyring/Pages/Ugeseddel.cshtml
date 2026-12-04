@@ -1,4 +1,182 @@
 ﻿@page
 @model BorumProjektstyring.Pages.UgeseddelModel
-@{
-}
+@using ClassLib.Model
+@using System.Globalization
+
+<div class="timesheet-page">
+    <div class="timesheet-breadcrumb" aria-label="Brødkrummer">
+        <span>Arbejdsrum</span>
+        <span aria-hidden="true">/</span>
+        <span>Tidsregistreringer</span>
+    </div>
+
+    <header class="timesheet-header">
+        <h1>Ugeseddel</h1>
+        <p>Registrer timer efter projekt og opgave.</p>
+        <p class="timesheet-input-legend"><span class="legend-regular">Øverste felt</span> Almindelige timer <span class="legend-separator">·</span> <span class="legend-extra">Nederste felt</span> Ekstraarbejde</p>
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+    {
+        <div class="alert alert-success" role="status">@Model.SuccessMessage</div>
+    }
+
+    <div class="timesheet-week-navigation" aria-label="Vælg uge">
+        <a asp-page="/Ugeseddel" asp-route-year="@ISOWeek.GetYear(Model.WeekStart.AddDays(-7))" asp-route-week="@ISOWeek.GetWeekOfYear(Model.WeekStart.AddDays(-7))">Forrige uge</a>
+        <strong>Uge @Model.Week <small>@Model.Year</small></strong>
+        <a asp-page="/Ugeseddel" asp-route-year="@ISOWeek.GetYear(Model.WeekStart.AddDays(7))" asp-route-week="@ISOWeek.GetWeekOfYear(Model.WeekStart.AddDays(7))">Næste uge</a>
+    </div>
+
+    @* Select a project before displaying its tasks to keep the picker compact. *@
+    @if (Model.SelectedProjectId is null)
+    {
+        <form method="get" class="task-search">
+            <input type="hidden" name="year" value="@Model.Year" />
+            <input type="hidden" name="week" value="@Model.Week" />
+            <label for="projectSearch">Find projekt</label>
+            <input id="projectSearch" name="ProjectSearch" value="@Model.ProjectSearch" autocomplete="off" />
+            <button type="submit">Søg</button>
+        </form>
+
+        @if (Model.ProjectResults.Count > 0)
+        {
+            <div class="task-search-results project-search-results" role="listbox" aria-label="Projekter med opgaver i den valgte uge">
+                @foreach (var project in Model.ProjectResults)
+                {
+                    <a asp-page="/Ugeseddel"
+                       asp-route-year="@Model.Year"
+                       asp-route-week="@Model.Week"
+                       asp-route-projectSearch="@Model.ProjectSearch"
+                       asp-route-selectedProjectId="@project.ProjectId">
+                        @project.ProjectTitle (@project.TaskCount opgaver)
+                    </a>
+                }
+            </div>
+        }
+    }
+    else
+    {
+        <div class="task-search-results" role="listbox" aria-label="Opgaver i det valgte projekt">
+            <div>
+                <strong>Opgaver i @Model.SelectedProjectTitle</strong>
+                <a asp-page="/Ugeseddel"
+                   asp-route-year="@Model.Year"
+                   asp-route-week="@Model.Week">
+                    Vælg et andet projekt
+                </a>
+            </div>
+
+            @foreach (var task in Model.ProjectTasks)
+            {
+                <form method="post" asp-page-handler="AddTask" class="task-search-result">
+                    <input type="hidden" name="year" value="@Model.Year" />
+                    <input type="hidden" name="week" value="@Model.Week" />
+                    <input type="hidden" name="projectSearch" value="@Model.ProjectSearch" />
+                    <input type="hidden" name="selectedProjectId" value="@Model.SelectedProjectId" />
+                    <input type="hidden" name="taskId" value="@task.TaskId" />
+                    <button type="submit">
+                        @task.ProjectTitle - @task.TaskType (@task.LocationAddress)
+                    </button>
+                </form>
+            }
+
+            @if (Model.ProjectTasks.Count == 0)
+            {
+                <p>Der er ingen tilgængelige opgaver i projektet i den valgte uge.</p>
+            }
+        </div>
+    }
+
+    <form method="post" asp-page-handler="Save">
+        <input type="hidden" name="year" value="@Model.Year" />
+        <input type="hidden" name="week" value="@Model.Week" />
+        <input type="hidden" name="projectSearch" value="@Model.ProjectSearch" />
+        <input type="hidden" name="selectedProjectId" value="@Model.SelectedProjectId" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="timesheet-table-wrapper">
+            <table class="timesheet-table">
+                <caption>Uge @Model.Week <small>@Model.Year</small></caption>
+                <thead>
+                    <tr class="day-heading">
+                        <th scope="col" class="task-column"></th>
+                        @foreach (var date in Model.WeekDates)
+                        {
+                            <th scope="col" class="@(date.Date == DateTime.Today ? "current-day" : string.Empty)">
+                                <span>@date.ToString("ddd", Model.DanishCulture)</span>
+                                <small>@date.ToString("dd. MMM", Model.DanishCulture)</small>
+                            </th>
+                        }
+                        <th scope="col" class="total-column">Ugetotal</th>
+                    </tr>
+                    <tr class="daily-total">
+                        <th scope="row">Dagstotaler</th>
+                        @foreach (var date in Model.WeekDates)
+                        {
+                            var dailyTotal = Model.Tasks.Sum(task => task.Days.First(day => day.Date == date).Total);
+                            <td class="@(date.Date == DateTime.Today ? "current-day" : string.Empty)">@dailyTotal.ToString("0.00", Model.DanishCulture)</td>
+                        }
+                        <td class="total-column">@Model.Tasks.Sum(task => task.WeeklyTotal).ToString("0.00", Model.DanishCulture)</td>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var taskIndex = 0; taskIndex < Model.Tasks.Count; taskIndex++)
+                    {
+                        var task = Model.Tasks[taskIndex];
+                        <tr class="task-row">
+                            <th scope="row">
+                                <span class="star" aria-hidden="true">☆</span>
+                                @task.ProjectTitle - @task.TaskDescription - @task.LocationAddress
+                            </th>
+                            @for (var dayIndex = 0; dayIndex < task.Days.Count; dayIndex++)
+                            {
+                                var day = task.Days[dayIndex];
+                                var regularIndex = taskIndex * 14 + dayIndex * 2;
+                                var extraIndex = regularIndex + 1;
+                                <td class="@(day.Date.Date == DateTime.Today ? "current-day" : string.Empty)">
+                                    <div class="hours-inputs">
+                                        <input type="hidden" name="Entries[@regularIndex].TaskId" value="@task.TaskId" />
+                                        <input type="hidden" name="Entries[@regularIndex].Date" value="@day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+                                        <input type="hidden" name="Entries[@regularIndex].Type" value="@UgeseddelModel.RegularType" />
+                                        <input aria-label="@day.Date.ToString("dddd", Model.DanishCulture), almindelige timer" type="number" name="Entries[@regularIndex].Hours" value="@day.RegularHours.ToString("0.##", CultureInfo.InvariantCulture)" min="0" max="24" step="0.25" />
+
+                                        <input type="hidden" name="Entries[@extraIndex].TaskId" value="@task.TaskId" />
+                                        <input type="hidden" name="Entries[@extraIndex].Date" value="@day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+                                        <input type="hidden" name="Entries[@extraIndex].Type" value="@UgeseddelModel.ExtraType" />
+                                        <input aria-label="@day.Date.ToString("dddd", Model.DanishCulture), ekstraarbejde" type="number" name="Entries[@extraIndex].Hours" value="@day.ExtraHours.ToString("0.##", CultureInfo.InvariantCulture)" min="0" max="24" step="0.25" />
+                                    </div>
+                                </td>
+                            }
+                            <td class="total-column">@task.WeeklyTotal.ToString("0.00", Model.DanishCulture)</td>
+                        </tr>
+                    }
+                    <tr class="absence-row">
+                        <th scope="row">Fravær</th>
+                        @for (var absenceIndex = 0; absenceIndex < Model.Absences.Count; absenceIndex++)
+                        {
+                            var absence = Model.Absences[absenceIndex];
+                            <td class="@(absence.Date.Date == DateTime.Today ? "current-day" : string.Empty)">
+                                <input type="hidden"
+                                       name="Absences[@absenceIndex].Date"
+                                       value="@absence.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+                                <select name="Absences[@absenceIndex].Type"
+                                        aria-label="Fravær @absence.Date.ToString("dddd", Model.DanishCulture)">
+                                    <option value="">Ingen</option>
+                                    <option value="@AbsenceTypes.Sickness" selected="@(absence.Type == AbsenceTypes.Sickness ? "selected" : null)">Sygdom</option>
+                                    <option value="@AbsenceTypes.Vacation" selected="@(absence.Type == AbsenceTypes.Vacation ? "selected" : null)">Ferie</option>
+                                </select>
+                                <input type="text"
+                                       name="Absences[@absenceIndex].Description"
+                                       value="@absence.Description"
+                                       aria-label="Bemærkning til fravær @absence.Date.ToString("dddd", Model.DanishCulture)" />
+                            </td>
+                        }
+                        <td class="total-column"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <button type="submit">Gem uge</button>
+    </form>
+</div>

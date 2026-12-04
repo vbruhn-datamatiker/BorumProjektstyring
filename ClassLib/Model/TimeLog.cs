@@ -13,6 +13,8 @@ public partial class TimeLog
 
     public decimal Hours { get; set; }
 
+    public bool IsOverTime { get; set; }
+
     public string Type { get; set; }
 
     public int UserId { get; set; }

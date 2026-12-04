@@ -9,5 +9,6 @@ namespace ClassLib.Interface
     {
 
         VwTaskWithInfo? GetByTaskId(int taskId);
+        List<VwTaskWithInfo> SearchAvailableForWeek(string? search, DateTime weekStart, DateTime weekEnd);
     }
 }
