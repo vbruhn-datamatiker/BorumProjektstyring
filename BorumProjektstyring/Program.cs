@@ -24,6 +24,7 @@ namespace BorumProjektstyring
             builder.Services.AddScoped<CustomerRepo>();
             builder.Services.AddScoped<ProjectRepo>();
             builder.Services.AddScoped<UserRepo>();
+            builder.Services.AddScoped<StatusRepo>();
             IUserAuthRepo userRepo = new UserAuthRepo();
             // We are using scoped because we want a new instance of the repository for each HTTP request.
             // This is important for managing database connections and ensuring that each request has its own context.
@@ -93,7 +94,8 @@ namespace BorumProjektstyring
                     path.StartsWithSegments("/css") ||
                     path.StartsWithSegments("/js") ||
                     path.StartsWithSegments("/lib") ||
-                    path.StartsWithSegments("/taskdetails.css");
+                    path.StartsWithSegments("/taskdetails.css") ||
+                    path.StartsWithSegments("/Projektdetaljer.css");
 
                 if (mustChangePassword && !isAllowedPath)
                 {
@@ -110,6 +112,16 @@ namespace BorumProjektstyring
                     environment.ContentRootPath,
                     "Pages",
                     "taskdetails.css");
+
+                return TypedResults.PhysicalFile(stylesheetPath, "text/css");
+            });
+
+            app.MapGet("/Projektdetaljer.css", (IWebHostEnvironment environment) =>
+            {
+                var stylesheetPath = Path.Combine(
+                    environment.ContentRootPath,
+                    "Pages",
+                    "Projektdetaljer.css");
 
                 return TypedResults.PhysicalFile(stylesheetPath, "text/css");
             });
