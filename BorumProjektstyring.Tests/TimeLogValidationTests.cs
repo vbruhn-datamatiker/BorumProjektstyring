@@ -39,6 +39,17 @@ public sealed class TimeLogValidationTests
     }
 
     [Theory]
+    [InlineData(0)]
+    [InlineData(24)]
+    public void Validate_AllowsHoursAtAllowedRangeBoundaries(decimal hours)
+    {
+        var timeLog = ValidTimeLog();
+        timeLog.Hours = hours;
+
+        timeLog.Validate();
+    }
+
+    [Theory]
     [InlineData(-0.01)]
     [InlineData(24.01)]
     public void Validate_RejectsHoursOutsideAllowedRange(decimal hours)
