@@ -23,10 +23,10 @@ namespace ClassLib.Model
                 throw new ArgumentNullException("Opgavens type (beskrivelse) skal være udfyldt.", nameof(Type));
             }
 
-            //Tjekker om opgavens type er under 255 tegn.
+            //Tjekker om opgavens type er under 100 tegn.
             if(Type.Length > 100)
             {
-                throw new ArgumentException("Opgavens type (beskrivelse) må ikke overskride 255 tegn.", nameof(Type));
+                throw new ArgumentException("Opgavens type (beskrivelse) må ikke overskride 100 tegn.", nameof(Type));
             }
 
             //TODO Er der yderligere forretningsregler for afdelings-id'er??
@@ -41,12 +41,7 @@ namespace ClassLib.Model
                 throw new ArgumentException("Opgaven skal have tildelt en adresse.", nameof(Location.Address));
             }
 
-            //TODO Hvilke af disse valideringer for postalcode skal jeg anvende?
-            if (Location.PostalCode.Length <= 0 && Location.PostalCode.Length > 4)
-            {
-                throw new ArgumentOutOfRangeException("Postnummeret på opgavens adresse skal bestå af 4 tal.", nameof(Location.PostalCode));
-            }
-
+           
             if(!Regex.IsMatch(Location.PostalCode, @"^\d{4}$"))
             {
                 throw new ArgumentException("Postnummeret på opgavens adresse skal bestå af 4 tal.", nameof(Location.PostalCode));

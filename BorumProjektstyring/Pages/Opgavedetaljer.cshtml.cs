@@ -97,6 +97,8 @@ namespace BorumProjektstyring.Pages
         /// </returns>
         public IActionResult OnGet()
         {
+
+            //TODO Lav om til try-catch?
             
             var taskToView = _viewRepo.GetByTaskId(TaskId);
 
@@ -159,6 +161,9 @@ namespace BorumProjektstyring.Pages
 
         public IActionResult OnPostDeleteTask()
         {
+
+            //TODO Lav om til try-catch?
+
             var taskToDelete = _taskRepo.GetById(TaskId);
 
             if(taskToDelete == null)
@@ -170,7 +175,7 @@ namespace BorumProjektstyring.Pages
 
 
             //TODO HVILKEN PAGE SKAL BRUGEREN RETURNERES TIL?
-            return RedirectToPage("/Projekter");
+            return RedirectToPage("/Projektdetaljer", new {id = Project?.ProjectId});
         }
 
 
@@ -185,10 +190,11 @@ namespace BorumProjektstyring.Pages
 
         public IActionResult OnPostUpdateTask()
         {
+            //TODO skal laves til try-catch?
 
             //Sørger for at vise samme Razor Page med validation errors, hvis de indtastede værdier er invalide.
             //Sker ved, at ASP.NET Core validerer de værdier, brugeren indtaster i formen.
-            //Hvis én eller flere værdier er invalide, sørger vo for, at databasen ikke opdateres med "forkerte" værdier.
+            //Hvis én eller flere værdier er invalide, sørger vi for, at databasen ikke opdateres med "forkerte" værdier.
             if(!ModelState.IsValid)
             {
                 ShowUpdateForm = true;

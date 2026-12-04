@@ -17,7 +17,7 @@ namespace BorumProjektstyring.Pages
         private readonly CustomerRepo _customerRepo;
         private readonly StatusRepo _statusRepo;
 
-        public ProjektdetaljerModel(TaskRepo taskRepo,  ProjectRepo projectRepo, CustomerRepo customerRepo, StatusRepo statusRepo)
+        public ProjektdetaljerModel(TaskRepo taskRepo, ProjectRepo projectRepo, CustomerRepo customerRepo, StatusRepo statusRepo)
         {
             _taskRepo = taskRepo;
             _projectRepo = projectRepo;
@@ -36,7 +36,7 @@ namespace BorumProjektstyring.Pages
         [BindProperty(SupportsGet = true)]
         public int? TaskId { get; set; }
 
-        public Project? Project { get; private set; }
+        public Project? Project { get; private set; } = null;
 
         public Customer Customer { get; private set; }
 
@@ -70,7 +70,7 @@ namespace BorumProjektstyring.Pages
 
         public string Phone { get; set; } = string.Empty;
 
-        
+
 
         public string TaskType { get; set; } = string.Empty;
 
@@ -102,32 +102,40 @@ namespace BorumProjektstyring.Pages
         public IActionResult OnGet()
         {
             //Only able to show the page if the project exists
-            if(ProjectId <= 0)
+            if (ProjectId <= 0)
             {
                 return NotFound();
             }
 
-            //Gets the project, invluding its customer, owner of the project, and the project status
+            //Gets the project, including its customer, owner of the project, and the project status
 
-            var project = _projectRepo.GetById(ProjectId);
+            Project = _projectRepo.GetById(ProjectId);
 
-            if (project == null)
+            if (Project == null)
             {
                 return NotFound();
             }
 
             //All the project information:
-            ProjectId = project.ProjectId;
-            ProjectType = project.Type;
-            StartDate = project.StartDate.ToString("dd.MM.yyyy");
-            History = project.History ?? string.Empty; //Hvis projektet har en history, vises disse, ellers vises en tom tekststreng.
-
-
-            //All the customer information:
+            ProjectId = Project.ProjectId;
+            ProjectType = Project.Type;
+            StartDate = Project.StartDate.ToString("dd.MM.yyyy");
+            History = Project.History ?? string.Empty; //Hvis projektet har en history, vises disse, ellers vises en tom tekststreng.
 
            
+            //All the customer information:
+
+            //TODO evt? lav det til to if-statements
+
             //Finds the Customer related to the project either by the Project's Customer property or by the CustomerRepo's GetById method:
-            Customer = Project.Customer ?? _customerRepo.GetById(Project.CustomerId);
+            if (Project != null)
+            {
+                Customer = Project.Customer ?? _customerRepo.GetById(Project.CustomerId);
+            }
+            else
+            {
+                return NotFound(); 
+            }
 
             if (Customer != null)
             {
@@ -182,46 +190,46 @@ namespace BorumProjektstyring.Pages
         }
         #endregion
 
-        #region OnPostCreateTask-metode
+        //#region OnPostCreateTask-metode
 
-        public IActionResult OnPostCreateTask()
-        {
+        //    public IActionResult OnPostCreateTask()
+        //    {
 
-            if(!ModelState.IsValid)
-            {
-                ShowCreateForm = true;
-                return Page(); //Kontrollerer, at brugerens inputværdier er valide.
-            }
+        //        if(!ModelState.IsValid)
+        //        {
+        //            ShowCreateForm = true;
+        //            return Page(); //Kontrollerer, at brugerens inputværdier er valide.
+        //        }
 
-            var taskToCreate = new TaskModel
-            {
-                DepartmentId = DepartmentId,
-                LocationAddress = LocationAddress,
-                PostalCode = PostalCode,
-                Type = TaskType,
-                TaskStatusOptions = TaskStatusOptions,
-                StartDate = StartDate.ToString("dd-MM-yyyy"),
-                ProjectId = Project.ProjectId,
-                CreatorUser = CreatorName
+        //        var taskToCreate = new TaskModel
+        //        {
+        //            DepartmentId = DepartmentId,
+        //            LocationAddress = LocationAddress,
+        //            PostalCode = PostalCode,
+        //            Type = TaskType,
+        //            TaskStatusOptions = TaskStatusOptions,
+        //            StartDate = StartDate.ToString("dd-MM-yyyy"),
+        //            ProjectId = Project.ProjectId,
+        //            CreatorUser = CreatorName
 
-            };
+        //        };
 
-            try
-            {
+        //        try
+        //        {
 
-                _taskRepo.Add(taskToCreate);
+        //            _taskRepo.Add(taskToCreate);
 
-                return RedirectToPage("/Projektdetaljer", new { projectId = ProjectId });
+        //            return RedirectToPage("/Projektdetaljer", new { projectId = ProjectId });
 
-            }
+        //        }
 
-            catch
-            {
+        //        catch
+        //        {
 
-            }
+        //        }
 
-        }
+        //    }
 
-        #endregion
-    }
-}
+        //    #endregion
+        //}
+    } }
