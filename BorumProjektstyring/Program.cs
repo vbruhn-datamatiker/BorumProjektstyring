@@ -30,6 +30,7 @@ namespace BorumProjektstyring
             // This is important for managing database connections and ensuring that each request has its own context.
             builder.Services.AddScoped<IUserAuthRepo, UserAuthRepo>();
             builder.Services.AddScoped<UserService>();
+            builder.Services.AddScoped<AdminService>();
 
             builder.Services.Configure<CookiePolicyOptions>(options =>
             {

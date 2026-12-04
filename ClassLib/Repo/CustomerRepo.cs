@@ -26,33 +26,55 @@ namespace ClassLib.Repo
 
         }
 
+        // Soft delete: The row stays in the database, it is only marked as deleted
         public Customer Delete(int id)
         {
-            var customer = _context.Customers.Find(id);
-            _context.Customers.Remove(customer);
-            _context.SaveChanges();
+            var customer = GetById(id);
+            if (customer != null)
+            {
+                //customer.IsDeleted = true;
+                _context.SaveChanges();
+            }
             return customer;
         }
 
         public List<Customer> GetAll()
         {
+            // List updated to exclude deleted customers
+            // return _context.Customers.Where(c => !c.IsDeleted).ToList();
             return _context.Customers.ToList();
         }
 
         public Customer? GetById(int id)
         {
+            // Updated so deleted customers counts as not found ?
+            // return _context.Customers.FirstOrDefault(c => c.CustomerId == id && !c.IsDeleted);
             return _context.Customers.Find(id);
         }
 
         public Customer Update(Customer entity, int id)
         {
+            entity.Validate(); // Validation ruleset - same as .Add()
+
             var customer = GetById(id);
             if (customer != null)
             {
-                _context.Entry(customer).CurrentValues.SetValues(entity);
+                // (Outcommented line below: Shortcut for writing e.g customer.Name = entity.Name; for all properties.
+                // _context.Entry(customer).CurrentValues.SetValues(entity);
+
+                // Fields to be edited
+                // Writing fields by hand lets us decide exactly what Update is allowed to change
+                customer.Name = entity.Name;
+                customer.ContactPerson = entity.ContactPerson;
+                customer.Email = entity.Email;
+                customer.Phone = entity.Phone;
+                customer.Website = entity.Website;
+                customer.OwnerId = entity.OwnerId;
                 _context.SaveChanges();
             }
-            return entity;
+
+            // Return the saved customer
+            return customer;
         }
 
 

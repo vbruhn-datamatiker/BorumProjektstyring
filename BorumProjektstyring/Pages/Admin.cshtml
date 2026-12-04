@@ -1,5 +1,110 @@
 ﻿@page
 @model BorumProjektstyring.Pages.AdminModel
 @{
-    <h1>Admin Panel</h1>
+    ViewData["Title"] = "Admin";
 }
+
+<div class="customer-page">
+    <main class="customer-content">
+        <section class="customer-heading">
+            <h1>Brugere</h1>
+            <a class="button button-dark" href="@Url.Page("/Admin", new { showCreateSection = true })">＋ Opret bruger</a>
+        </section>
+
+        @if (Model.Message != null)
+        {
+            <p class="search-message">@Model.Message</p>
+        }
+
+        @if (Model.ShowCreateSection || Model.ShowUpdateSection)
+        {
+            <section class="panel customer-modal">
+                <div class="modal-header">
+                    <h2 class="modal-title">@(Model.ShowCreateSection ? "Opret bruger" : "Rediger bruger")</h2>
+                </div>
+                @* Shared fields (Create and Update) so we only need to write fields once *@
+                <form method="post" asp-page-handler="@(Model.ShowCreateSection ? "CreateUser" : "UpdateUser")">
+                <input type="hidden" asp-for="UpdateId" />
+                <div class="modal-body customer-form">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    @* field blocks *@
+
+                        @* NAME - copied from Kunder *@
+                        <div class="customer-form-field">
+                            <label asp-for="Name">Navn</label>
+                            <input asp-for="Name" class="form-control" required maxlength="150"/>
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+
+                        @* EMAIL - copied from Kunder *@
+                        <div class="customer-form-field">
+                            <label asp-for="Email">E-mail</label>
+                            <input asp-for="Email" class="form-control" type="email" maxlength="256" required/>
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+
+                        @* PHONE - copied from Kunder, but not required for users *@
+                        <div class="customer-form-field">
+                            <label asp-for="Phone">Telefon</label>
+                            <input asp-for="Phone" class="form-control" type="tel" maxlength="20"/>
+                        </div>
+
+                        @* ROLE - a select and not an input *@
+                        <div class="customer-form-field">
+                            <label asp-for="Role">Rolle</label>
+                            <select asp-for="Role" class="form-control">
+                                @foreach (var r in ClassLib.Model.User.AllowedRoles)
+                                {
+                                    <option value="@r">@r</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Role" class="text-danger"></span>
+                        </div>
+
+                        @* TEMPORARY PASSWORD - new *@
+                        <div class="customer-form-field">
+                            <label asp-for="TempPassword">Midlertidig adgangskode</label>
+                            <input asp-for="TempPassword" class="form-control" type="password" autocomplete="new-password"/>
+                            <small>
+                                @(Model.ShowCreateSection
+                                    ? "Brugeren skal skifte password ved første login."
+                                    : "Lad feltet være tomt for at beholde den nuværende adgangskode.")
+                            </small>
+                            <span asp-validation-for="TempPassword" class="text-danger"></span>
+                        </div>
+                </div>
+                <div class="modal-footer">
+                    <a class="button button-light" href="@Url.Page("/Admin")">Annuller</a>
+                    <button type="submit" class="button button-dark">Gem</button>
+                </div>
+                </form>
+            </section>
+        }
+
+        <div class="table-scroll">
+            <table class="tasks-table">
+                <thead>
+                    <tr><th>Navn</th><th>E-mail</th><th>Telefon</th><th>Rolle</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model.Users)
+                    {
+                        <tr>
+                            <td>@u.Name</td>
+                            <td>@u.Email</td>
+                            <td>@u.Phone</td>
+                            <td>@u.UserAuthentication?.Role</td>
+                            <td>
+                                <a class="button button-light" href="@Url.Page("/Admin", new { updateId = u.UserId })">Rediger</a>
+                                <form method="post" asp-page-handler="DeleteUser" asp-route-userId="@u.UserId" style="display:inline"
+                                onsubmit="return confirm('Slet @u.Name?');">
+                                <button type="submit" class="button button-light">Slet</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>

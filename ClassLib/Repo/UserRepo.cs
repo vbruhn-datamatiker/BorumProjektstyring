@@ -56,5 +56,41 @@ namespace ClassLib.Repo
             }
             return entity;
         }
+
+        // .GetAll() for Users with their login info (role), for the admin list
+        public List<User> GetAllWithAuth()
+        {
+            return _context.Users
+                .Include(u => u.UserAuthentication)
+                .OrderBy(u => u.Name)
+                .ToList();
+        }
+
+
+        // -- Code for SoftDelete() and Restore
+
+        // public User? SoftDelete(int id)
+        // {
+        //     var user = GetById(id);
+        //     if (user != null)
+        //     {
+        //         user.IsDeleted = true; // row stays, only marked as deleted
+        //         _context.SaveChanges();
+        //     }
+        //     return user;
+        // }
+        // Restore() - undo a soft delete
+        // public User? Restore(int id)
+        // {
+        //     var user = GetById(id);
+        //     if (user != null)
+        //     {
+        //         user.IsDeleted = false;
+        //         _context.SaveChanges();
+        //     }
+        //     return user;
+        // }
+
+
     }
 }
