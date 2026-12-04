@@ -76,7 +76,7 @@ public class ProjekterModel : PageModel
     public string AssigneeFilter { get; private set; } = string.Empty;
     public string CustomerFilter { get; private set; } = string.Empty;
 
-    // Properties for filtering
+    // Properties for sorting
 
     public string SortDirection { get; private set; } = "desc";
     public string NextSortDirection => SortDirection == "asc" ? "desc" : "asc";

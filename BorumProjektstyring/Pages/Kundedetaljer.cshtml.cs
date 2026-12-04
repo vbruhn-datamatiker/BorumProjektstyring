@@ -39,6 +39,7 @@ namespace BorumProjektstyring.Pages
         [BindProperty]
         public int ProjectId { get; set; }
 
+        // RegEX  Requires the first character to be any Unicode letter (supports accents and non-Latin scripts like é, å, ø, æ, ü, or Ñ
         [BindProperty]
         [Required(ErrorMessage = "Projektnavnet skal udfyldes.")]
         [RegularExpression(@"^[\p{L}][\p{L}\s\-']*$", ErrorMessage = "Titel på projekt skal starte med et bokstav")]
@@ -83,6 +84,7 @@ namespace BorumProjektstyring.Pages
         public string CustomerFilter { get; private set; } = string.Empty;
 
         // Properties for creating and editing notes
+        // NoteTitel and NoteDesc. may need to be converted into input class (see folder Inputs) to avoid conflicts with the ProjectTitle.
         [BindProperty]
         public string NoteTitle { get; set; } = string.Empty;
         [BindProperty]
@@ -194,6 +196,7 @@ namespace BorumProjektstyring.Pages
 
 
             // Looks if there is notes for the selected project and gets them from the NoteRepo
+            // might convert to service class later if needed, but for now it is fine to keep it here.
             if (SelectedProject is not null)
             {
                 SelectedProjectNotes = _noteRepo.GetNotesByProjectId(SelectedProject.ProjectId);
