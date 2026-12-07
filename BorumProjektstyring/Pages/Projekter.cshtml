@@ -310,6 +310,9 @@
                     <div class="details-actions">
                         @if (Model.SelectedProject is not null)
                         {
+                            <a class="button button-dark-green"
+                               asp-page="/Projektdetaljer"
+                               asp-route-projectId="@Model.SelectedProject.ProjectId">Se projektdetaljer</a>
                             <a class="button button-light"
                                asp-page="/Projekter"
                                asp-route-selectedProjectId="@Model.SelectedProject.ProjectId"

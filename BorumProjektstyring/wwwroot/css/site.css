@@ -108,6 +108,18 @@ h1, h2, h3, h4, h5, h6 {
      background: var(--color-dark-surface-hover);
 }
 
+.button-dark-green {
+    color: #fff;
+    background: #245c3b;
+    border-color: #245c3b;
+}
+
+.button-dark-green:hover {
+    color: #fff;
+    background: #1b472d;
+    border-color: #1b472d;
+}
+
 a:not(.button),
 a:not(.button):visited {
   color: var(--color-primary);

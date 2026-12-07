@@ -410,6 +410,14 @@
   padding: .2rem .55rem;
 }
 
+.details-actions form {
+  margin: 0;
+}
+
+.details-actions form .button {
+  width: 100%;
+}
+
 .project-details-placeholder {
   margin: 0;
   padding: .8rem 0;

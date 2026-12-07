@@ -360,6 +360,17 @@
     font-weight: 650;
 }
 
+.details-actions {
+    display: grid;
+    align-content: start;
+    gap: .3rem;
+}
+
+.details-actions .button {
+    min-height: 25px;
+    padding: .2rem .55rem;
+}
+
 .project-facts {
     display: grid;
     grid-template-columns: 1fr 1fr;

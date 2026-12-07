@@ -201,14 +201,19 @@ e.g /customerDetailsPage/abc gives a
                             <p class="eyebrow">Valgt projekt</p>
                             <h2 id="customer-details-heading">Projektoplysninger</h2>
                         </div>
-                        <a class="button button-light"
-                           asp-page="/Kundedetaljer"
-                           asp-route-id="@Model.Customer.CustomerId"
-                           asp-route-selectedProjectId="@Model.SelectedProject.ProjectId"
-                           asp-route-typeFilter="@Model.TypeFilter"
-                           asp-route-assigneeFilter="@Model.AssigneeFilter"
-                           asp-route-customerFilter="@Model.CustomerFilter"
-                           asp-route-showEditForm="true">Rediger projekt</a>
+                        <div class="details-actions">
+                            <a class="button button-dark-green"
+                               asp-page="/Projektdetaljer"
+                               asp-route-projectId="@Model.SelectedProject.ProjectId">Se projektdetaljer</a>
+                            <a class="button button-light"
+                               asp-page="/Kundedetaljer"
+                               asp-route-id="@Model.Customer.CustomerId"
+                               asp-route-selectedProjectId="@Model.SelectedProject.ProjectId"
+                               asp-route-typeFilter="@Model.TypeFilter"
+                               asp-route-assigneeFilter="@Model.AssigneeFilter"
+                               asp-route-customerFilter="@Model.CustomerFilter"
+                               asp-route-showEditForm="true">Rediger projekt</a>
+                        </div>
                     </div>
                     <div class="project-title-block">
                         <h3>@Model.SelectedProject.ProjectTitle</h3>
