@@ -50,6 +50,12 @@ body {
   margin-bottom: 60px;
 }
 
+.sidebar-logo {
+  display: block;
+  width: 150px;
+  height: auto;
+}
+
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-family);
   font-weight: 800;
@@ -100,4 +106,14 @@ h1, h2, h3, h4, h5, h6 {
 .button-dark:hover {
      color: #fff;
      background: var(--color-dark-surface-hover);
+}
+
+a:not(.button),
+a:not(.button):visited {
+  color: var(--color-primary);
+}
+
+a:not(.button):hover,
+a:not(.button):focus {
+  color: var(--color-primary-hover);
 }

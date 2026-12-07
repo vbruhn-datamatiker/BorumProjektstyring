@@ -71,6 +71,16 @@ body.login-page::before {
   text-decoration: none;
 }
 
+.login-card__help a,
+.login-card__help a:visited {
+  color: var(--login-primary);
+}
+
+.login-card__help a:hover,
+.login-card__help a:focus {
+  color: var(--login-primary-hover);
+}
+
 .login-header__support:hover,
 .login-header__support:focus,
 .login-card__help a:hover,

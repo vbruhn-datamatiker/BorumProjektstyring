@@ -26,7 +26,7 @@ for at returnere task'en på brugergrænsefladen*@
             <!-- TASK HEADING: Displays the task number, a short description, and the time-registration button. -->
             <div class="task-heading">
                 <div><h1>Opgave #@Model.TaskId</h1><p>Se registrerede timer efter dato, bruger, projekt og opgave.</p></div>
-                <button class="dark-button">+ Registrer timer</button>
+                <button class="button button-dark">+ Registrer timer</button>
             </div>
 
             @*//TODO Skal Tidsregistrering fjernes eller oprettes som egen sektion?*@
@@ -62,8 +62,8 @@ for at returnere task'en på brugergrænsefladen*@
                                 som brugeren så kan se og vælge selv at rette i. ?
                             *@
 
-                            <div class="small-actions">
-                                <a class="outline-button"
+                             <div class="small-actions">
+                                 <a class="button button-light"
                                    asp-page="/Opgavedetaljer"
                                    asp-route-taskId="@Model.TaskId"
                                    asp-route-showUpdateForm="true">
@@ -73,7 +73,7 @@ for at returnere task'en på brugergrænsefladen*@
                                 <!-- DELETE TASK FORM: Posts the selected task ID to the DeleteTask handler. -->
                                 <form method="post" asp-page-handler="DeleteTask">
                                     <input type="hidden" asp-for="TaskId" />
-                                    <button type="submit" class="outline-button">Slet</button>
+                                     <button type="submit" class="button button-light">Slet</button>
                                 </form>
                             </div>
                         </div>
@@ -132,11 +132,11 @@ for at returnere task'en på brugergrænsefladen*@
                                         </div>
 
                                         <div class="form-actions">
-                                            <button type="submit" class="dark-button">
+                                             <button type="submit" class="button button-dark">
                                                 Gem ændringer
                                             </button>
 
-                                            <a class="outline-button"
+                                             <a class="button button-light"
                                                asp-page="/Opgavedetaljer"
                                                asp-route-taskId="@Model.TaskId">
                                                 Annuller
@@ -175,7 +175,7 @@ for at returnere task'en på brugergrænsefladen*@
                             <!-- LOCATION SECTION: Displays the location ID, address, postal code, and map placeholder. -->
                             <div class="location"><h3>Lokation</h3>
                                 <span class="detail-label">Lokations-id: #@Model.LocationId </span><p> Adresse: @Model.LocationAddress <br> Postnummer: @Model.PostalCode </p>
-                                <button class="outline-button">Google Maps</button><div class="map-placeholder">▧</div></div>
+                                 <button class="button button-light">Google Maps</button><div class="map-placeholder">▧</div></div>
 
 
 
@@ -186,7 +186,7 @@ for at returnere task'en på brugergrænsefladen*@
                             <div class="notes"><div class="notes-header"><strong>Noter</strong
                             ><button class="notes-select">Vis: Projekt #204　⌄</button>
                             <span class="notes-type">Opgave / Tidsregistrering</span>
-                            <button class="outline-button">+ Tilføj note</button></div><div class="notes-body">
+                             <button class="button button-light">+ Tilføj note</button></div><div class="notes-body">
                                 <strong>Adgangskrav til lokationen</strong><p>Aftal adgang med kundens kontaktperson inden ankomst.</p>
                                 </div><div class="notes-footer"><span>Opgave #104 · Kontoretablering</span
                                 ><span>◉　Koordinator: Jane Nielsen</span></div></div>
@@ -246,8 +246,8 @@ for at returnere task'en på brugergrænsefladen*@
                         <div class="related">
                             <h3>Relaterede poster</h3>
                             <p>6,5 timer · 3 tidsregistreringer</p>
-                            <button class="outline-button">Se tidsregistreringer</button>
-                            <button class="outline-button">Opgavenoter</button>
+                             <button class="button button-light">Se tidsregistreringer</button>
+                             <button class="button button-light">Opgavenoter</button>
                         </div>
 
                         <div class="project-footer">

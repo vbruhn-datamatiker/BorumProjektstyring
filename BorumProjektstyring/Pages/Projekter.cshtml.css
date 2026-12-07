@@ -1,8 +1,8 @@
 .project-page {
   min-height: 100%;
   margin: 0;
-  color: #3f3f3f;
-  background: #fff;
+  color: var(--color-text);
+  background: var(--color-surface);
   font-size: .78rem;
 }
 
@@ -73,9 +73,9 @@
   height: 25px;
   align-items: center;
   justify-content: center;
-  color: #566578;
-  background: #e6e9ed;
-  border: 1px solid #c9cdd2;
+  color: var(--color-primary);
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
   border-radius: 50%;
   font-size: 1rem;
 }
@@ -120,7 +120,7 @@
 
 .project-meta span,
 .project-history {
-  color: #777;
+  color: var(--color-muted-text);
 }
 
 .project-history {
@@ -141,8 +141,8 @@
   min-height: 48px;
   margin-bottom: 1rem;
   padding: .55rem .75rem;
-  background: #f7f7f7;
-  border: 1px solid #d8d8d8;
+  background: var(--color-surface-hover);
+  border: 1px solid var(--color-border);
   border-radius: .2rem;
   font-size: .68rem;
 }
@@ -162,7 +162,7 @@
 .detail-section span,
 .related-section span,
 .detail-breadcrumb span {
-  color: #888;
+  color: var(--color-muted-text);
 }
 
 .customer-contact a,
@@ -230,7 +230,7 @@
 .sort-button {
   margin-left: auto;
   padding: .25rem .4rem;
-  color: #777;
+  color: var(--color-muted-text);
   background: transparent;
   border: 0;
   font-size: .63rem;
@@ -256,7 +256,7 @@
 }
 
 .tasks-table th {
-  color: #666;
+  color: var(--color-text);
   background: #f0f0f0;
   font-size: .61rem;
   font-weight: 500;
@@ -272,11 +272,11 @@
 
 .tasks-table tbody tr:hover,
 .tasks-table tbody tr.selected-row {
-  background: #e8e8e8;
+  background: var(--color-surface-hover);
 }
 
 .tasks-table tbody tr:focus-within {
-  outline: 2px solid #6b8fcf;
+  outline: 2px solid var(--color-primary);
   outline-offset: -2px;
 }
 
@@ -291,7 +291,7 @@
 }
 
 .project-select-button:focus-visible {
-  outline: 2px solid #6b8fcf;
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
@@ -583,6 +583,10 @@
   .note-item {
     flex-direction: column;
   }
+
+  .project-form-row {
+    grid-template-columns: 1fr;
+  }
 }
 
 .project-modal .modal-content {
@@ -659,8 +663,62 @@
   vertical-align: middle;
 }
 
-@media (max-width: 520px) {
-  .project-form-row {
-    grid-template-columns: 1fr;
-  }
+.project-page .topbar,
+.project-page .project-details,
+.project-page .notes,
+.project-page .project-modal .modal-header,
+.project-page .project-modal .modal-footer {
+  border-color: var(--color-border);
+}
+
+.project-page .breadcrumbs,
+.project-page .project-meta span,
+.project-page .project-history,
+.project-page .customer-primary strong span,
+.project-page .customer-summary span,
+.project-page .detail-section span,
+.project-page .related-section span,
+.project-page .detail-breadcrumb span,
+.project-page .sort-button,
+.project-page .project-count-badge,
+.project-page .project-form-field label {
+  color: var(--color-muted-text);
+}
+
+.project-page .search-input,
+.project-page .customer-summary,
+.project-page .panel,
+.project-page .task-filters select,
+.project-page .notes-toolbar select,
+.project-page .project-modal .modal-content,
+.project-page .project-form-field .form-control {
+  border-color: var(--color-border);
+}
+
+.project-page .customer-summary,
+.project-page .tasks-table th,
+.project-page .tasks-table tbody tr:hover,
+.project-page .tasks-table tbody tr.selected-row,
+.project-page .project-count-badge {
+  background: var(--color-surface-hover);
+}
+
+.project-page .avatar {
+  color: var(--color-primary);
+  background: var(--color-background);
+  border-color: var(--color-border);
+}
+
+.project-page .tasks-table th {
+  color: var(--color-text);
+}
+
+.project-page .tasks-table th,
+.project-page .tasks-table td {
+  border-bottom-color: var(--color-border);
+}
+
+.project-page .tasks-table tbody tr:focus-within,
+.project-page .project-select-button:focus-visible {
+  outline-color: var(--color-primary);
 }
