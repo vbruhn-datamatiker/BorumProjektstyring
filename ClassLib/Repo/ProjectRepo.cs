@@ -42,9 +42,13 @@ namespace ClassLib.Repo
                 .ToList();
         }
 
-        public Project GetById(int id)
+        public Project? GetById(int id)
         {
-            return _context.Projects.Find(id);
+            return _context.Projects
+                .Include(project => project.Status)
+                .Include(project => project.OwnerUser)
+                .Include(project => project.Customer)
+                .FirstOrDefault(project => project.ProjectId == id);
         }
 
         public Project Update(Project entity, int id)
@@ -65,7 +69,11 @@ namespace ClassLib.Repo
         /// <returns>A list of projects associated with the specified customer.</returns>
         public List<Project> GetProjectsByCustomerId(int customerId)
         {
-            return _context.Projects.Where(p => p.CustomerId == customerId).ToList();
+            return _context.Projects
+                .Where(project => project.CustomerId == customerId)
+                .Include(project => project.Status)
+                .Include(project => project.OwnerUser)
+                .ToList();
         }
 
         /// <summary>
