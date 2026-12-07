@@ -6,32 +6,13 @@
 
 
 <div class="project-page">
-
-    @* Contains the breadcrumbs to the left + a global search*@
-
-    <header class="topbar">
-        <nav class="breadcrumbs" aria-label="Brødkrummesti">
-            <a href="#">Projekter</a>
-            <span>/</span>
-
-           @*--TODO Add Status to base class and database*@
-
-   
-        </nav>
-        <div class="topbar-actions">
-            @* Left side of searchbar with buttons and avatar*@
-            <label class="visually-hidden" for="global-search">Søg</label>
-            <input id="global-search" class="search-input" type="search" placeholder="Søg i kunder, projekter og opgaver..." />
-            <button class="button button-light logout-button" type="button">Log ud <span aria-hidden="true">↪</span></button>
-            <button class="button button-light profile-button" type="button">Profil</button>
-            <span class="avatar" aria-label="Brugerprofil">♙</span>
-        </div>
-    </header>
-
     <main class="project-content">
         <section class="project-heading">
             <div>
-                <h1>Alle projekter </h1>
+                <h1 class="page-heading-title">
+                    <img src="~/images/projekt_icon.svg" alt="" aria-hidden="true" class="page-heading-icon" style="width: 2rem; height: 2rem; flex: 0 0 2rem;" />
+                    <span>Alle projekter</span>
+                </h1>
               
             </div>
 

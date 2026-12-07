@@ -10,30 +10,6 @@ e.g /customerDetailsPage/abc gives a
 @*TODO: Missing the form which display notes*@
 
 <div class="customer-page">
-    <header class="topbar">
-        <nav class="breadcrumbs" aria-label="Brødkrummesti">
-          
-
-            @* Show the customer name for the current page *@
-            <span>/</span>
-            <span aria-current="page">@Model.Customer.Name</span>
-        </nav>
-        @* Copied the whole <div class="topbar-actions"> ... </div> from ProjectPage.cshtml here (search, Log ud, Profil, avatar) *@
-        <div class="topbar-actions">
-            <label class="visually-hidden" for="global-search">Søg</label>
-            <input id="global-search" class="search-input" type="search" placeholder="Søg i kunder, projekter og opgaver..." />
-            <button class="button button-light logout-button" type="button">Log ud <span aria-hidden="true">↪</span></button>
-            <button class="button button-light profile-button" type="button">Profil</button>
-            <span class="avatar" aria-label="Brugerprofil">♙</span>
-        </div>
-    </header>
-
-
- 
-   
-  
-
-
     @*---=== PAGE CONTENT ===--- Shows the customer details *@
 
     <main class="project-content">

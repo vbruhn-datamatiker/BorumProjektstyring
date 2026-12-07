@@ -1,7 +1,7 @@
 /* The page markup uses task-page as its root element. */
 .task-page {
     min-height: 100%;
-    margin: -2rem;
+    margin: 0;
     color: #3f3f3f;
     background: #fff;
     font-family: Arial, Helvetica, sans-serif;
@@ -30,13 +30,6 @@
 .task-support strong { font-size: 11px; }
 
 .task-content { width: 100%; min-width: 0; background: #fff; }
-.task-topbar { height: 54px; display: flex; align-items: center; gap: 5px; padding: 0 24px; border-bottom: 1px solid #ddd; color: #555; }
-.breadcrumbs { flex: 1; font-size: 10px; }
-.breadcrumbs span { margin: 0 5px; color: #aaa; }
-.search-box { width: 226px; padding: 0 10px; color: #888; font-size: 10px; }
-.profile-button { width: 130px; }
-.login-button { width: 68px; }
-.user-icon { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin-left: 5px; border: 1px solid #b6bec7; border-radius: 50%; color: #697684; background: #e6eaee; font-size: 15px; }
 .task-main { width: 100%; max-width: none; margin: 0; padding: 18px 24px 30px; }
 .task-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 29px; }
 .task-heading h1 { margin: 0 0 5px; font-size: 22px; }
@@ -111,6 +104,5 @@
     .task-sidebar { width: 150px; flex-basis: 150px; }
     .workspace-select { width: 126px; }
     .task-main { padding-left: 15px; padding-right: 15px; }
-    .task-topbar { padding: 0 15px; }
     .map-placeholder { margin-left: 20px; }
 }

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - BorumProjektstyring</title>
     <script type="importmap"></script>
+    <link rel="stylesheet" href="https://use.typekit.net/ays0etk.css" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/ugeseddel.css" asp-append-version="true" />
@@ -14,8 +15,8 @@
     <div class="app-layout">
         <aside class="sidebar">
             <header class="sidebar-header">
-                <a class="navbar-brand" asp-area="" asp-page="/Index">ARBEJDSRUM</a>
-                <button class="workspace-switcher" type="button">Acme arbejdsrum <span aria-hidden="true">⌄</span></button>
+              
+                <img class="sidebar-logo" src="Images/Logo_BB.png" alt="Borum Logo" />
             </header>
             <nav aria-label="Primær navigation">
                 <h2>Arbejde</h2>
@@ -39,8 +40,10 @@
                 <span>Kontoretablering</span>
             </section> *@
             <footer class="sidebar-footer">
-                <a href="#">Hjælp og support</a>
-                <span>Alex Morgan <span aria-hidden="true">·</span> Konto</span>
+                <a class="support-link" href="#">Hjælp og support</a>
+                <a class="sidebar-account-link" asp-area="" asp-page="/Profile">
+                    @(User.Identity?.Name ?? "Profil") <span aria-hidden="true">·</span> Konto
+                </a>
             </footer>
         </aside>
         <div class="main-content">

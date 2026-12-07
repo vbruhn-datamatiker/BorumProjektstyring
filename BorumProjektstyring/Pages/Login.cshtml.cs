@@ -55,7 +55,7 @@ namespace BorumProjektstyring.Pages
             var claims = new List<Claim>
             {
                 new(ClaimTypes.NameIdentifier, userAuth.UserId.ToString()),
-                new(ClaimTypes.Name, userAuth.User.Email),
+                new(ClaimTypes.Name, userAuth.User.Name),
                 new(ClaimTypes.Role, role),
                 new("MustChangePassword", userAuth.MustChangePassword ? "true" : "false")
             };

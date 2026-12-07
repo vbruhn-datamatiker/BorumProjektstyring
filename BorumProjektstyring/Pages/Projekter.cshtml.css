@@ -1,6 +1,6 @@
 .project-page {
   min-height: 100%;
-  margin: -2rem;
+  margin: 0;
   color: #3f3f3f;
   background: #fff;
   font-size: .78rem;
@@ -55,40 +55,6 @@
   font-size: .65rem;
 }
 
-.button {
-  display: inline-flex;
-  min-height: 30px;
-  align-items: center;
-  justify-content: center;
-  gap: .3rem;
-  padding: .35rem .65rem;
-  border: 1px solid #cecece;
-  border-radius: .2rem;
-  font: inherit;
-  font-size: .66rem;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.button-light {
-  color: #333;
-  background: #fff;
-}
-
-.button-light:hover {
-  background: #f5f5f5;
-}
-
-.button-dark {
-  color: #fff;
-  background: #444;
-  border-color: #444;
-}
-
-.button-dark:hover {
-  background: #333;
-}
-
 .logout-button {
   color: #222;
 }
@@ -131,6 +97,19 @@
   font-size: 1.55rem;
   font-weight: 650;
   letter-spacing: -.025em;
+}
+
+.page-heading-title {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+}
+
+.page-heading-icon {
+  display: block;
+  flex: 0 0 1rem;
+  width: 1rem;
+  height: 1rem;
 }
 
 .project-meta,
