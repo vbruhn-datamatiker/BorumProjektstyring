@@ -11,6 +11,7 @@ namespace BorumProjektstyring.Pages
     {
 
         //TODO skal jeg have lavet en TaskService til alle mine ekstra metoder?
+        //TODO eller skal TaskRepo, ProjectRepo etc. laves om til ITaskRepo, IProjectRepo osv., som implementerer IRepo<Task>, etc.?
 
         private readonly TaskRepo _taskRepo;
         private readonly ProjectRepo _projectRepo;
