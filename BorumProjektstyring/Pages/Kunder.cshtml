@@ -218,6 +218,11 @@
                     
                     @* LINK BUTTON to CustomerDetailsPage*@
                     <a class="button button-light customer-button" href="@Url.Page("/Kundedetaljer", new { id = c.CustomerId })">Se kunde</a>
+                    <form method="post" asp-page-handler="DeleteCustomer" asp-route-customerId="@c.CustomerId" style="display:inline"
+                          onsubmit="return confirm('Slet kunden @c.Name?');">
+                        <button type="submit" class="button button-light customer-button">Slet</button>
+                    </form>
+
                 </section>
             }
         </div>

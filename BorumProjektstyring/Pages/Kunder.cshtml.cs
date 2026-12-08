@@ -239,5 +239,16 @@ namespace BorumProjektstyring.Pages
             return ShowUpdateFormAgain();
 
         }
+
+        // DeleteCustomer() - soft delete
+        public IActionResult OnPostDeleteCustomer(int customerId)
+        {
+            if (_customerRepo.Delete(customerId) == null)
+            {
+                return NotFound(); // Fejlkode 404, hvis kunden ikke eksisterer
+            }
+            return RedirectToPage("/Kunder");
+        }
+
     }
 }

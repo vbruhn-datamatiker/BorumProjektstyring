@@ -32,7 +32,7 @@ namespace ClassLib.Repo
             var customer = GetById(id);
             if (customer != null)
             {
-                //customer.IsDeleted = true;
+                customer.IsNotActive = true;
                 _context.SaveChanges();
             }
             return customer;
@@ -41,15 +41,15 @@ namespace ClassLib.Repo
         public List<Customer> GetAll()
         {
             // List updated to exclude deleted customers
-            // return _context.Customers.Where(c => !c.IsDeleted).ToList();
-            return _context.Customers.ToList();
+            return _context.Customers.Where(c => !c.IsNotActive).ToList();
+            // return _context.Customers.ToList();
         }
 
         public Customer? GetById(int id)
         {
-            // Updated so deleted customers counts as not found ?
-            // return _context.Customers.FirstOrDefault(c => c.CustomerId == id && !c.IsDeleted);
-            return _context.Customers.Find(id);
+            // Updated so inactive customers counts as not found
+            return _context.Customers.FirstOrDefault(c => c.CustomerId == id && !c.IsNotActive);
+            //return _context.Customers.Find(id);
         }
 
         public Customer Update(Customer entity, int id)
