@@ -1,6 +1,7 @@
 using ClassLib.Model;
 using ClassLib.Repo;
 using ClassLib.Interface;
+using ClassLib.Security;
 using ClassLib.Service;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -18,6 +19,10 @@ namespace BorumProjektstyring
 
             // Add services to the container.
             builder.Services.AddRazorPages();
+            builder.Services.Configure<ProfileImageStorageOptions>(
+                builder.Configuration.GetSection("ProfileImageStorage"));
+            builder.Services.AddScoped<IProfileImageStorage, LocalProfileImageStorage>();
+            builder.Services.AddScoped<ProfileImageValidator>();
             builder.Services.AddScoped<VwTaskWithInfoRepo>();
             builder.Services.AddScoped<TaskRepo>();
             builder.Services.AddScoped<ITaskWithInfoRepo, VwTaskWithInfoRepo>();

@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg id="a" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
-  <circle cx="150.963" cy="94.37" r="38.741" fill="none" stroke="#2b4e38" stroke-miterlimit="10" stroke-width="11.737"/>
-  <path d="M171.889,244.63l-74.259-.111v-32.296c0-29.455,23.878-53.333,53.333-53.333s53.333,23.878,53.333,53.333v32.296l-32.407.111Z" fill="none" stroke="#2b4e38" stroke-miterlimit="10" stroke-width="16.158"/>
+<svg id="a" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 160.8 265.7">
+  <!-- Generator: Adobe Illustrator 30.5.1, SVG Export Plug-In . SVG Version: 2.1.4 Build 3)  -->
+  <defs>
+    <style>
+      .st0 {
+        fill: #2b4e38;
+      }
+    </style>
+  </defs>
+  <path class="st0" d="M80.4,116.8c-32.2,0-58.4-26.2-58.4-58.4S48.2,0,80.4,0s58.4,26.2,58.4,58.4-26.2,58.4-58.4,58.4ZM80.4,15.4c-23.7,0-43,19.3-43,43s19.3,43,43,43,43-19.3,43-43S104.1,15.4,80.4,15.4Z"/>
+  <path class="st0" d="M107.8,265.7h0l-107.8-.2v-52.8c0-44.3,36.1-80.4,80.4-80.4s80.4,36.1,80.4,80.4v52.8l-53,.2ZM21.2,244.4h86.6c0,.1,31.9,0,31.9,0v-31.7c0-32.7-26.6-59.2-59.2-59.2s-59.2,26.6-59.2,59.2v31.7Z"/>
 </svg>

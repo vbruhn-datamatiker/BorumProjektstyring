@@ -69,6 +69,53 @@
         </section>
 
         <div class="profile-sidebar">
+            <section class="profile-card" aria-labelledby="photo-heading">
+                <div class="profile-card__body">
+                    <h2 id="photo-heading">Profilbillede</h2>
+                    <div class="profile-photo">
+                        @* The URL points to the authorized ProfileImage Razor Page.
+                           It is not a direct path into App_Data. *@
+                        @if (!string.IsNullOrEmpty(Model.CurrentPhotoUrl))
+                        {
+                            <img src="@Model.CurrentPhotoUrl"
+                                 alt="Profilbillede"
+                                 class="profile-photo__image" />
+                        }
+                        else
+                        {
+                            <div class="profile-photo__placeholder" aria-hidden="true">?</div>
+                        }
+                    </div>
+
+                    <p>Vælg et JPG-, PNG- eller WebP-billede på højst 5 MB.</p>
+
+                    @* File uploads require multipart/form-data. Without this
+                       encoding, the browser sends only the other form fields. *@
+                    <form method="post"
+                          asp-page-handler="Photo"
+                          enctype="multipart/form-data"
+                          class="profile-photo__form">
+                        <label for="profile-photo">Nyt profilbillede</label>
+                        <input id="profile-photo"
+                               type="file"
+                               asp-for="PhotoInput.Photo"
+                               accept=".jpg,.jpeg,.png,.webp" />
+
+                        @if (!string.IsNullOrEmpty(Model.PhotoError))
+                        {
+                            <p class="profile-message profile-message--error" role="alert">@Model.PhotoError</p>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.PhotoSuccess))
+                        {
+                            <p class="profile-message profile-message--success" aria-live="polite">@Model.PhotoSuccess</p>
+                        }
+
+                        <button class="profile-button profile-button--primary" type="submit">Gem profilbillede</button>
+                    </form>
+                </div>
+            </section>
+
             <section class="profile-card" aria-labelledby="password-heading">
                 <div class="profile-card__body">
                     <h2 id="password-heading">Adgangskode</h2>
