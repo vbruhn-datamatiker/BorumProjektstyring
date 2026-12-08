@@ -1,6 +1,10 @@
 .timesheet-page {
     max-width: 100%;
-    color: #4a4a4a;
+    --timesheet-green: #add6bc;
+    --timesheet-green-light: #edf8f1;
+    --timesheet-green-lighter: #f7fcf9;
+    --timesheet-green-text: #466653;
+    color: var(--timesheet-green-text);
     font-size: .72rem;
 }
 
@@ -40,7 +44,7 @@
     min-width: 16rem;
     height: 1.8rem;
     padding: .2rem .4rem;
-    border: 1px solid #d5dce1;
+    border: 1px solid var(--timesheet-green);
     border-radius: .15rem;
     font: inherit;
 }
@@ -49,9 +53,9 @@
 .timesheet-page > form > button,
 .task-search-result button {
     padding: .35rem .65rem;
-    color: #464b4f;
-    background: #f5f7f8;
-    border: 1px solid #d5dce1;
+    color: var(--timesheet-green-text);
+    background: var(--timesheet-green-light);
+    border: 1px solid var(--timesheet-green);
     border-radius: .15rem;
     font: inherit;
 }
@@ -60,15 +64,15 @@
     max-height: 12rem;
     margin-bottom: .9rem;
     overflow-y: auto;
-    border: 1px solid #e5e8eb;
+    border: 1px solid var(--timesheet-green);
     background: #fff;
 }
 
 .project-search-results > a {
     display: block;
     padding: .55rem .65rem;
-    color: #464b4f;
-    border-bottom: 1px solid #e8ebee;
+    color: var(--timesheet-green-text);
+    border-bottom: 1px solid var(--timesheet-green);
     text-decoration: none;
 }
 
@@ -78,12 +82,12 @@
 
 .project-search-results > a:hover,
 .project-search-results > a:focus {
-    background: #f7f9fa;
+    background: var(--timesheet-green-light);
 }
 
 .task-search-result {
     margin: 0;
-    border-bottom: 1px solid #e8ebee;
+    border-bottom: 1px solid var(--timesheet-green);
 }
 
 .task-search-result:last-child {
@@ -94,12 +98,12 @@
     width: 100%;
     border: 0;
     border-radius: 0;
-    background: #fff;
+    background: var(--timesheet-green-lighter);
     text-align: left;
 }
 
 .task-search-result button:hover {
-    background: #f7f9fa;
+    background: var(--timesheet-green-light);
 }
 
 .timesheet-breadcrumb {
@@ -146,7 +150,7 @@
 
 .timesheet-table-wrapper {
     overflow-x: auto;
-    border: 1px solid #e5e8eb;
+    border: 1px solid var(--timesheet-green);
 }
 
 .timesheet-table {
@@ -159,9 +163,9 @@
 
 .timesheet-table caption {
     padding: .62rem .8rem;
-    color: #444;
-    background: #f7f8f9;
-    border-bottom: 1px solid #e5e8eb;
+    color: var(--timesheet-green-text);
+    background: var(--timesheet-green-light);
+    border-bottom: 1px solid var(--timesheet-green);
     font-size: .86rem;
     font-weight: 600;
     text-align: left;
@@ -178,8 +182,8 @@
 .timesheet-table td {
     height: 3.45rem;
     padding: .25rem .4rem;
-    border-right: 1px solid #e8ebee;
-    border-bottom: 1px solid #e8ebee;
+    border-right: 1px solid var(--timesheet-green);
+    border-bottom: 1px solid var(--timesheet-green);
     font-weight: 400;
     text-align: center;
     vertical-align: middle;
@@ -212,8 +216,8 @@
 .day-heading th {
     height: 2.4rem;
     padding: .3rem .2rem;
-    color: #4e5357;
-    background: #f5f7f8;
+    color: var(--timesheet-green-text);
+    background: var(--timesheet-green-light);
     font-size: .62rem;
     font-weight: 600;
 }
@@ -231,14 +235,14 @@
 }
 
 .timesheet-table .current-day {
-    background: #edf5fd;
+    background: #dff2e7;
 }
 
 .daily-total th,
 .daily-total td {
     height: 1.75rem;
-    background: #fbfcfd;
-    color: #62676b;
+    background: var(--timesheet-green-lighter);
+    color: var(--timesheet-green-text);
     font-size: .6rem;
 }
 
@@ -249,8 +253,8 @@
 .project-row th,
 .project-row td {
     height: 1.85rem;
-    background: #f7f9fa;
-    color: #586066;
+    background: var(--timesheet-green-light);
+    color: var(--timesheet-green-text);
     font-size: .61rem;
     font-weight: 600;
 }
@@ -282,11 +286,24 @@
 
 .task-row:nth-child(even) th,
 .task-row:nth-child(even) td {
-    background: #fcfdfe;
+    background: var(--timesheet-green-lighter);
 }
 
 .task-row:nth-child(even) td.current-day {
-    background: #f0f7fe;
+    background: #dff2e7;
+}
+
+.absence-row select,
+.absence-row input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.absence-row input {
+    margin-top: .25rem;
 }
 
 .star {
@@ -308,7 +325,7 @@
     padding: .1rem .25rem;
     color: #6c7479;
     background: #fff;
-    border: 1px solid #d5dce1;
+    border: 1px solid var(--timesheet-green);
     border-radius: .15rem;
     font: inherit;
     text-align: center;

@@ -2,7 +2,7 @@
     max-width: 1280px;
     margin: 0 auto;
     padding: 28px 32px 48px;
-    color: #2e3033;
+    color: var(--color-text);
 }
 
 .project-header,
@@ -18,9 +18,11 @@
 .project-number,
 .eyebrow,
 .summary-label,
-.task-list-help {
-    color: #73777b;
-    font-size: .75rem;
+.task-list-help,
+.empty-state,
+.sidebar-placeholder,
+.task-information dt {
+    color: var(--color-muted-text);
 }
 
 .breadcrumb-label,
@@ -67,22 +69,22 @@ h1 {
 }
 
 .button-primary {
-    border: 1px solid #3c3e42;
-    background: #3c3e42;
+    border: 1px solid var(--color-primary);
+    background: var(--color-primary);
     color: #fff;
 }
 
 .button-secondary {
-    border: 1px solid #c9cdd0;
-    background: #fff;
-    color: #303236;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
 }
 
 .customer-card,
 .project-summary,
 .tasks-panel,
 .task-sidebar {
-    border: 1px solid #d9dcde;
+    border: 1px solid var(--color-border);
     background: #fff;
 }
 
@@ -110,7 +112,7 @@ h1 {
 
 .customer-card a:not(.button) {
     display: block;
-    color: #3d5d78;
+    color: var(--color-primary);
 }
 
 .project-summary {
@@ -198,8 +200,8 @@ h1 {
 }
 
 .task-row-heading {
-    background: #f2f3f4;
-    color: #666b70;
+    background: var(--color-surface-hover);
+    color: var(--color-text);
     font-size: .7rem;
     font-weight: 600;
 }
@@ -222,7 +224,7 @@ h1 {
 }
 
 .task-row:not(.task-row-heading):hover {
-    background: #f7f8f8;
+    background: var(--color-surface-hover);
 }
 
 .empty-state,
