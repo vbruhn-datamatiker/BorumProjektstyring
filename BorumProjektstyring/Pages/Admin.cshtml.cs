@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 
 namespace BorumProjektstyring.Pages
@@ -26,14 +27,43 @@ namespace BorumProjektstyring.Pages
         public bool ShowUpdateSection { get; private set; }
         public string? Message { get; private set; }
 
-        // Shared by create and update (like Kunder)
-        // Insert Required
-        [BindProperty] public int UpdateId { get; set; }
-        [BindProperty] public string Name { get; set; } = string.Empty;
-        [BindProperty] public string Email { get; set; } = string.Empty;
-        [BindProperty] public string? Phone { get; set; }
-        [BindProperty] public string Role { get; set; } = "Bruger";
-        [BindProperty] public string? TempPassword { get; set; }   // never shown, only set
+        // ---=== Properties for Admin (shared by create and update) ===---
+
+        // Id of the user being updated
+        [BindProperty]
+        public int UpdateId { get; set; }
+
+        // Name
+        [BindProperty]
+        [Required(ErrorMessage = "Navnet skal udfyldes.")]
+        [StringLength(150, ErrorMessage = "Navnet må ikke overskride 150 tegn.")]
+        [RegularExpression(@"^[\p{L} .'\-]+$", ErrorMessage = "Navnet må kun indeholde bogstaver, mellemrum, punktum, apostrof og bindestreg.")]
+        public string Name { get; set; } = string.Empty;
+
+        // Email
+        [BindProperty]
+        [Required(ErrorMessage = "E-mail skal udfyldes.")]
+        [EmailAddress(ErrorMessage = "E-mail er ikke gyldig. Prøv venligst igen.")]
+        [StringLength(256, ErrorMessage = "E-mail må ikke overskride 256 tegn.")]
+        public string Email { get; set; } = string.Empty;
+
+        // Phone (not required for users (unlike Kunder))
+        [BindProperty]
+        [RegularExpression(@"^\+?[0-9 \-]{8,20}$", ErrorMessage = "Telefon nr. må kun indeholde tal, mellemrum, + og - (8-20 tegn).")]
+        public string? Phone { get; set; }
+
+        // Role (must be one of User.AllowedRoles)
+        [BindProperty]
+        [Required(ErrorMessage = "Rolle skal vælges.")]
+        [RegularExpression("^(Admin|Koordinator|Bruger)$", ErrorMessage = "Ugyldig rolle.")]
+        public string Role { get; set; } = "Bruger";
+
+        // Temporary password, never shown, only set.
+        // Not [Required], because it may be empty on update (= keep the current password).
+        // The full password rules are checked in PasswordPolicy (AdminService).
+        [BindProperty]
+        [StringLength(128, ErrorMessage = "Adgangskoden må højst være 128 tegn.")]
+        public string? TempPassword { get; set; }
 
         public void OnGet(bool showCreateSection = false, int updateId = 0)
         {
@@ -62,6 +92,12 @@ namespace BorumProjektstyring.Pages
         // CreateUser()
         public IActionResult OnPostCreateUser()
         {
+            // Checks attributes ([Required], [StringLength] etc.)
+            if (!ModelState.IsValid)
+            {
+                return ShowAgain(create: true); // show the form again with the error messages
+            }
+
             try
             {
                 var newUser = new User { Name = Name, Email = Email, Phone = Phone };
@@ -87,6 +123,12 @@ namespace BorumProjektstyring.Pages
             {
                 ModelState.AddModelError("Role", "Du kan ikke fjerne din egen admin-rolle.");
                 return ShowAgain(create: false);
+            }
+
+            // Check the attributes ([Required], [StringLength] ...) before saving anything
+            if (!ModelState.IsValid)
+            {
+                return ShowAgain(create: false); // show the edit form again with the errors
             }
 
             try
@@ -172,6 +214,8 @@ namespace BorumProjektstyring.Pages
         //}
 
 
+        // Returns page with return Page();
+        // A redirect would start a new request and ModelState and typed values would be lost
         private IActionResult ShowAgain(bool create)
         {
             Users = _userRepo.GetAllWithAuth();

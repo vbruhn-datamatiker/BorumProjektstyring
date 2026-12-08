@@ -2,6 +2,25 @@
   box-sizing: border-box;
 }
 
+:root {
+  --login-border: #add6bc;
+  --login-surface-hover: #f0fff6;
+  --login-text: #245c3b;
+  --login-muted-text: #5d806b;
+  --login-primary: #388554;
+  --login-primary-hover: #2d6d45;
+}
+
+::selection {
+  color: var(--login-text);
+  background: #add6bc;
+}
+
+::-moz-selection {
+  color: var(--login-text);
+  background: #add6bc;
+}
+
 html,
 body {
   min-height: 100%;
@@ -9,34 +28,57 @@ body {
 }
 
 body.login-page {
+  position: relative;
   min-height: 100vh;
   color: #474747;
-  background: #fafafa;
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--login-surface-hover);
+  font-family: "avenir-lt-pro", "Avenir Next", Avenir, sans-serif;
   font-size: 12px;
 }
 
+body.login-page::before {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  background: url("../images/bomærke.svg") right 8% center / min(95vw, 1100px) no-repeat;
+  content: "";
+  opacity: .25;
+  pointer-events: none;
+}
+
 .login-header {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
   height: 61px;
   padding: 0 3.25%;
-  background: #fff;
-  border-top: 1px solid #777;
-  border-bottom: 1px solid #f1f1f1;
+  background: #add6bc;
+  border-top: 3px solid var(--login-primary);
+  border-bottom: 1px solid var(--login-border);
 }
 
 .login-header__company {
-  color: #4a4a4a;
+  color: var(--login-text);
   font-size: 14px;
   font-weight: 700;
 }
 
 .login-header__support {
-  color: #444;
+  color: var(--login-primary);
   font-size: 11px;
   text-decoration: none;
+}
+
+.login-card__help a,
+.login-card__help a:visited {
+  color: var(--login-primary);
+}
+
+.login-card__help a:hover,
+.login-card__help a:focus {
+  color: var(--login-primary-hover);
 }
 
 .login-header__support:hover,
@@ -47,6 +89,8 @@ body.login-page {
 }
 
 .login-main {
+  position: relative;
+  z-index: 1;
   display: flex;
   justify-content: center;
   padding: 150px 20px 80px;
@@ -56,21 +100,21 @@ body.login-page {
   width: 350px;
   min-height: 361px;
   padding: 25px 24px 22px;
-  background: #fff;
-  border: 1px solid #d8d8d8;
+  background: rgba(255, 255, 255, .94);
+  border: 1px solid var(--login-border);
   border-radius: 2px;
 }
 
 .login-card h1 {
   margin: 0 0 7px;
-  color: #414141;
+  color: var(--login-text);
   font-size: 22px;
   line-height: 1.2;
 }
 
 .login-card__intro {
   margin: 0 0 20px;
-  color: #858585;
+  color: var(--login-muted-text);
   font-size: 11px;
 }
 
@@ -95,7 +139,7 @@ body.login-page {
 .login-form__field label {
   display: block;
   margin-bottom: 5px;
-  color: #555;
+  color: var(--login-text);
   font-size: 11px;
   font-weight: 700;
 }
@@ -106,7 +150,7 @@ body.login-page {
   height: 34px;
   padding: 0 9px;
   color: #444;
-  border: 1px solid #c9c9c9;
+  border: 1px solid var(--login-border);
   border-radius: 2px;
   font: inherit;
 }
@@ -116,7 +160,7 @@ body.login-page {
 }
 
 .login-form__field input:focus {
-  outline: 2px solid rgba(75, 75, 75, .2);
+  outline: 2px solid rgba(56, 133, 84, .25);
   outline-offset: 1px;
 }
 
@@ -134,7 +178,7 @@ body.login-page {
   right: 0;
   height: 34px;
   padding: 0 10px;
-  color: #555;
+  color: var(--login-text);
   background: transparent;
   border: 0;
   font: inherit;
@@ -159,11 +203,11 @@ body.login-page {
   width: 13px;
   height: 13px;
   margin: 0;
-  accent-color: #4a4a4a;
+  accent-color: var(--login-primary);
 }
 
 .login-form__options a {
-  color: #555;
+  color: var(--login-primary);
   font-weight: 700;
   text-decoration: none;
 }
@@ -172,8 +216,8 @@ body.login-page {
   width: 100%;
   height: 34px;
   color: #fff;
-  background: #484848;
-  border: 0;
+  background: var(--login-primary);
+  border: 1px solid var(--login-primary);
   border-radius: 2px;
   font: inherit;
   cursor: pointer;
@@ -181,7 +225,8 @@ body.login-page {
 
 .login-button:hover,
 .login-button:focus {
-  background: #333;
+  background: var(--login-primary-hover);
+  border-color: var(--login-primary-hover);
 }
 
 .login-card__help {
@@ -192,14 +237,15 @@ body.login-page {
 }
 
 .login-footer {
-  position: fixed;
+  position: relative;
+  z-index: 1;
   right: 0;
   bottom: 14px;
   left: 0;
   display: flex;
   justify-content: center;
   gap: 10px;
-  color: #8a8a8a;
+  color: var(--login-muted-text);
   font-size: 9px;
 }
 

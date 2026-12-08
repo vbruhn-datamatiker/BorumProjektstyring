@@ -70,44 +70,6 @@
     font-size: 1rem;
 }
 
-/* --- buttons (works for both button and a tags) --- */
-.button {
-    display: inline-flex;
-    min-height: 30px;
-    align-items: center;
-    justify-content: center;
-    gap: .3rem;
-    padding: .35rem .65rem;
-    border: 1px solid #cecece;
-    border-radius: .2rem;
-    font: inherit;
-    font-size: .66rem;
-    white-space: nowrap;
-    text-decoration: none;
-    cursor: pointer;
-}
-
-.button-light {
-    color: #333;
-    background: #fff;
-}
-
-    .button-light:hover {
-        color: #333;
-        background: #f5f5f5;
-    }
-
-.button-dark {
-    color: #fff;
-    background: #444;
-    border-color: #444;
-}
-
-    .button-dark:hover {
-        color: #fff;
-        background: #333;
-    }
-
 /* --- heading --- */
 .customer-content {
     padding: 1.1rem 1.35rem 1.35rem;
@@ -127,6 +89,19 @@
         letter-spacing: -.025em;
     }
 
+.customer-heading .page-heading-icon {
+    display: block;
+    flex: 0 0 1rem;
+    width: 1rem;
+    height: 1rem;
+}
+
+.page-heading-title {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+}
+
 /* --- customer list --- */
 .customer-summary {
     display: grid;
@@ -136,7 +111,7 @@
     min-height: 48px;
     margin-bottom: .5rem;
     padding: .55rem .75rem;
-    background: #f7f7f7;
+    background: #F0FFF6;
     border: 1px solid #d8d8d8;
     border-radius: .2rem;
     font-size: .68rem;
@@ -159,8 +134,18 @@
     min-width: 150px;
     min-height: 36px;
     padding: .45rem 1rem;
+    color: var(--color-text);
+    background: #fff;
+    border-color: var(--color-border);
     border-radius: .25rem;
     font-size: .8rem;
+}
+
+.customer-button:hover,
+.customer-button:focus {
+    color: #fff;
+    background: var(--color-dark-surface);
+    border-color: var(--color-dark-surface);
 }
 
 /* --- create customer form --- */

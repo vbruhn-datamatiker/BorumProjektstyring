@@ -61,8 +61,8 @@ for at returnere task'en på brugergrænsefladen"*@
                                 som brugeren så kan se og vælge selv at rette i. ?
                             *@
 
-                            <div class="small-actions">
-                                <a class="outline-button"
+                             <div class="small-actions">
+                                 <a class="button button-light"
                                    asp-page="/Opgavedetaljer"
                                    asp-route-taskId="@Model.TaskId"
                                    asp-route-showUpdateForm="true">
@@ -72,7 +72,7 @@ for at returnere task'en på brugergrænsefladen"*@
                                 <!-- DELETE TASK FORM: Posts the selected task ID to the DeleteTask handler. -->
                                 <form method="post" asp-page-handler="DeleteTask">
                                     <input type="hidden" asp-for="TaskId" />
-                                    <button type="submit" class="outline-button">Slet</button>
+                                     <button type="submit" class="button button-light">Slet</button>
                                 </form>
                             </div>
                         </div>
@@ -178,7 +178,7 @@ for at returnere task'en på brugergrænsefladen"*@
                             <!-- LOCATION SECTION: Displays the location ID, address, postal code, and map placeholder. -->
                             <div class="location"><h3>Lokation</h3>
                                 <span class="detail-label">Lokations-id: #@Model.LocationId </span><p> Adresse: @Model.LocationAddress <br> Postnummer: @Model.PostalCode </p>
-                                <button class="outline-button">Google Maps</button><div class="map-placeholder">▧</div></div>
+                                 <button class="button button-light">Google Maps</button><div class="map-placeholder">▧</div></div>
 
 
 
@@ -266,8 +266,8 @@ for at returnere task'en på brugergrænsefladen"*@
                         <div class="related">
                             <h3>Relaterede poster</h3>
                             <p>6,5 timer · 3 tidsregistreringer</p>
-                            <button class="outline-button">Se tidsregistreringer</button>
-                            <button class="outline-button">Opgavenoter</button>
+                             <button class="button button-light">Se tidsregistreringer</button>
+                             <button class="button button-light">Opgavenoter</button>
                         </div>
 
                         <div class="project-footer">
