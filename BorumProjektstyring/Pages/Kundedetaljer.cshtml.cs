@@ -39,7 +39,7 @@ namespace BorumProjektstyring.Pages
         // Bind properties for creating or editing a project, using the ProjektInput class from the Inputs folder.
 
         [BindProperty]
-        public ProjektInput ProjektInput { get; set; } = new ProjektInput();
+        public ProjektInput ProjektInput { get; set; } = new();
 
         public Project? SelectedProject { get; private set; }
 
