@@ -60,5 +60,12 @@ namespace ClassLib.Repo
         {
             return _context.Notes.Where(n => n.ProjectId == projectId).ToList();
         }
+
+        public List<Note> GetNotesByTaskId(int taskId)
+        {
+            return _context.Notes
+                .Where(n => n.TaskId == taskId)
+                .ToList();
+        }
     }
 }
