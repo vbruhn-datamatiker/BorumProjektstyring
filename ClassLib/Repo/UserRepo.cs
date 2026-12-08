@@ -92,5 +92,16 @@ namespace ClassLib.Repo
         // }
 
 
+        public User? SoftDelete(int id)
+        {
+            var user = GetById(id);
+            if (user != null)
+            {
+                user.IsNotActive = true; // row stays, only marked as inactive
+                _context.SaveChanges();
+            }
+            return user;
+        }
+
     }
 }

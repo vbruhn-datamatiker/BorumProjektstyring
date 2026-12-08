@@ -17,6 +17,8 @@ public partial class User
 
     public string ImagePath { get; set; }
 
+    public bool? IsNotActive { get; set; }
+
     public virtual ICollection<Absence> Absences { get; set; } = new List<Absence>();
 
     public virtual ICollection<Customer> Customers { get; set; } = new List<Customer>();

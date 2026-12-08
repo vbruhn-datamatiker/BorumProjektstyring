@@ -259,6 +259,7 @@ public partial class BorumBygDBContext : DbContext
                 .IsRequired()
                 .HasMaxLength(150);
             entity.Property(e => e.Phone).HasMaxLength(50);
+            entity.Property(e => e.IsNotActive).HasColumnType("bit");
         });
 
         modelBuilder.Entity<UserAuthentication>(entity =>
