@@ -110,6 +110,8 @@ namespace ClassLib.Repo
 
             return _dbContext.Tasks
                 .Include(task => task.Location) //Sørger for, at task'ens location også inkluderes til brug på selve hjemmesiden.
+                .Include(task => task.Project) //Sørger for, at task'ens tilknyttede projekt også kan vises på hjemmesiden.
+                .Include(task => task.CreatorUser) //Sørger for, at task'ens "skaber" også kan vises på hjemmesiden.
                 .Include(task => task.Status) //Sørger for, at task'ens status også inkluderes til brug på hjemmesiden.
                 .FirstOrDefault(task => task.TaskId == taskId);
         }

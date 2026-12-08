@@ -12,6 +12,8 @@ namespace BorumProjektstyring.Pages
     public class Opgavedetaljer : PageModel
     {
 
+        //TODO skal jeg gøre brug af TaskRepo etc. eller IRepo<Task>?
+
         private readonly VwTaskWithInfoRepo _viewRepo;
 
         private readonly TaskRepo _taskRepo;
@@ -20,12 +22,15 @@ namespace BorumProjektstyring.Pages
 
         private readonly ProjectRepo _projectRepo;
 
-        public Opgavedetaljer(VwTaskWithInfoRepo viewRepo, TaskRepo taskRepo, StatusRepo statusRepo, ProjectRepo projectRepo)
+        private readonly NoteRepo _noteRepo;
+
+        public Opgavedetaljer(VwTaskWithInfoRepo viewRepo, TaskRepo taskRepo, StatusRepo statusRepo, ProjectRepo projectRepo, NoteRepo noteRepo)
         {
             _viewRepo = viewRepo;
             _taskRepo = taskRepo;
             _statusRepo = statusRepo;
             _projectRepo = projectRepo;
+            _noteRepo = noteRepo;
         }
 
 
@@ -45,7 +50,8 @@ namespace BorumProjektstyring.Pages
         //TODO er Range korrekt?
         [BindProperty]
         [Range(1, int.MaxValue, ErrorMessage =("Indtast et gyldigt afdelings-id for denne opgave"))]
-        //TODO REGEX?
+        //TODO REGEX? Er der en speciel formel, Afdelingsid skal stå på fx xx-xx?
+        [Display(Name = "Afdelings-Id")]
         public int DepartmentId { get; set; }
 
         public int LocationId { get; set; }
@@ -53,26 +59,31 @@ namespace BorumProjektstyring.Pages
         [BindProperty]
         [Required(ErrorMessage ="Indtast en gyldig adresse")]
         //TODO REGEX?
+        [Display(Name = "Adresse")]
         public string LocationAddress { get; set; }
 
         [BindProperty]
         [Required(ErrorMessage ="Indtast et postnummer")]
         [RegularExpression(@"^\d{4}$", ErrorMessage = "Postnummer skal bestå af præcis 4 tal")]
+        [Display(Name = "Postnummer")]
         public string PostalCode { get; set; }
 
         [BindProperty]
-        [Required(ErrorMessage = "Indtast opgavens type dvs. beskrivelse")]
+        [Required(ErrorMessage = "Indtast opgavens type dvs. beskrivelse - max 100 tegn")]
         [StringLength(100, ErrorMessage="Opgavens beskrivelse må ikke overskride 100 tegn")]
+        [Display(Name = "Opgavetype/-beskrivelse")]
         public string Type { get; set; } = string.Empty;
 
         [BindProperty]
         [Range(1, int.MaxValue, ErrorMessage = "Vælg status på opgaven")] //TODO er denne nødvendig ved en dropdown-menu?
+        [Display(Name = "Opgavens status")]
         public int StatusId { get; set; }
 
         public string StatusName { get; set; } = string.Empty;
 
         //TODO Er denne liste af status'er nødvendig?
         public List<Status> StatusOptions { get; set; } = new();
+
 
         public string StartDate { get; set; } = string.Empty;
 
@@ -84,7 +95,20 @@ namespace BorumProjektstyring.Pages
 
         public string CreatorName { get; set; }
 
-        public Project? Project { get; set; }
+        public Project? TaskProject { get; set; }
+
+        [BindProperty]
+        [Required(ErrorMessage = "Venligst udfyld notens titel.")]
+        [StringLength(150, ErrorMessage = "Notens titel kan max fylde 150 tegn.")]
+        public string NoteTitle { get; set; }
+
+       
+        [BindProperty]
+        [Required(ErrorMessage = "Venligst udfyld notebeskrivelsen")]
+        [StringLength(500, ErrorMessage = "Notebeskrivelsen må max fylde 500 tegn.")]
+        public string NoteDescription { get; set; }
+
+        public List<Note> Notes { get; set; } = new();
 
 
         /// <summary>
@@ -100,6 +124,8 @@ namespace BorumProjektstyring.Pages
 
             //TODO Lav om til try-catch?
             
+
+            //Opgaven vi ønsker at få vist på websitet ved /Opgavedetaljer/x - hvor x = TaskId
             var taskToView = _viewRepo.GetByTaskId(TaskId);
 
             if(taskToView == null)
@@ -107,21 +133,32 @@ namespace BorumProjektstyring.Pages
                 return NotFound(); //Fejlkode 404, hvis Task'en er null/ikke eksisterer.
             }
 
-            var project = _projectRepo.GetById(taskToView.ProjectId);
+            //Projektet, som opgaven er tilknyttet.
 
-            if (project == null)
+            var taskProject = _projectRepo.GetById(taskToView.ProjectId);
+
+            if (taskProject == null)
             {
                 return NotFound();
             }
 
-            var taskEntity = _taskRepo.GetById(TaskId);
+            //Indhente StatusId på en task. Evt. refaktorer view-tabellen for en task.
+
+            var taskEntity = _taskRepo.GetById(TaskId); //Bruges til at hente StatusId på en task, da denne ikke er inkluderet i vWTaskWithInfo i databasens view og ej heller som en property i klassen.
+            //Kræver at refaktorere databasens view-tabel og regenerere modellen via EF Core.
 
             if (taskEntity == null)
             {
                 return NotFound();
             }
 
-            Project = project;
+            //Til at få vist alle noter tilknyttet den specifikke opgave
+            Notes = _noteRepo.GetNotesByTaskId(TaskId);
+
+
+            //Sætter alle yderligere properties.
+
+            TaskProject = taskProject;
 
             TaskId = taskToView.TaskId;
             DepartmentId = taskToView.DepartmentId;
@@ -138,14 +175,17 @@ namespace BorumProjektstyring.Pages
             StatusOptions = _statusRepo.GetAll();
 
             StartDate = taskToView.TaskStartDate.ToString("dd-MM-yyyy");
-            //Viser kun en slutdato, hvis denne eksisterer - ellers vises "-"
-            EndDate = taskToView.TaskEndDate?.ToString("dd-MM-yyyy") ?? "-";
+
+            //Viser kun en slutdato, hvis denne eksisterer - ellers vises "--:--:--"
+            EndDate = taskToView.TaskEndDate?.ToString("dd-MM-yyyy") ?? "--:--:--";
 
             ProjectId = taskToView.ProjectId;
 
             CreatorUserId = taskToView.UserId;
 
             CreatorName = taskToView.CreatorName;
+
+
 
             return Page();
         }
@@ -174,8 +214,7 @@ namespace BorumProjektstyring.Pages
             _taskRepo.Delete(TaskId);
 
 
-            //TODO HVILKEN PAGE SKAL BRUGEREN RETURNERES TIL?
-            return RedirectToPage("/Projektdetaljer", new {id = Project?.ProjectId});
+            return RedirectToPage("/Projektdetaljer", new {id = TaskProject?.ProjectId});
         }
 
 
@@ -244,10 +283,28 @@ namespace BorumProjektstyring.Pages
 
 
             //TODO sørg for at den redirecter tilbage til den selvsamme task via URL'ens id på tasken.
-            return RedirectToPage(
-                "/Opgavedetaljer", 
-                new { taskId = TaskId});
+            return RedirectToPage("/Opgavedetaljer",new { taskId = TaskId});
         }
+
+
+        //TODO Lav OnPostCreateNote for Opgavedetaljer.
+
+        //public IActionResult OnPostCreateNote()
+        //{
+
+
+
+        //        var newNote = new Note
+        //    {
+        //        Title = NoteTitle.Trim(),
+        //        Description = NoteDescription.Trim(),
+        //        ProjectId = TaskProject.ProjectId,
+        //        OwnerUserId = TaskProject.OwnerUserId
+        //    };
+
+        //}
+
+        //TODO Lav også to metoder for: OnPostCreateNote og OnPostUpdateNote
 
 
 }
