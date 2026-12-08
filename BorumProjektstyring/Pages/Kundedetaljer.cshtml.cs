@@ -227,13 +227,16 @@ namespace BorumProjektstyring.Pages
             // Rebuild the edit view if validation fails so the form and dropdowns remain available.
             ShowEditForm = true;
 
+            // Validate only this form's model; NoteInput is also bound on the page but is not posted here.
+            ModelState.Clear();
+            if (!TryValidateModel(ProjektInput, nameof(ProjektInput)))
+            {
+                return Page();
+            }
+
             if (ProjektInput.CustomerId != id)
             {
                 ModelState.AddModelError(string.Empty, "Projektet skal være knyttet til den valgte kunde.");
-            }
-
-            if (!ModelState.IsValid)
-            {
                 return Page();
             }
 

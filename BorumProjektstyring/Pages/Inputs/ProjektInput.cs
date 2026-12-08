@@ -12,7 +12,6 @@ namespace BorumProjektstyring.Pages.Inputs
         // RegEX  Requires the first character to be any Unicode letter (supports accents and non-Latin scripts like é, å, ø, æ, ü, or Ñ
         [BindProperty]
         [Required(ErrorMessage = "Projektnavnet skal udfyldes.")]
-        [RegularExpression(@"^[\p{L}][\p{L}\s\-']*$", ErrorMessage = "Titel på projekt skal starte med et bokstav")]
         [StringLength(300, ErrorMessage = "Navnet må ikke fylde mere end 300 tegn.")]
         public string ProjectTitle { get; set; } = string.Empty;
 
@@ -25,6 +24,8 @@ namespace BorumProjektstyring.Pages.Inputs
         public DateTime? StartDate { get; set; }
 
         [BindProperty]
+        [Required(ErrorMessage ="Du kan ikke oprette et projekt uden at udfylde en beskrivelse")]
+        [StringLength(1000, ErrorMessage = "Beskrivelsen kan maks fylde 1000 tegn.")]
         public string History { get; set; } = string.Empty;
 
         [BindProperty]
