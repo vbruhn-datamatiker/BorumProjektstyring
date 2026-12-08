@@ -32,7 +32,7 @@ namespace BorumProjektstyring.Pages
         public int ProjectId { get; set; }
 
         [BindProperty(SupportsGet = true)]
-        public bool ShowCreateForm { get; set; } //Sørger for, at en bruger kan lave en ny opgave.
+        public bool ShowCreateTaskForm { get; set; } //Sørger for, at en bruger kan lave en ny opgave.
 
         [BindProperty(SupportsGet = true)]
         public int? TaskId { get; set; }
@@ -99,7 +99,7 @@ namespace BorumProjektstyring.Pages
         public string CreatorName { get; set; } = string.Empty;
 
         //TODO mangler filtrering/søgning i OnGet-metoden!
-        #region   OnGet-metode
+
         public IActionResult OnGet()
         {
             //Only able to show the page if the project exists
@@ -123,7 +123,7 @@ namespace BorumProjektstyring.Pages
             StartDate = Project.StartDate.ToString("dd.MM.yyyy");
             History = Project.History ?? string.Empty; //Hvis projektet har en history, vises disse, ellers vises en tom tekststreng.
 
-           
+
             //All the customer information:
 
             //TODO evt? lav det til to if-statements
@@ -135,7 +135,7 @@ namespace BorumProjektstyring.Pages
             }
             else
             {
-                return NotFound(); 
+                return NotFound();
             }
 
             if (Customer != null)
@@ -161,8 +161,7 @@ namespace BorumProjektstyring.Pages
             {
                 SelectedTask = _taskRepo.GetById(TaskId.Value);
 
-                if (SelectedTask == null ||
-                    SelectedTask.ProjectId != ProjectId)
+                if (SelectedTask == null || SelectedTask.ProjectId != ProjectId)
                 {
                     return NotFound();
                 }
@@ -180,57 +179,59 @@ namespace BorumProjektstyring.Pages
                 CreatorName = SelectedTask.CreatorUser?.Name ?? string.Empty;
 
                 StartDate = SelectedTask.StartDate.ToString("dd.MM.yyyy");
-                EndDate = SelectedTask.EndDate?.ToString("dd.MM.yyyy") ?? "-";
+                EndDate = SelectedTask.EndDate?.ToString("dd.MM.yyyy") ?? "--:--:--";
 
 
             }
 
-
             return Page();
 
         }
-        #endregion
 
-        //#region OnPostCreateTask-metode
 
-        //    public IActionResult OnPostCreateTask()
-        //    {
 
-        //        if(!ModelState.IsValid)
+        //TODO Lav OnPostCreateTask og OnPostUpdateProject
+
+        //        public IActionResult OnPostCreateTask()
         //        {
-        //            ShowCreateForm = true;
-        //            return Page(); //Kontrollerer, at brugerens inputværdier er valide.
+
+        //            if (!ModelState.IsValid)
+        //            {
+        //                ShowCreateForm = true;
+        //                return Page(); 
+
+        //                //Kontrollerer, at brugerens inputværdier er valide.
+        //            }
+
+
+
+        //            var taskToCreate = new TaskModel
+        //            {
+        //                DepartmentId = DepartmentId,
+        //                LocationId = LocationId,
+        //                Type = TaskType,
+        //                StartDate = StartDate,
+        //                ProjectId = Project.ProjectId,
+        //                CreatorUser = CreatorName
+
+        //            };
+
+        //            try
+        //            {
+
+        //                _taskRepo.Add(taskToCreate);
+
+        //                return RedirectToPage("/Projektdetaljer", new { projectId = ProjectId });
+
+        //            }
+
+        //            catch
+        //            {
+
+        //            }
+
         //        }
 
-        //        var taskToCreate = new TaskModel
-        //        {
-        //            DepartmentId = DepartmentId,
-        //            LocationAddress = LocationAddress,
-        //            PostalCode = PostalCode,
-        //            Type = TaskType,
-        //            TaskStatusOptions = TaskStatusOptions,
-        //            StartDate = StartDate.ToString("dd-MM-yyyy"),
-        //            ProjectId = Project.ProjectId,
-        //            CreatorUser = CreatorName
 
-        //        };
-
-        //        try
-        //        {
-
-        //            _taskRepo.Add(taskToCreate);
-
-        //            return RedirectToPage("/Projektdetaljer", new { projectId = ProjectId });
-
-        //        }
-
-        //        catch
-        //        {
-
-        //        }
-
-        //    }
-
-        //    #endregion
-        //}
-    } }
+    }
+}
