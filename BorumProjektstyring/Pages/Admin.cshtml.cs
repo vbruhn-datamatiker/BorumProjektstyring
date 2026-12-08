@@ -22,10 +22,16 @@ namespace BorumProjektstyring.Pages
             _userRepo = userRepo;
         }
 
+        // List for all active users
         public List<User> Users { get; private set; } = new List<User>();
+        // List for inactive users
+        public List<User> InactiveUsers { get; private set; } = new List<User>();
         public bool ShowCreateSection { get; private set; }
         public bool ShowUpdateSection { get; private set; }
         public string? Message { get; private set; }
+        // Bool for archive section (inactive users)
+        public bool ShowArchive { get; private set; }
+
 
         // ---=== Properties for Admin (shared by create and update) ===---
 
@@ -65,7 +71,7 @@ namespace BorumProjektstyring.Pages
         [StringLength(128, ErrorMessage = "Adgangskoden må højst være 128 tegn.")]
         public string? TempPassword { get; set; }
 
-        public void OnGet(bool showCreateSection = false, int updateId = 0)
+        public void OnGet(bool showCreateSection = false, int updateId = 0, bool showArchive = false)
         {
             Users = _userRepo.GetAllWithAuth();
             ShowCreateSection = showCreateSection;
@@ -87,6 +93,14 @@ namespace BorumProjektstyring.Pages
                     Role = userToUpdate.UserAuthentication?.Role ?? "Bruger";
                 }
             }
+
+            // Archive section - only load inactive users when it's opened
+            ShowArchive = showArchive;
+            if (ShowArchive)
+            {
+                InactiveUsers = _userRepo.GetInactiveWithAuth();
+            }
+
         }
 
         // CreateUser()
@@ -210,7 +224,7 @@ namespace BorumProjektstyring.Pages
             {
                 return NotFound();
             }
-            return RedirectToPage("/Admin");
+            return RedirectToPage("/Admin", new { showArchive = true });
         }
 
 

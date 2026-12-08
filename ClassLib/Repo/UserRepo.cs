@@ -57,11 +57,12 @@ namespace ClassLib.Repo
             return entity;
         }
 
-        // .GetAll() for Users with their login info (role), for the admin list
+        // .GetAll() for active Users with their login info (role), for the admin list
         public List<User> GetAllWithAuth()
         {
             return _context.Users
                 .Include(u => u.UserAuthentication)
+                .Where(u => u.IsNotActive != true)
                 .OrderBy(u => u.Name)
                 .ToList();
         }
@@ -88,6 +89,16 @@ namespace ClassLib.Repo
                 _context.SaveChanges();
             }
             return user;
+        }
+
+        // Archive: only inactive users
+        public List<User> GetInactiveWithAuth()
+        {
+            return _context.Users
+                .Include(u => u.UserAuthentication)
+                .Where(u => u.IsNotActive == true)
+                .OrderBy(u => u.Name)
+                .ToList();
         }
 
     }

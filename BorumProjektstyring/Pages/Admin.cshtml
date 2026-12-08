@@ -8,7 +8,13 @@
     <main class="customer-content">
         <section class="customer-heading">
             <h1>Brugere</h1>
+            @* Create user *@
             <a class="button button-dark" href="@Url.Page("/Admin", new { showCreateSection = true })">＋ Opret bruger</a>
+            @* Show inactive users *@
+            <a class="button button-light" href="@Url.Page("/Admin", new { showArchive = !Model.ShowArchive })">
+                @(Model.ShowArchive ? "Skjul arkiv" : "Vis arkiv")
+            </a>
+
         </section>
 
         @if (Model.Message != null)
@@ -96,29 +102,56 @@
                             <td>@u.Phone</td>
                             <td>@u.UserAuthentication?.Role</td>
                             <td>
-                                <td>@(u.IsNotActive == true ? "Inaktiv" : "Aktiv")</td>
-                                <td>
-                                    <a class="button button-light" href="@Url.Page("/Admin", new { updateId = u.UserId })">Rediger</a>
-
-                                    @if (u.IsNotActive == true)
-                                    {
-                                        <form method="post" asp-page-handler="RestoreUser" asp-route-userId="@u.UserId" style="display:inline">
-                                            <button type="submit" class="button button-light">Genaktiver</button>
-                                        </form>
-                                    }
-                                    else
-                                    {
-                                        <form method="post" asp-page-handler="DeactivateUser" asp-route-userId="@u.UserId" style="display:inline"
-                                              onsubmit="return confirm('Deaktiver @u.Name?');">
-                                            <button type="submit" class="button button-light">Deaktiver</button>
-                                        </form>
-                                    }
-                                </td>
+                                <a class="button button-light" href="@Url.Page("/Admin", new { updateId = u.UserId })">Rediger</a>
+                                <form method="post" asp-page-handler="DeactivateUser" asp-route-userId="@u.UserId" style="display:inline"
+                                      onsubmit="return confirm('Deaktiver @u.Name?');">
+                                    <button type="submit" class="button button-light">Deaktiver</button>
+                                </form>
                             </td>
                         </tr>
                     }
                 </tbody>
             </table>
         </div>
+
+        @* ---=== ARCHIVE: inactive users, only shown with ?showArchive=true ===--- *@
+        @if (Model.ShowArchive)
+        {
+            <section class="panel">
+                <h2>Arkiv – inaktive brugere</h2>
+
+                @if (!Model.InactiveUsers.Any())
+                {
+                    <p>Der er ingen inaktive brugere.</p>
+                }
+                else
+                {
+                    <div class="table-scroll">
+                        <table class="tasks-table">
+                            <thead>
+                                <tr><th>Navn</th><th>E-mail</th><th>Telefon</th><th>Rolle</th><th></th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var u in Model.InactiveUsers)
+                                {
+                                    <tr>
+                                        <td>@u.Name</td>
+                                        <td>@u.Email</td>
+                                        <td>@u.Phone</td>
+                                        <td>@u.UserAuthentication?.Role</td>
+                                        <td>
+                                            <form method="post" asp-page-handler="RestoreUser" asp-route-userId="@u.UserId" style="display:inline">
+                                                <button type="submit" class="button button-light">Genaktiver</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+        }
+
     </main>
 </div>
