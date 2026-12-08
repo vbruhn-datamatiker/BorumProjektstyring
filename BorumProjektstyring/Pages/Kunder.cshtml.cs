@@ -13,13 +13,18 @@ namespace BorumProjektstyring.Pages
     {
         private readonly CustomerRepo _customerRepo = new CustomerRepo();
 
+        // List for customers
         public List<Customer> Customers { get; private set; } = new List<Customer>();
+        // List for inactive customers
+        public List<Customer> InactiveCustomers { get; private set; } = new List<Customer>();
 
         // Bool for CreateCustomer Modal
         public bool ShowCreateModal { get; private set; }
 
         //Bool for UpdateCustomer Modal
         public bool ShowUpdateModal { get; private set; }
+        // Bool for the archive section (inactive customers)
+        public bool ShowArchive { get; private set; }
 
         // ---=== Properties for create customer ===---
 
@@ -73,7 +78,7 @@ namespace BorumProjektstyring.Pages
 
         // OnGet
         public void OnGet(string? search, string? sortDirection, bool showCreateModal = false,
-                  bool showUpdateModal = false, int updateId = 0)
+                  bool showUpdateModal = false, int updateId = 0, bool showArchive = false)
         {
             // Filter
             Search = search ?? string.Empty;
@@ -135,6 +140,13 @@ namespace BorumProjektstyring.Pages
                     OwnerId = customerToEdit.OwnerId;
                 }
 
+            }
+
+            // Archive section - only load inactive customers when it's opened
+            ShowArchive = showArchive;
+            if (ShowArchive)
+            {
+                InactiveCustomers = _customerRepo.GetInactive();
             }
 
         }
@@ -248,6 +260,16 @@ namespace BorumProjektstyring.Pages
                 return NotFound(); // Fejlkode 404, hvis kunden ikke eksisterer
             }
             return RedirectToPage("/Kunder");
+        }
+
+        // RestoreCustomer() - undo soft delete
+        public IActionResult OnPostRestoreCustomer(int customerId)
+        {
+            if (_customerRepo.Restore(customerId) == null)
+            {
+                return NotFound(); // Fejlkode 404, hvis kunden ikke eksisterer
+            }
+            return RedirectToPage("/Kunder", new { showArchive = true }); // stay in the archive
         }
 
     }

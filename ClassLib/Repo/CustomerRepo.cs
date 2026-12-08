@@ -77,6 +77,27 @@ namespace ClassLib.Repo
             return customer;
         }
 
+        // Archive: List of soft deleted customers
+        public List<Customer> GetInactive()
+        {
+            return _context.Customers
+                .Where(c => c.IsNotActive)
+                .OrderBy(c => c.Name)
+                .ToList();
+        }
+
+        // Restore() - undo a soft delete
+        public Customer? Restore(int id)
+        {
+            // Find() and not GetById(), because GetById() skips inactive customers
+            var customer = _context.Customers.Find(id);
+            if (customer != null)
+            {
+                customer.IsNotActive = false;
+                _context.SaveChanges();
+            }
+            return customer;
+        }
 
 
     }
