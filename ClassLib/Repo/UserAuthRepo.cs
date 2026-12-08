@@ -78,9 +78,9 @@ namespace ClassLib.Repo
             return _context.UserAuthentications
                 .Include(userAuth => userAuth.User)
 
-                // TODO SOFT DELETE: deactivated users must not be able to log in
-                // .FirstOrDefault(userAuth => userAuth.User.Email == email && !userAuth.User.IsDeleted);
-                .FirstOrDefault(userAuth => userAuth.User.Email == email);
+                // For SoftDeleted Users: deactivated users must not be able to log in
+                .FirstOrDefault(userAuth => userAuth.User.Email == email && userAuth.User.IsNotActive != true);
+                // .FirstOrDefault(userAuth => userAuth.User.Email == email);
 
         }
 

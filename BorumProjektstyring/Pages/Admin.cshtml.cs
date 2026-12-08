@@ -186,32 +186,32 @@ namespace BorumProjektstyring.Pages
         }
 
         //// DeactivateUser() - soft delete
-        //public IActionResult OnPostDeactivateUser(int userId)
-        //{
-        //    // An admin must not deactivate themselves
-        //    if (User.FindFirstValue(ClaimTypes.NameIdentifier) == userId.ToString())
-        //    {
-        //        Message = "Du kan ikke deaktivere dig selv.";
-        //        Users = _userRepo.GetAllWithAuth();
-        //        return Page();
-        //    }
+        public IActionResult OnPostDeactivateUser(int userId)
+        {
+            // An admin must not deactivate themselves
+            if (User.FindFirstValue(ClaimTypes.NameIdentifier) == userId.ToString())
+            {
+                Message = "Du kan ikke deaktivere dig selv.";
+                Users = _userRepo.GetAllWithAuth();
+                return Page();
+            }
 
-        //    if (!_adminService.DeactivateUser(userId))
-        //    {
-        //        return NotFound(); // Fejlkode 404, hvis brugeren ikke eksisterer
-        //    }
-        //    return RedirectToPage("/Admin");
-        //}
+            if (!_adminService.DeactivateUser(userId))
+            {
+                return NotFound(); // Fejlkode 404, hvis brugeren ikke eksisterer
+            }
+            return RedirectToPage("/Admin");
+        }
 
-        //// RestoreUser()
-        //public IActionResult OnPostRestoreUser(int userId)
-        //{
-        //    if (!_adminService.RestoreUser(userId))
-        //    {
-        //        return NotFound();
-        //    }
-        //    return RedirectToPage("/Admin");
-        //}
+        // RestoreUser()
+        public IActionResult OnPostRestoreUser(int userId)
+        {
+            if (!_adminService.RestoreUser(userId))
+            {
+                return NotFound();
+            }
+            return RedirectToPage("/Admin");
+        }
 
 
         // Returns page with return Page();

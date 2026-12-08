@@ -13,12 +13,12 @@ public class AdminService
     private readonly IUserAuthRepo _authRepo;
     private readonly PasswordHasher<UserAuthentication> _hasher = new();
 
-    // Bools for soft delete
-    // SOFT DELETE: deactivate
-    //public bool DeactivateUser(int userId) => _userRepo.SoftDelete(userId) != null;
+    // Bools for soft delete, returns true/false so the page can return NotFound() when the user doesn't exist
+    // Deactivate
+    public bool DeactivateUser(int userId) => _userRepo.SoftDelete(userId) != null;
 
-    // Restore - Undo
-    //public bool RestoreUser(int userId) => _userRepo.Restore(userId) != null;
+    // Restore
+    public bool RestoreUser(int userId) => _userRepo.Restore(userId) != null;
 
     public AdminService(UserRepo userRepo, IUserAuthRepo authRepo)
     {
@@ -60,6 +60,8 @@ public class AdminService
 
         changes.UserId = userId; // so SetValues doesn't change the key
         changes.ImagePath = user.ImagePath; // keep the profile picture
+        changes.IsNotActive = user.IsNotActive; // keep the active/inactive status
+
         _userRepo.Update(changes, userId);
 
         auth.Role = role;

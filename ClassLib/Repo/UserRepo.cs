@@ -66,38 +66,25 @@ namespace ClassLib.Repo
                 .ToList();
         }
 
-
-        // -- Code for SoftDelete() and Restore
-
-        // public User? SoftDelete(int id)
-        // {
-        //     var user = GetById(id);
-        //     if (user != null)
-        //     {
-        //         user.IsDeleted = true; // row stays, only marked as deleted
-        //         _context.SaveChanges();
-        //     }
-        //     return user;
-        // }
-        // Restore() - undo a soft delete
-        // public User? Restore(int id)
-        // {
-        //     var user = GetById(id);
-        //     if (user != null)
-        //     {
-        //         user.IsDeleted = false;
-        //         _context.SaveChanges();
-        //     }
-        //     return user;
-        // }
-
-
+        // SoftDelete() 
         public User? SoftDelete(int id)
         {
             var user = GetById(id);
             if (user != null)
             {
                 user.IsNotActive = true; // row stays, only marked as inactive
+                _context.SaveChanges();
+            }
+            return user;
+        }
+
+        // Restore() - undo a soft delete
+        public User? Restore(int id)
+        {
+            var user = GetById(id);
+            if (user != null)
+            {
+                user.IsNotActive = false;
                 _context.SaveChanges();
             }
             return user;
