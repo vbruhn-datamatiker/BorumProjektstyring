@@ -35,6 +35,9 @@ namespace BorumProjektstyring.Pages
         public List<Project> AllProjects { get; private set; } = new();
         public List<Project> Projects { get; private set; } = new();
 
+
+        // Bind properties for creating or editing a project, using the ProjektInput class from the Inputs folder.
+
         [BindProperty]
         public ProjektInput ProjektInput { get; set; } = new ProjektInput();
 
@@ -179,6 +182,7 @@ namespace BorumProjektstyring.Pages
                 ShowCreateNoteForm = false;
             }
 
+            // Pre-fill the edit form with the selected project's current values.
 
             ShowEditForm = showEditForm && SelectedProject is not null;
             if (ShowEditForm)
@@ -193,21 +197,6 @@ namespace BorumProjektstyring.Pages
                 ProjektInput.StatusId = SelectedProject.StatusId;
             }
 
-
-
-
-            // Pre-fill the edit form with the selected project's current values.
-            if (ShowEditForm)
-            {
-                ProjektInput.ProjectId = SelectedProject!.ProjectId;
-                ProjektInput.ProjectTitle = SelectedProject.ProjectTitle;
-                ProjektInput.Type = SelectedProject.Type;
-                ProjektInput.StartDate = SelectedProject.StartDate;
-                ProjektInput.History = SelectedProject.History ?? string.Empty;
-                ProjektInput.CustomerId = SelectedProject.CustomerId;
-                ProjektInput.OwnerUserId = SelectedProject.OwnerUserId;
-                ProjektInput.StatusId = SelectedProject.StatusId;
-            }
 
             return Page();
         }
@@ -254,7 +243,7 @@ namespace BorumProjektstyring.Pages
                 ProjectId = ProjektInput.ProjectId,
                 ProjectTitle = ProjektInput.ProjectTitle,
                 Type = ProjektInput.Type,
-                StartDate = ProjektInput.StartDate.Value,
+                StartDate = ProjektInput.StartDate.Value, // Assuming StartDate is not null since it is required in ProjektInput
                 History = ProjektInput.History,
                 CustomerId = id,
                 OwnerUserId = ProjektInput.OwnerUserId,
@@ -432,7 +421,7 @@ namespace BorumProjektstyring.Pages
 
         public IActionResult OnPostUpdateNote(int id,
                 int selectedProjectId,
-                int noteId, NoteInput noteInput)
+                int noteId, NoteInput noteInput)  // NoteInput is bound to the form data for updating a note
         {
             var customer = _customerRepo.GetById(id);
             if (customer == null)
@@ -447,19 +436,19 @@ namespace BorumProjektstyring.Pages
                 return NotFound();
             }
 
-            var note = _noteRepo.GetNotesByProjectId(project.ProjectId)
-                .FirstOrDefault(note => note.NoteId == noteId);
+            var noteToUpdate = _noteRepo.GetNotesByProjectId(project.ProjectId)
+                .FirstOrDefault(NoteToUpdate => NoteToUpdate.NoteId == noteId);
 
-            if (note == null)
+            if (noteToUpdate == null)
             {
                 return NotFound();
             }
 
-            ModelState.Clear();
-            if (!TryValidateModel(noteInput, nameof(noteInput)))
+            ModelState.Clear(); // Clear previous model state to avoid conflicts with the bound NoteInput
+            if (!TryValidateModel(noteInput, nameof(noteInput))) // Validate the NoteInput model
             {
                 OnGet(id, selectedProjectId: selectedProjectId, showNotes: true);
-                var displayedNote = SelectedProjectNotes.FirstOrDefault(item => item.NoteId == noteId);
+                var displayedNote = SelectedProjectNotes.FirstOrDefault(item => item.NoteId == noteId); // Find the note in the displayed list to keep it visible in the UI
                 if (displayedNote != null)
                 {
                     displayedNote.Title = noteInput.Title;
@@ -468,12 +457,12 @@ namespace BorumProjektstyring.Pages
                 return Page();
             }
 
-            note.Title = noteInput.Title.Trim();
-            note.Description = noteInput.Description.Trim();
+            noteToUpdate.Title = noteInput.Title.Trim();
+            noteToUpdate.Description = noteInput.Description.Trim();
 
             try
             {
-                _noteRepo.Update(note, noteId);
+                _noteRepo.Update(noteToUpdate, noteId);
                 return RedirectToPage("/Kundedetaljer", new
                 {
                     id = customer.CustomerId,
