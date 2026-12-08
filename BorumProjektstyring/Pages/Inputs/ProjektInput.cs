@@ -1,0 +1,42 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
+
+namespace BorumProjektstyring.Pages.Inputs
+{
+    public class ProjektInput
+    {
+        // Properties for creating or editing a project
+        [BindProperty]
+        public int ProjectId { get; set; }
+
+        // RegEX  Requires the first character to be any Unicode letter (supports accents and non-Latin scripts like é, å, ø, æ, ü, or Ñ
+        [BindProperty]
+        [Required(ErrorMessage = "Projektnavnet skal udfyldes.")]
+        [RegularExpression(@"^[\p{L}][\p{L}\s\-']*$", ErrorMessage = "Titel på projekt skal starte med et bokstav")]
+        [StringLength(300, ErrorMessage = "Navnet må ikke fylde mere end 300 tegn.")]
+        public string ProjectTitle { get; set; } = string.Empty;
+
+        [BindProperty]
+        [Required(ErrorMessage = "Projekttype skal udfyldes.")]
+        public string Type { get; set; } = string.Empty;
+
+        [BindProperty]
+        [Required(ErrorMessage = "Startdato skal udfyldes.")]
+        public DateTime? StartDate { get; set; }
+
+        [BindProperty]
+        public string History { get; set; } = string.Empty;
+
+        [BindProperty]
+        [Range(1, int.MaxValue, ErrorMessage = "Projekt kan ikke oprettes uden en kunde tilvalgt.")]
+        public int CustomerId { get; set; }
+
+        [BindProperty]
+        [Range(1, int.MaxValue, ErrorMessage = "Der skal tilvælges en ansvarlig på projektet.")]
+        public int OwnerUserId { get; set; }
+
+        [BindProperty]
+        [Range(1, int.MaxValue, ErrorMessage = "Vælg en projektstatus.")]
+        public int StatusId { get; set; }
+    }
+}

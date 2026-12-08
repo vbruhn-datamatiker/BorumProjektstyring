@@ -31,7 +31,7 @@ e.g /customerDetailsPage/abc gives a
                   asp-page-handler="CreateProjectToCustomer"
                   asp-route-id="@Model.Customer.CustomerId"
                   class="panel project-modal">
-                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div asp-validation-summary="All" class="text-danger"></div>
 
                 <div class="modal-header">
                     <div>
@@ -42,51 +42,51 @@ e.g /customerDetailsPage/abc gives a
 
                 <div class="modal-body project-form">
                     <div class="project-form-field">
-                        <label asp-for="ProjectTitle">Projektnavn</label>
-                        <input asp-for="ProjectTitle" class="form-control" />
-                        <span asp-validation-for="ProjectTitle" class="text-danger"></span>
+                        <label asp-for="ProjektInput.ProjectTitle">Projektnavn</label>
+                        <input asp-for="ProjektInput.ProjectTitle" class="form-control" />
+                        <span asp-validation-for="ProjektInput.ProjectTitle" class="text-danger"></span>
                     </div>
                     <div class="project-form-field">
-                        <label asp-for="Type">Type</label>
-                        <input asp-for="Type" class="form-control" />
-                        <span asp-validation-for="Type" class="text-danger"></span>
+                        <label asp-for="ProjektInput.Type">Type</label>
+                        <input asp-for="ProjektInput.Type" class="form-control" />
+                        <span asp-validation-for="ProjektInput.Type" class="text-danger"></span>
                     </div>
                     <div class="project-form-field">
-                        <label asp-for="StartDate">Startdato</label>
-                        <input asp-for="StartDate" type="date" class="form-control" />
-                        <span asp-validation-for="StartDate" class="text-danger"></span>
+                        <label asp-for="ProjektInput.StartDate">Startdato</label>
+                        <input asp-for="ProjektInput.StartDate" type="date" class="form-control" />
+                        <span asp-validation-for="ProjektInput.StartDate" class="text-danger"></span>
                     </div>
                     <div class="project-form-field">
-                        <label asp-for="History">Historik</label>
-                        <textarea asp-for="History" class="form-control" rows="3"></textarea>
+                        <label asp-for="ProjektInput.History">Historik</label>
+                        <textarea asp-for="ProjektInput.History" class="form-control" rows="3"></textarea>
                     </div>
                     <div class="project-form-row">
                         <div class="project-form-field">
-                            <label asp-for="CustomerId">Kunde-ID</label>
-                            <input asp-for="CustomerId" type="number" class="form-control" min="1" readonly />
-                            <span asp-validation-for="CustomerId" class="text-danger"></span>
+                            <label asp-for="ProjektInput.CustomerId">Kunde-ID</label>
+                            <input asp-for="ProjektInput.CustomerId" type="number" class="form-control" min="1" readonly />
+                            <span asp-validation-for="ProjektInput.CustomerId" class="text-danger"></span>
                         </div>
                         <div class="project-form-field">
-                            <label asp-for="OwnerUserId">Ansvarlig</label>
-                            <select asp-for="OwnerUserId" class="form-select">
+                            <label asp-for="ProjektInput.OwnerUserId">Ansvarlig</label>
+                            <select asp-for="ProjektInput.OwnerUserId" class="form-select">
                                 <option value="0">Vælg ansvarlig</option>
                                 @foreach (var user in Model.Users.OrderBy(user => user.Name))
                                 {
                                     <option value="@user.UserId">@user.Name</option>
                                 }
                             </select>
-                            <span asp-validation-for="OwnerUserId" class="text-danger"></span>
+                            <span asp-validation-for="ProjektInput.OwnerUserId" class="text-danger"></span>
                         </div>
                         <div class="project-form-field">
-                            <label asp-for="StatusId">Projektstatus</label>
-                            <select asp-for="StatusId" class="form-select">
+                            <label asp-for="ProjektInput.StatusId">Projektstatus</label>
+                            <select asp-for="ProjektInput.StatusId" class="form-select">
                                 <option value="0">Vælg projektstatus</option>
                                 @foreach (var status in Model.Statuses.OrderBy(status => status.StatusName))
                                 {
                                     <option value="@status.StatusId">@status.StatusName</option>
                                 }
                             </select>
-                            <span asp-validation-for="StatusId" class="text-danger"></span>
+                            <span asp-validation-for="ProjektInput.StatusId" class="text-danger"></span>
                         </div>
                     </div>
                 </div>
@@ -134,51 +134,51 @@ e.g /customerDetailsPage/abc gives a
                           asp-page-handler="UpdateOnCustomer"
                           asp-route-id="@Model.Customer.CustomerId"
                           class="customer-edit-form">
-                        <input type="hidden" asp-for="ProjectId" />
-                        <input type="hidden" asp-for="CustomerId" />
+                        <input type="hidden" asp-for="ProjektInput.ProjectId" />
+                        <input type="hidden" asp-for="ProjektInput.CustomerId" />
                         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                         <div class="project-form">
                             <div class="project-form-field">
-                                <label asp-for="ProjectTitle">Projektnavn</label>
-                                <input asp-for="ProjectTitle" class="form-control" />
-                                <span asp-validation-for="ProjectTitle" class="text-danger"></span>
+                                <label asp-for="ProjektInput.ProjectTitle">Projektnavn</label>
+                                <input asp-for="ProjektInput.ProjectTitle" class="form-control" />
+                                <span asp-validation-for="ProjektInput.ProjectTitle" class="text-danger"></span>
                             </div>
                             <div class="project-form-field">
-                                <label asp-for="Type">Type</label>
-                                <input asp-for="Type" class="form-control" />
-                                <span asp-validation-for="Type" class="text-danger"></span>
+                                <label asp-for="ProjektInput.Type">Type</label>
+                                <input asp-for="ProjektInput.Type" class="form-control" />
+                                <span asp-validation-for="ProjektInput.Type" class="text-danger"></span>
                             </div>
                             <div class="project-form-field">
-                                <label asp-for="StartDate">Startdato</label>
-                                <input asp-for="StartDate" type="date" class="form-control" />
-                                <span asp-validation-for="StartDate" class="text-danger"></span>
+                                <label asp-for="ProjektInput.StartDate">Startdato</label>
+                                <input asp-for="ProjektInput.StartDate" type="date" class="form-control" />
+                                <span asp-validation-for="ProjektInput.StartDate" class="text-danger"></span>
                             </div>
                             <div class="project-form-field">
-                                <label asp-for="History">Historik</label>
-                                <textarea asp-for="History" class="form-control" rows="3"></textarea>
-                                <span asp-validation-for="History" class="text-danger"></span>
+                                <label asp-for="ProjektInput.History">Historik</label>
+                                <textarea asp-for="ProjektInput.History" class="form-control" rows="3"></textarea>
+                                <span asp-validation-for="ProjektInput.History" class="text-danger"></span>
                             </div>
                             <div class="project-form-field">
-                                <label asp-for="OwnerUserId">Ansvarlig</label>
-                                <select asp-for="OwnerUserId" class="form-select">
+                                <label asp-for="ProjektInput.OwnerUserId">Ansvarlig</label>
+                                <select asp-for="ProjektInput.OwnerUserId" class="form-select">
                                     <option value="0">Vælg ansvarlig</option>
                                     @foreach (var user in Model.Users.OrderBy(user => user.Name))
                                     {
                                         <option value="@user.UserId">@user.Name</option>
                                     }
                                 </select>
-                                <span asp-validation-for="OwnerUserId" class="text-danger"></span>
+                                <span asp-validation-for="ProjektInput.OwnerUserId" class="text-danger"></span>
                             </div>
                             <div class="project-form-field">
-                                <label asp-for="StatusId">Projektstatus</label>
-                                <select asp-for="StatusId" class="form-select">
+                                <label asp-for="ProjektInput.StatusId">Projektstatus</label>
+                                <select asp-for="ProjektInput.StatusId" class="form-select">
                                     <option value="0">Vælg projektstatus</option>
                                     @foreach (var status in Model.Statuses.OrderBy(status => status.StatusName))
                                     {
                                         <option value="@status.StatusId">@status.StatusName</option>
                                     }
                                 </select>
-                                <span asp-validation-for="StatusId" class="text-danger"></span>
+                                <span asp-validation-for="ProjektInput.StatusId" class="text-danger"></span>
                             </div>
                         </div>
                         <div class="customer-edit-actions">
@@ -251,9 +251,29 @@ e.g /customerDetailsPage/abc gives a
                                     <article class="note-item">
                                         <div>
                                             <h3>@note.Title</h3>
-                                            @* Delete is available only for a selected project while the Se noter section is open. *@
+                                            @* Native details opens the edit form without JavaScript; only the title and description are editable. *@
                                             <div class="note-description-actions">
                                                 <p>@note.Description</p>
+                                                <details>
+                                                    <summary class="button button-light">Rediger Note</summary>
+                                                    <form method="post"
+                                                          asp-page-handler="UpdateNote"
+                                                          asp-route-id="@Model.Customer.CustomerId"
+                                                          class="project-form">
+                                                        <input type="hidden" name="selectedProjectId" value="@Model.SelectedProject.ProjectId" />
+                                                        <input type="hidden" name="noteId" value="@note.NoteId" />
+                                                        <div asp-validation-summary="All" class="text-danger"></div>
+                                                        <div class="project-form-field">
+                                                            <label for="NoteTitle-@note.NoteId">Titel</label>
+                                                            <input id="NoteTitle-@note.NoteId" name="noteInput.Title" value="@note.Title" class="form-control" maxlength="150" />
+                                                        </div>
+                                                        <div class="project-form-field">
+                                                            <label for="NoteDescription-@note.NoteId">Beskrivelse</label>
+                                                            <textarea id="NoteDescription-@note.NoteId" name="noteInput.Description" class="form-control" rows="3">@note.Description</textarea>
+                                                        </div>
+                                                        <button class="button button-dark" type="submit">Gem note</button>
+                                                    </form>
+                                                </details>
                                                 <form method="post"
                                                       asp-page-handler="DeleteNote"
                                                       asp-route-id="@Model.Customer.CustomerId"
@@ -297,14 +317,14 @@ e.g /customerDetailsPage/abc gives a
                             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
                             <div class="project-form-field">
-                                <label asp-for="NoteTitle">Titel</label>
-                                <input asp-for="NoteTitle" class="form-control" maxlength="150" />
-                                <span asp-validation-for="NoteTitle" class="text-danger"></span>
+                                <label asp-for="NoteInput.Title">Titel</label>
+                                <input asp-for="NoteInput.Title" class="form-control" maxlength="150" />
+                                <span asp-validation-for="NoteInput.Title" class="text-danger"></span>
                             </div>
                             <div class="project-form-field">
-                                <label asp-for="NoteDescription">Beskrivelse</label>
-                                <textarea asp-for="NoteDescription" class="form-control" rows="3"></textarea>
-                                <span asp-validation-for="NoteDescription" class="text-danger"></span>
+                                <label asp-for="NoteInput.Description">Beskrivelse</label>
+                                <textarea asp-for="NoteInput.Description" class="form-control" rows="3"></textarea>
+                                <span asp-validation-for="NoteInput.Description" class="text-danger"></span>
                             </div>
                             <button class="button button-dark" type="submit">Gem note</button>
 
