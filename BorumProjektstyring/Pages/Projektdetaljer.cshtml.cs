@@ -202,6 +202,8 @@ namespace BorumProjektstyring.Pages
                 return NotFound();
             }
 
+            ModelState.Clear();
+
             if (!TryValidateModel(TaskInput, nameof(TaskInput)))
             {
                 ShowCreateTaskForm = true;
