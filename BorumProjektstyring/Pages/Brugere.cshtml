@@ -36,7 +36,7 @@
     {
         <section class="customer-summary">
             <div class="customer-primary">
-                <strong>@c.Name <span>· @*isert role here*@
+                <strong>@c.Name <span>·</span>@c.UserAuthentication?.Role</strong>
             </div>
             <div class="customer-contact">
                 <span>@c.Email</span>
@@ -44,7 +44,7 @@
             </div>
             
             @* LINK BUTTON to UserDetailsPage*@
-            <a class="button button-light customer-button" href="@Url.Page("/Kundedetaljer", new { id = c.UserId })">Se kunde</a>
+            <a class="button button-light customer-button" href="@Url.Page("/Kundedetaljer", new { id = c.UserId })">Se bruger</a>
 
 
         </section>

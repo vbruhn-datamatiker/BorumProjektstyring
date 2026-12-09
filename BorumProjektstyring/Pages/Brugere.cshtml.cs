@@ -35,7 +35,8 @@ namespace BorumProjektstyring.Pages
             Search = search ?? string.Empty;
             SortDirection = sortDirection == "desc" ? "desc" : "asc";
 
-            var users = _userRepo.GetAll().AsEnumerable();
+            // Loads users with their role, also filters out inactive users
+            var users = _userRepo.GetAllWithAuth().AsEnumerable();
 
             //Search options: user name or email (ignores upper/lower case)
             if (!string.IsNullOrWhiteSpace(Search))
@@ -50,7 +51,7 @@ namespace BorumProjektstyring.Pages
                 // Search gave no results
                 if (!users.Any())
                 {
-                    SearchMessage = $"Kunne ikke finde kunde, kontaktperson eller email. Prøv igen. \"{Search}\".";
+                    SearchMessage = $"Kunne ikke finde bruger. Prøv igen. \"{Search}\".";
                 }
 
             }
