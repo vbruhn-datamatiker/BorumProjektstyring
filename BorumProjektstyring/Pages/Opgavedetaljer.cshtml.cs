@@ -37,9 +37,7 @@ namespace BorumProjektstyring.Pages
 
 
         //TODO skal alle setter være private set?
-        //TODO skal alle properties være binded eller ej? Også ift. validering?
-        //TODO hvordan sørger jeg for, når en opgave opdateres, at den skriver de nuværende info for opgaven, som brugeren selv så kan slette/rette i? Ligesom Ulriks "opdater" bruger?
-
+        
         [BindProperty(SupportsGet = true)] //binder TaskId via URL'en.
         public int TaskId { get; set; }
 
@@ -64,18 +62,18 @@ namespace BorumProjektstyring.Pages
 
         [BindProperty]
         [Required(ErrorMessage ="Indtast en gyldig adresse")]
-        //TODO REGEX?
+        [RegularExpression(@"^\p{L}.*$", ErrorMessage = "Adressen skal begynde med et bogstav")]
         [Display(Name = "Adresse")]
         public string LocationAddress { get; set; }
 
         [BindProperty]
         [Required(ErrorMessage ="Indtast et postnummer")]
-        [RegularExpression(@"^\d{4}$", ErrorMessage = "Postnummer skal bestå af præcis 4 tal")]
+        [RegularExpression(@"^[1-9][0-9]{3}$", ErrorMessage = "Postnummer skal bestå af præcis 4 tal og kan ikke starte med 0")]
         [Display(Name = "Postnummer")]
         public string PostalCode { get; set; }
 
         [BindProperty]
-        [Required(ErrorMessage = "Indtast opgavens type dvs. beskrivelse - max 100 tegn")]
+        [Required(ErrorMessage = "Indtast opgavens type dvs. beskrivelse på max 100 tegn")]
         [StringLength(100, ErrorMessage="Opgavens beskrivelse må ikke overskride 100 tegn")]
         [Display(Name = "Opgavetype/-beskrivelse")]
         public string Type { get; set; } = string.Empty;
@@ -87,7 +85,7 @@ namespace BorumProjektstyring.Pages
 
         public string StatusName { get; set; } = string.Empty;
 
-        //TODO Er denne liste af status'er nødvendig?
+        
         public List<Status> StatusOptions { get; set; } = new();
 
 
@@ -106,14 +104,17 @@ namespace BorumProjektstyring.Pages
         [BindProperty]
         [Required(ErrorMessage = "Venligst udfyld notens titel.")]
         [StringLength(150, ErrorMessage = "Notens titel kan max fylde 150 tegn.")]
+        [Display(Name = "Notens titel")]
         public string NoteTitle { get; set; }
 
        
         [BindProperty]
         [Required(ErrorMessage = "Venligst udfyld notebeskrivelsen")]
         [StringLength(500, ErrorMessage = "Notebeskrivelsen må max fylde 500 tegn.")]
+        [Display(Name = "Beskrivelse")]
         public string NoteDescription { get; set; }
 
+        
         public List<Note> Notes { get; set; } = new();
 
        
@@ -349,7 +350,7 @@ namespace BorumProjektstyring.Pages
                 Title = NoteTitle.Trim(),
                 Description = NoteDescription.Trim(),
                 ProjectId = selectedTask.ProjectId,
-                OwnerUserId = selectedTask.CreatorUserId,
+                OwnerUserId = selectedTask.CreatorUserId, //TODO sæt evt. notens forfatter til at være den bruger, som er logget ind og opretter noten?
                 TaskId = TaskId,
             };
 

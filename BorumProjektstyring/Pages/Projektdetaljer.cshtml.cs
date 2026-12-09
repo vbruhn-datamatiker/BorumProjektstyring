@@ -1,9 +1,11 @@
-using ClassLib.Repo;
 using ClassLib.Model;
-using TaskModel = ClassLib.Model.Task;
+using ClassLib.Repo;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
+using TaskModel = ClassLib.Model.Task;
 
 namespace BorumProjektstyring.Pages
 {
@@ -18,12 +20,15 @@ namespace BorumProjektstyring.Pages
         private readonly CustomerRepo _customerRepo;
         private readonly StatusRepo _statusRepo;
 
-        public ProjektdetaljerModel(TaskRepo taskRepo, ProjectRepo projectRepo, CustomerRepo customerRepo, StatusRepo statusRepo)
+        private readonly UserRepo _userRepo;
+
+        public ProjektdetaljerModel(TaskRepo taskRepo, ProjectRepo projectRepo, CustomerRepo customerRepo, StatusRepo statusRepo, UserRepo userRepo)
         {
             _taskRepo = taskRepo;
             _projectRepo = projectRepo;
             _customerRepo = customerRepo;
             _statusRepo = statusRepo;
+            _userRepo = userRepo;
         }
 
         //TODO skal alle setter være private set?
@@ -46,7 +51,7 @@ namespace BorumProjektstyring.Pages
 
         public List<TaskModel> AllTasks { get; set; } = new();
 
-        //TODO lav UpdateForm herunder, som også skal være SupportsGet? lig Opgavedetajler.cshtml.cs
+        //TODO lav UpdateProjectForm herunder, som også skal være SupportsGet? lig Opgavedetajler.cshtml.cs
 
         [BindProperty]
         [Required(ErrorMessage = "Projektets type (beskrivelse) skal være udfyldt")]
@@ -54,9 +59,9 @@ namespace BorumProjektstyring.Pages
         public string ProjectType { get; set; }
 
 
-        public string StartDate { get; set; } = string.Empty;
+        public string TaskStartDate { get; set; } = string.Empty;
 
-        public string EndDate { get; set; } = string.Empty;
+        public string TaskEndDate { get; set; } = string.Empty;
 
         public string History { get; set; } = string.Empty;
 
@@ -79,9 +84,17 @@ namespace BorumProjektstyring.Pages
 
         public string TaskStatusName { get; set; } = string.Empty;
 
-        //TODO Er denne liste af status'er nødvendig?
+        
         public List<Status> TaskStatusOptions { get; set; } = new();
 
+        [BindProperty] 
+        //TODO Required --> InputClass
+        public DateTime TaskCreateStartDate { get; set; }
+
+        [BindProperty]
+        public DateTime TaskCreateEndDate { get; set; }
+
+        [BindProperty]
         public int DepartmentId { get; set; }
 
         public int LocationId { get; set; }
@@ -120,15 +133,13 @@ namespace BorumProjektstyring.Pages
             //All the project information:
             ProjectId = Project.ProjectId;
             ProjectType = Project.Type;
-            StartDate = Project.StartDate.ToString("dd.MM.yyyy");
+            TaskStartDate = Project.StartDate.ToString("dd.MM.yyyy");
             History = Project.History ?? string.Empty; //Hvis projektet har en history, vises disse, ellers vises en tom tekststreng.
 
 
             //All the customer information:
 
-            //TODO evt? lav det til to if-statements
-
-            //Finds the Customer related to the project either by the Project's Customer property or by the CustomerRepo's GetById method:
+                        //Finds the Customer related to the project either by the Project's Customer property or by the CustomerRepo's GetById method:
             if (Project != null)
             {
                 Customer = Project.Customer ?? _customerRepo.GetById(Project.CustomerId);
@@ -178,8 +189,8 @@ namespace BorumProjektstyring.Pages
 
                 CreatorName = SelectedTask.CreatorUser?.Name ?? string.Empty;
 
-                StartDate = SelectedTask.StartDate.ToString("dd.MM.yyyy");
-                EndDate = SelectedTask.EndDate?.ToString("dd.MM.yyyy") ?? "--:--:--";
+                TaskStartDate = SelectedTask.StartDate.ToString("dd.MM.yyyy");
+                TaskEndDate = SelectedTask.EndDate?.ToString("dd.MM.yyyy") ?? "--:--:--";
 
 
             }
@@ -192,45 +203,78 @@ namespace BorumProjektstyring.Pages
 
         //TODO Lav OnPostCreateTask og OnPostUpdateProject
 
-        //        public IActionResult OnPostCreateTask()
-        //        {
+        public IActionResult OnPostCreateTask()
+        {
 
-        //            if (!ModelState.IsValid)
-        //            {
-        //                ShowCreateForm = true;
-        //                return Page(); 
+            if (!ModelState.IsValid)
+            {
+                ShowCreateTaskForm = true;
+                return Page();
 
-        //                //Kontrollerer, at brugerens inputværdier er valide.
-        //            }
+                //Kontrollerer, at brugerens inputværdier er valide.
+            }
 
+            var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier); //Finder Id'et på den bruger, som er logget ind, og som vil oprette en ny opgave.
 
+            //Omsætter userIdValuen til en int herunder:
 
-        //            var taskToCreate = new TaskModel
-        //            {
-        //                DepartmentId = DepartmentId,
-        //                LocationId = LocationId,
-        //                Type = TaskType,
-        //                StartDate = StartDate,
-        //                ProjectId = Project.ProjectId,
-        //                CreatorUser = CreatorName
+            int.TryParse(userIdValue, out var userId);
 
-        //            };
+            //Finder brugeren via GetById for at kunne indsætte brugeren ind i taskToCreate
 
-        //            try
-        //            {
+            var creatorUser = _userRepo.GetById(userId);
+          
+            var taskToCreate = new TaskModel
+            {
+                DepartmentId = DepartmentId,
+                LocationId = LocationId,
+                Type = TaskType,
+                StartDate = TaskCreateStartDate,
+                EndDate = TaskCreateEndDate,
+                ProjectId = Project.ProjectId,
+                CreatorUser = creatorUser,
+                StatusId = TaskStatusId 
 
-        //                _taskRepo.Add(taskToCreate);
+            };
 
-        //                return RedirectToPage("/Projektdetaljer", new { projectId = ProjectId });
+            try
+            {
 
-        //            }
+                _taskRepo.Add(taskToCreate);
 
-        //            catch
-        //            {
+                return RedirectToPage("/Projektdetaljer", new { projectId = ProjectId });
 
-        //            }
+            }
 
-        //        }
+            catch (ArgumentException ex)
+            {
+
+                //Ved fejl/exceptions, får vi vist navnet på parameteren samt beskeden på den givne Argument Exception.
+
+                ModelState.AddModelError(ex.ParamName ?? string.Empty, ex.Message);
+
+                ShowCreateTaskForm = true;
+                OnGet();
+
+                return Page();
+
+            }
+
+            catch (DbUpdateException)
+            {
+
+                //Ved fejl med databasen, får brugeren også besked på dette.
+
+                ModelState.AddModelError(string.Empty, "Opgaven kunne ikke gemmes i databasen. Prøv igen, eller kontakt support.");
+
+                ShowCreateTaskForm = true;
+                OnGet();
+                return Page();
+            }
+
+        }
+
+        //TODO Lav CreateNote, UpdateNote og DeleteNote derefter
 
 
     }
