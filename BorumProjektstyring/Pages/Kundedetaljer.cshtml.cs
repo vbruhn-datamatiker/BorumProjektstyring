@@ -1,3 +1,4 @@
+using BorumProjektstyring.Pages.Inputs;
 using ClassLib.Model;
 using ClassLib.Repo;
 using Microsoft.AspNetCore.Mvc;
@@ -35,39 +36,10 @@ namespace BorumProjektstyring.Pages
         public List<Project> Projects { get; private set; } = new();
 
 
-        // Properties for creating or editing a project
-        [BindProperty]
-        public int ProjectId { get; set; }
-
-        // RegEX  Requires the first character to be any Unicode letter (supports accents and non-Latin scripts like é, å, ø, æ, ü, or Ñ
-        [BindProperty]
-        [Required(ErrorMessage = "Projektnavnet skal udfyldes.")]
-        [RegularExpression(@"^[\p{L}][\p{L}\s\-']*$", ErrorMessage = "Titel på projekt skal starte med et bokstav")]
-        [StringLength(300, ErrorMessage = "Navnet må ikke fylde mere end 300 tegn.")]
-        public string ProjectTitle { get; set; } = string.Empty;
+        // Bind properties for creating or editing a project, using the ProjektInput class from the Inputs folder.
 
         [BindProperty]
-        [Required(ErrorMessage = "Projekttype skal udfyldes.")]
-        public string Type { get; set; } = string.Empty;
-
-        [BindProperty]
-        [Required(ErrorMessage = "Startdato skal udfyldes.")]
-        public DateTime? StartDate { get; set; }
-
-        [BindProperty]
-        public string History { get; set; } = string.Empty;
-
-        [BindProperty]
-        [Range(1, int.MaxValue, ErrorMessage = "Projekt kan ikke oprettes uden en kunde tilvalgt.")]
-        public int CustomerId { get; set; }
-
-        [BindProperty]
-        [Range(1, int.MaxValue, ErrorMessage = "Der skal tilvælges en ansvarlig på projektet.")]
-        public int OwnerUserId { get; set; }
-
-        [BindProperty]
-        [Range(1, int.MaxValue, ErrorMessage = "Vælg en projektstatus.")]
-        public int StatusId { get; set; }
+        public ProjektInput ProjektInput { get; set; } = new();
 
         public Project? SelectedProject { get; private set; }
 
@@ -85,10 +57,10 @@ namespace BorumProjektstyring.Pages
 
         // Properties for creating and editing notes
         // NoteTitel and NoteDesc. may need to be converted into input class (see folder Inputs) to avoid conflicts with the ProjectTitle.
+        // Note Id, titel and description are moved to the NoteInput class in the Inputs folder to avoid conflicts with ProjectTitle and other properties.
+
         [BindProperty]
-        public string NoteTitle { get; set; } = string.Empty;
-        [BindProperty]
-        public string NoteDescription { get; set; } = string.Empty;
+        public NoteInput NoteInput { get; set; } = new();
         public bool ShowCreateNoteForm { get; private set; }
         public bool ShowNotes { get; private set; }
         public List<Note> SelectedProjectNotes { get; private set; } = new();
@@ -112,20 +84,22 @@ namespace BorumProjektstyring.Pages
             Users = new UserRepo().GetAll();
             ShowCreateForm = true;
 
-            if (!ModelState.IsValid)
+            ModelState.Clear();
+            ProjektInput.CustomerId = id;
+            if (!TryValidateModel(ProjektInput, nameof(ProjektInput)))
             {
                 return Page();
             }
 
             var project = new Project
             {
-                ProjectTitle = ProjectTitle,
-                Type = Type,
-                StartDate = StartDate!.Value,
-                History = History ?? string.Empty,
+                ProjectTitle = ProjektInput.ProjectTitle,
+                Type = ProjektInput.Type,
+                StartDate = ProjektInput.StartDate!.Value,
+                History = ProjektInput.History ?? string.Empty,
                 CustomerId = id,
-                OwnerUserId = OwnerUserId,
-                StatusId = StatusId
+                OwnerUserId = ProjektInput.OwnerUserId,
+                StatusId = ProjektInput.StatusId
             };
             _projectRepo.Add(project);
 
@@ -191,7 +165,7 @@ namespace BorumProjektstyring.Pages
 
             if (ShowCreateForm)
             {
-                CustomerId = Customer.CustomerId;
+                ProjektInput.CustomerId = Customer.CustomerId;
             }
 
 
@@ -208,35 +182,21 @@ namespace BorumProjektstyring.Pages
                 ShowCreateNoteForm = false;
             }
 
+            // Pre-fill the edit form with the selected project's current values.
 
             ShowEditForm = showEditForm && SelectedProject is not null;
             if (ShowEditForm)
             {
-                ProjectId = SelectedProject!.ProjectId;
-                ProjectTitle = SelectedProject.ProjectTitle;
-                Type = SelectedProject.Type;
-                StartDate = SelectedProject.StartDate;
-                History = SelectedProject.History ?? string.Empty;
-                CustomerId = SelectedProject.CustomerId;
-                OwnerUserId = SelectedProject.OwnerUserId;
-                StatusId = SelectedProject.StatusId;
+                ProjektInput.ProjectId = SelectedProject!.ProjectId;
+                ProjektInput.ProjectTitle = SelectedProject.ProjectTitle;
+                ProjektInput.Type = SelectedProject.Type;
+                ProjektInput.StartDate = SelectedProject.StartDate;
+                ProjektInput.History = SelectedProject.History ?? string.Empty;
+                ProjektInput.CustomerId = SelectedProject.CustomerId;
+                ProjektInput.OwnerUserId = SelectedProject.OwnerUserId;
+                ProjektInput.StatusId = SelectedProject.StatusId;
             }
 
-
-
-
-            // Pre-fill the edit form with the selected project's current values.
-            if (ShowEditForm)
-            {
-                ProjectId = SelectedProject!.ProjectId;
-                ProjectTitle = SelectedProject.ProjectTitle;
-                Type = SelectedProject.Type;
-                StartDate = SelectedProject.StartDate;
-                History = SelectedProject.History ?? string.Empty;
-                CustomerId = SelectedProject.CustomerId;
-                OwnerUserId = SelectedProject.OwnerUserId;
-                StatusId = SelectedProject.StatusId;
-            }
 
             return Page();
         }
@@ -256,7 +216,7 @@ namespace BorumProjektstyring.Pages
             Projects = AllProjects
                 .OrderBy(project => project.ProjectTitle)
                 .ToList();
-            SelectedProject = Projects.FirstOrDefault(project => project.ProjectId == ProjectId);
+            SelectedProject = Projects.FirstOrDefault(project => project.ProjectId == ProjektInput.ProjectId);
             if (SelectedProject == null)
             {
                 return NotFound();
@@ -267,39 +227,42 @@ namespace BorumProjektstyring.Pages
             // Rebuild the edit view if validation fails so the form and dropdowns remain available.
             ShowEditForm = true;
 
-            if (CustomerId != id)
+            // Validate only this form's model; NoteInput is also bound on the page but is not posted here.
+            ModelState.Clear();
+            if (!TryValidateModel(ProjektInput, nameof(ProjektInput)))
             {
-                ModelState.AddModelError(string.Empty, "Projektet skal være knyttet til den valgte kunde.");
+                return Page();
             }
 
-            if (!ModelState.IsValid)
+            if (ProjektInput.CustomerId != id)
             {
+                ModelState.AddModelError(string.Empty, "Projektet skal være knyttet til den valgte kunde.");
                 return Page();
             }
 
             // Keep the project associated with the customer in the page URL.
             var updatedProject = new Project
             {
-                ProjectId = ProjectId,
-                ProjectTitle = ProjectTitle,
-                Type = Type,
-                StartDate = StartDate!.Value,
-                History = History,
+                ProjectId = ProjektInput.ProjectId,
+                ProjectTitle = ProjektInput.ProjectTitle,
+                Type = ProjektInput.Type,
+                StartDate = ProjektInput.StartDate.Value, // Assuming StartDate is not null since it is required in ProjektInput
+                History = ProjektInput.History,
                 CustomerId = id,
-                OwnerUserId = OwnerUserId,
-                StatusId = StatusId
+                OwnerUserId = ProjektInput.OwnerUserId,
+                StatusId = ProjektInput.StatusId
             };
 
             try
             {
-                var result = _projectRepo.Update(updatedProject, ProjectId);
+                var result = _projectRepo.Update(updatedProject, ProjektInput.ProjectId);
                 if (result == null)
                 {
                     return NotFound();
                 }
 
                 // Return to the customer page with the updated project still selected.
-                return RedirectToPage("/Kundedetaljer", new { id = Customer.CustomerId, selectedProjectId = ProjectId });
+                return RedirectToPage("/Kundedetaljer", new { id = Customer.CustomerId, selectedProjectId = ProjektInput.ProjectId });
             }
             catch (ArgumentException ex)
             {
@@ -332,20 +295,20 @@ namespace BorumProjektstyring.Pages
             }
 
             var hasNoteValidationErrors = false;
-            if (string.IsNullOrWhiteSpace(NoteTitle))
+            if (string.IsNullOrWhiteSpace(NoteInput.Title))
             {
-                ModelState.AddModelError(nameof(NoteTitle), "Skriv en titel til noten.");
+                ModelState.AddModelError(nameof(NoteInput.Title), "Skriv en titel til noten.");
                 hasNoteValidationErrors = true;
             }
-            else if (NoteTitle.Length > 150)
+            else if (NoteInput.Title.Length > 150)
             {
-                ModelState.AddModelError(nameof(NoteTitle), "Titlen må højst være 150 tegn.");
+                ModelState.AddModelError(nameof(NoteInput.Title), "Titlen må højst være 150 tegn.");
                 hasNoteValidationErrors = true;
             }
 
-            if (string.IsNullOrWhiteSpace(NoteDescription))
+            if (string.IsNullOrWhiteSpace(NoteInput.Description))
             {
-                ModelState.AddModelError(nameof(NoteDescription), "Skriv en beskrivelse til noten.");
+                ModelState.AddModelError(nameof(NoteInput.Description), "Skriv en beskrivelse til noten.");
                 hasNoteValidationErrors = true;
             }
 
@@ -358,8 +321,8 @@ namespace BorumProjektstyring.Pages
 
             var note = new Note
             {
-                Title = NoteTitle.Trim(),
-                Description = NoteDescription.Trim(),
+                Title = NoteInput.Title.Trim(),
+                Description = NoteInput.Description.Trim(),
                 ProjectId = selectedProject.ProjectId,
                 OwnerUserId = selectedProject.OwnerUserId
             };
@@ -438,14 +401,14 @@ namespace BorumProjektstyring.Pages
         public IActionResult OnPostDelete(int id)
         {
             var customer = _customerRepo.GetById(id);
-            if (customer == null || ProjectId <= 0)
+            if (customer == null || ProjektInput.ProjectId <= 0)
             {
                 return NotFound();
             }
 
             // Confirm the selected project belongs to this customer before deleting it.
             var project = _projectRepo.GetProjectsByCustomerId(id)
-                .FirstOrDefault(item => item.ProjectId == ProjectId);
+                .FirstOrDefault(item => item.ProjectId == ProjektInput.ProjectId);
             if (project == null)
             {
                 return NotFound();
@@ -454,6 +417,73 @@ namespace BorumProjektstyring.Pages
             // Delete only the project; its assigned user is not deleted.
             _projectRepo.Delete(project.ProjectId);
             return RedirectToPage("/Kundedetaljer", new { id = customer.CustomerId });
+        }
+        #endregion
+
+        #region OnPostUpdateNote() - For Note
+
+        public IActionResult OnPostUpdateNote(int id,
+                int selectedProjectId,
+                int noteId, NoteInput noteInput)  // NoteInput is bound to the form data for updating a note
+        {
+            var customer = _customerRepo.GetById(id);
+            if (customer == null)
+            {
+                return NotFound();
+            }
+
+            var project = _projectRepo.GetProjectsByCustomerId(id)
+                .FirstOrDefault(project => project.ProjectId == selectedProjectId);
+            if (project == null)
+            {
+                return NotFound();
+            }
+
+            var noteToUpdate = _noteRepo.GetNotesByProjectId(project.ProjectId)
+                .FirstOrDefault(NoteToUpdate => NoteToUpdate.NoteId == noteId);
+
+            if (noteToUpdate == null)
+            {
+                return NotFound();
+            }
+
+            ModelState.Clear(); // Clear previous model state to avoid conflicts with the bound NoteInput
+            if (!TryValidateModel(noteInput, nameof(noteInput))) // Validate the NoteInput model
+            {
+                OnGet(id, selectedProjectId: selectedProjectId, showNotes: true);
+                var displayedNote = SelectedProjectNotes.FirstOrDefault(item => item.NoteId == noteId); // Find the note in the displayed list to keep it visible in the UI
+                if (displayedNote != null)
+                {
+                    displayedNote.Title = noteInput.Title;
+                    displayedNote.Description = noteInput.Description;
+                }
+                return Page();
+            }
+
+            noteToUpdate.Title = noteInput.Title.Trim();
+            noteToUpdate.Description = noteInput.Description.Trim();
+
+            try
+            {
+                _noteRepo.Update(noteToUpdate, noteId);
+                return RedirectToPage("/Kundedetaljer", new
+                {
+                    id = customer.CustomerId,
+                    selectedProjectId,
+                    showNotes = true
+                });
+
+            }
+            catch (ArgumentException ex)
+            {
+                ModelState.AddModelError(ex.ParamName ?? string.Empty, ex.Message);
+            }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(string.Empty, "Noten kunne ikke opdateres. Prøv igen.");
+            }
+
+            return Page();
         }
         #endregion
     }
