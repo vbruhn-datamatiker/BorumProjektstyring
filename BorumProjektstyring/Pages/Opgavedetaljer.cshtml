@@ -65,7 +65,7 @@ for at returnere task'en på brugergrænsefladen"*@
                                  <a class="button button-light"
                                    asp-page="/Opgavedetaljer"
                                    asp-route-taskId="@Model.TaskId"
-                                   asp-route-showUpdateForm="true">
+                                    asp-route-showUpdateTaskForm="true">
                                     Redigér
                                 </a>
 
@@ -86,19 +86,20 @@ for at returnere task'en på brugergrænsefladen"*@
 
                                     <form method="post" asp-page-handler="UpdateTask">
                                         <input type="hidden" asp-for="TaskId" />
+                                        <input type="hidden" asp-for="TaskInput.StartDate" />
 
                                         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
                                         <div class="form-group">
-                                            <label asp-for="Type"></label>
-                                            <input asp-for="Type" class="form-control" />
-                                            <span asp-validation-for="Type" class="text-danger"></span>
+                                            <label asp-for="TaskInput.Type"></label>
+                                            <input asp-for="TaskInput.Type" class="form-control" />
+                                            <span asp-validation-for="TaskInput.Type" class="text-danger"></span>
                                         </div>
 
                                         <div class="form-group">
-                                            <label asp-for="StatusId">Status</label>
+                                            <label asp-for="TaskInput.StatusId">Status</label>
 
-                                            <select asp-for="StatusId" class="form-control">
+                                            <select asp-for="TaskInput.StatusId" class="form-control">
                                                 <option value="0">Vælg status</option>
 
                                                 @foreach (var status in Model.StatusOptions)
@@ -109,25 +110,25 @@ for at returnere task'en på brugergrænsefladen"*@
                                                 }
                                             </select>
 
-                                            <span asp-validation-for="StatusId" class="text-danger"></span>
+                                            <span asp-validation-for="TaskInput.StatusId" class="text-danger"></span>
                                         </div>
 
                                         <div class="form-group">
-                                            <label asp-for="DepartmentId"></label>
-                                            <input asp-for="DepartmentId" class="form-control" type="number" min="1" />
-                                            <span asp-validation-for="DepartmentId" class="text-danger"></span>
+                                            <label asp-for="TaskInput.DepartmentId"></label>
+                                            <input asp-for="TaskInput.DepartmentId" class="form-control" type="number" min="1" />
+                                            <span asp-validation-for="TaskInput.DepartmentId" class="text-danger"></span>
                                         </div>
 
                                         <div class="form-group">
-                                            <label asp-for="LocationAddress"></label>
-                                            <input asp-for="LocationAddress" class="form-control" />
-                                            <span asp-validation-for="LocationAddress" class="text-danger"></span>
+                                            <label asp-for="TaskInput.Address"></label>
+                                            <input asp-for="TaskInput.Address" class="form-control" />
+                                            <span asp-validation-for="TaskInput.Address" class="text-danger"></span>
                                         </div>
 
                                         <div class="form-group">
-                                            <label asp-for="PostalCode"></label>
-                                            <input asp-for="PostalCode" class="form-control" inputmode="numeric" />
-                                            <span asp-validation-for="PostalCode" class="text-danger"></span>
+                                            <label asp-for="TaskInput.PostalCode"></label>
+                                            <input asp-for="TaskInput.PostalCode" class="form-control" inputmode="numeric" />
+                                            <span asp-validation-for="TaskInput.PostalCode" class="text-danger"></span>
                                         </div>
 
                                             <br />
@@ -153,7 +154,27 @@ for at returnere task'en på brugergrænsefladen"*@
                             <div class="details-grid">
 
                                 <div><span class="detail-label">Status</span>
-                                    <span class="detail-value"> @Model.StatusName </span></div>
+                                    <span class="detail-value">
+                                     @foreach (var status in Model.StatusOptions.OrderBy(status => status.StatusName))
+                                             {
+                                        if(status.StatusId == @Model.StatusId)
+                                        {
+                                             <option value="@status.StatusId">
+                                                        @status.StatusName
+                                                    </option>
+                                        }
+                                       
+                                        }
+                                        
+                                        
+                                        
+                                                                               
+                                    
+                                    </span>
+
+                                    
+                                
+                                </div>
 
                                     <div><span class="detail-label"> Afdelings-Id </span>
                                         <span class="detail-value"> @Model.DepartmentId </span></div>
@@ -209,15 +230,15 @@ for at returnere task'en på brugergrænsefladen"*@
                                     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
                                     <div class="form-group">
-                                        <label asp-for="NoteTitle"></label>
-                                        <input asp-for="NoteTitle" class="form-control" />
-                                        <span asp-validation-for="NoteTitle" class="text-danger"></span>
+                                        <label asp-for="NoteInput.Title"></label>
+                                        <input asp-for="NoteInput.Title" class="form-control" />
+                                        <span asp-validation-for="NoteInput.Title" class="text-danger"></span>
                                     </div>
 
                                     <div class="form-group">
-                                        <label asp-for="NoteDescription"></label>
-                                        <textarea asp-for="NoteDescription" class="form-control" rows="4"></textarea>
-                                        <span asp-validation-for="NoteDescription" class="text-danger"></span>
+                                        <label asp-for="NoteInput.Description"></label>
+                                        <textarea asp-for="NoteInput.Description" class="form-control" rows="4"></textarea>
+                                        <span asp-validation-for="NoteInput.Description" class="text-danger"></span>
                                     </div>
 
                                     <div class="form-actions">
@@ -251,11 +272,37 @@ for at returnere task'en på brugergrænsefladen"*@
                                             </div>
 
                                             <div class="note-actions">
-                                                <form method="post" asp-page-handler="UpdateNote">
-                                                    <input type="hidden" name="TaskId" value="@Model.TaskId" />
-                                                    <input type="hidden" name="NoteId" value="@note.NoteId" />
-                                                    <button type="submit" class="outline-button">Redigér</button>
-                                                </form>
+                                                <a class="outline-button"
+                                                   asp-page="/Opgavedetaljer"
+                                                   asp-route-taskId="@Model.TaskId"
+                                                   asp-route-noteId="@note.NoteId"
+                                                   asp-route-showUpdateNoteForm="true">
+                                                    Redigér
+                                                </a>
+
+                                                @if (Model.ShowUpdateNoteForm && Model.NoteId == note.NoteId)
+                                                {
+                                                    <form method="post" asp-page-handler="UpdateNote">
+                                                        <input type="hidden" asp-for="TaskId" />
+                                                        <input type="hidden" asp-for="NoteId" />
+
+                                                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                                                        <div class="form-group">
+                                                            <label asp-for="NoteInput.Title"></label>
+                                                            <input asp-for="NoteInput.Title" class="form-control" />
+                                                            <span asp-validation-for="NoteInput.Title" class="text-danger"></span>
+                                                        </div>
+
+                                                        <div class="form-group">
+                                                            <label asp-for="NoteInput.Description"></label>
+                                                            <textarea asp-for="NoteInput.Description" class="form-control" rows="4"></textarea>
+                                                            <span asp-validation-for="NoteInput.Description" class="text-danger"></span>
+                                                        </div>
+
+                                                        <button type="submit" class="outline-button">Gem note</button>
+                                                    </form>
+                                                }
 
                                                 <form method="post" asp-page-handler="DeleteNote">
                                                     <input type="hidden" name="TaskId" value="@Model.TaskId" />
@@ -275,14 +322,14 @@ for at returnere task'en på brugergrænsefladen"*@
                     <aside class="task-panel project-panel">
                         <span class="detail-label">Opgavens tilknyttede projekt</span>
 
-                        <h2>Projekt #@Model.TaskProject.ProjectId</h2>
-                        <p class="project-name">@Model.TaskProject.ProjectTitle</p>
+                        <h2>Projekt #@Model.TaskProject?.ProjectId</h2>
+                        <p class="project-name">@Model.TaskProject?.ProjectTitle</p>
 
                         <div class="details-grid">
                             <div>
                                 <span class="detail-label">Projektstatus</span>
                                 <span class="detail-value">
-                                    @(Model.TaskProject.Status?.StatusName ?? "Ikke registreret")
+                                    @(Model.TaskProject?.Status?.StatusName ?? "Ikke registreret")
                                 </span>
                             </div>
 

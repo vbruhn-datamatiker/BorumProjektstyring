@@ -1,5 +1,6 @@
 using ClassLib.Model;
 using ClassLib.Repo;
+using BorumProjektstyring.Pages.Inputs;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -53,9 +54,6 @@ namespace BorumProjektstyring.Pages
 
         //TODO lav UpdateProjectForm herunder, som også skal være SupportsGet? lig Opgavedetajler.cshtml.cs
 
-        [BindProperty]
-        [Required(ErrorMessage = "Projektets type (beskrivelse) skal være udfyldt")]
-        [StringLength(100, ErrorMessage = "Projektets beskrivelse må ikke overskride 100 tegn")]
         public string ProjectType { get; set; }
 
 
@@ -87,27 +85,20 @@ namespace BorumProjektstyring.Pages
         
         public List<Status> TaskStatusOptions { get; set; } = new();
 
-        [BindProperty] 
-        //TODO Required --> InputClass
         public DateTime TaskCreateStartDate { get; set; }
 
-        [BindProperty]
         public DateTime TaskCreateEndDate { get; set; }
 
-        [BindProperty]
         public int DepartmentId { get; set; }
 
         public int LocationId { get; set; }
 
-        [BindProperty]
-        [Required(ErrorMessage = "Indtast en gyldig adresse")]
-        //TODO REGEX?
         public string LocationAddress { get; set; } = string.Empty;
 
-        [BindProperty]
-        [Required(ErrorMessage = "Indtast et postnummer")]
-        [RegularExpression(@"^\d{4}$", ErrorMessage = "Postnummer skal bestå af præcis 4 tal")]
         public string PostalCode { get; set; } = string.Empty;
+
+        [BindProperty]
+        public TaskInput TaskInput { get; set; } = new();
 
         public string CreatorName { get; set; } = string.Empty;
 
@@ -133,7 +124,7 @@ namespace BorumProjektstyring.Pages
             //All the project information:
             ProjectId = Project.ProjectId;
             ProjectType = Project.Type;
-            TaskStartDate = Project.StartDate.ToString("dd.MM.yyyy");
+            TaskStartDate = Project.StartDate.ToString("dd/MM/yyyy");
             History = Project.History ?? string.Empty; //Hvis projektet har en history, vises disse, ellers vises en tom tekststreng.
 
 
@@ -189,8 +180,8 @@ namespace BorumProjektstyring.Pages
 
                 CreatorName = SelectedTask.CreatorUser?.Name ?? string.Empty;
 
-                TaskStartDate = SelectedTask.StartDate.ToString("dd.MM.yyyy");
-                TaskEndDate = SelectedTask.EndDate?.ToString("dd.MM.yyyy") ?? "--:--:--";
+                TaskStartDate = SelectedTask.StartDate.ToString("dd/MM/yyyy");
+                TaskEndDate = SelectedTask.EndDate?.ToString("dd/MM/yyyy") ?? "--/--/----";
 
 
             }
@@ -205,13 +196,25 @@ namespace BorumProjektstyring.Pages
 
         public IActionResult OnPostCreateTask()
         {
+            var project = _projectRepo.GetById(ProjectId);
+            if (project == null)
+            {
+                return NotFound();
+            }
 
-            if (!ModelState.IsValid)
+            if (!TryValidateModel(TaskInput, nameof(TaskInput)))
             {
                 ShowCreateTaskForm = true;
+                OnGet();
                 return Page();
+            }
 
-                //Kontrollerer, at brugerens inputværdier er valide.
+            if (!_taskRepo.PostalCodeExists(TaskInput.PostalCode))
+            {
+                ModelState.AddModelError("TaskInput.PostalCode", "Postnummeret findes ikke i systemet.");
+                ShowCreateTaskForm = true;
+                OnGet();
+                return Page();
             }
 
             var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier); //Finder Id'et på den bruger, som er logget ind, og som vil oprette en ny opgave.
@@ -223,17 +226,25 @@ namespace BorumProjektstyring.Pages
             //Finder brugeren via GetById for at kunne indsætte brugeren ind i taskToCreate
 
             var creatorUser = _userRepo.GetById(userId);
+            if (creatorUser == null)
+            {
+                return RedirectToPage("/Login");
+            }
           
             var taskToCreate = new TaskModel
             {
-                DepartmentId = DepartmentId,
-                LocationId = LocationId,
-                Type = TaskType,
-                StartDate = TaskCreateStartDate,
-                EndDate = TaskCreateEndDate,
-                ProjectId = Project.ProjectId,
-                CreatorUser = creatorUser,
-                StatusId = TaskStatusId 
+                DepartmentId = TaskInput.DepartmentId,
+                Location = new Location
+                {
+                    Address = TaskInput.Address,
+                    PostalCode = TaskInput.PostalCode
+                },
+                Type = TaskInput.Type,
+                StartDate = TaskInput.StartDate!.Value,
+                EndDate = null,
+                ProjectId = project.ProjectId,
+                CreatorUserId = creatorUser.UserId,
+                StatusId = TaskInput.StatusId
 
             };
 

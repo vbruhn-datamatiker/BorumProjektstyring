@@ -6,11 +6,12 @@ namespace BorumProjektstyring.Pages.Inputs
     {
         [Required(ErrorMessage = "Titel er påkrævet.")]
 
-        public string Title { get; set; }
+        [StringLength(150, ErrorMessage = "Titlen må højst være 150 tegn.")]
+        public string Title { get; set; } = string.Empty;
             
         [Required(ErrorMessage = "Beskrivelse er påkrævet.")]
         [StringLength(250, ErrorMessage = "Beskrivelsen må ikke være længere end 250 tegn.")]
-        public string Description { get; set; }
+        public string Description { get; set; } = string.Empty;
 
     }
 }
