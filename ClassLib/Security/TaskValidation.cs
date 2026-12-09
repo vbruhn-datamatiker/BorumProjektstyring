@@ -36,15 +36,20 @@ namespace ClassLib.Model
                 throw new ArgumentException("Opgaven skal være tildelt et afdelings-id", nameof(DepartmentId));
             }
 
-            if(Location.Address.Length <= 0)
+            if(string.IsNullOrWhiteSpace(Location.Address))
             {
                 throw new ArgumentException("Opgaven skal have tildelt en adresse.", nameof(Location.Address));
             }
 
-           
-            if(!Regex.IsMatch(Location.PostalCode, @"^\d{4}$"))
+            if(!Regex.IsMatch(Location.Address, @"^\p{L}.*$"))
             {
-                throw new ArgumentException("Postnummeret på opgavens adresse skal bestå af 4 tal.", nameof(Location.PostalCode));
+                throw new ArgumentException("Opgavens adresse skal begynde med et bogstav.", nameof(Location.Address));
+            }
+
+           
+            if(!Regex.IsMatch(Location.PostalCode, @"^[1-9][0-9]{3}$"))
+            {
+                throw new ArgumentException("Postnummeret på opgavens adresse skal bestå af 4 tal og må ikke starte med 0.", nameof(Location.PostalCode));
             }
 
             //Tjekker om en ogpave er knyttet til et projekt
