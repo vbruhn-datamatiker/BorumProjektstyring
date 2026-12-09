@@ -44,9 +44,41 @@
             </div>
             
             @* LINK BUTTON to UserDetailsPage*@
-            <a class="button button-light customer-button" href="@Url.Page("/Kundedetaljer", new { id = c.UserId })">Se bruger</a>
+            @* LINK BUTTON - opens the details section for this user *@
+            <a class="button button-light customer-button"
+               href="@Url.Page("/Brugere", new { detailsId = c.UserId, search = Model.Search, sortDirection = Model.SortDirection })">Se bruger</a>
 
 
         </section>
     }
 </div>
+
+
+@* ---=== USER DETAILS (hidden section) ===--- *@
+@if (Model.SelectedUser != null)
+{
+    var u = Model.SelectedUser;
+    <section class="panel customer-modal">
+        <div class="modal-header">
+            <h2 class="modal-title">@u.Name</h2>
+            <a class="button button-light" href="@Url.Page("/Brugere", new { search = Model.Search, sortDirection = Model.SortDirection })">Luk</a>
+        </div>
+        <div class="customer-form">
+            <div class="customer-form-field">
+                <label>Rolle: </label>
+                <span>@u.UserAuthentication?.Role</span>
+            </div>
+            <div class="customer-form-field">
+                <label>E-mail</label>
+                @* mailto: opens the computer's mail program *@
+                <a href="mailto:@u.Email">@u.Email</a>
+            </div>
+            <div class="customer-form-field">
+                <label>Telefon</label>
+                @* tel: lets phones/softphones call the number *@
+                <a href="tel:@u.Phone">@u.Phone</a>
+            </div>
+            @* ADRESSE - add when the User table has an address column *@
+        </div>
+    </section>
+}

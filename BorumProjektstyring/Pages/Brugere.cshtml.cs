@@ -22,6 +22,9 @@ namespace BorumProjektstyring.Pages
         public string SortDirection { get; private set; } = "asc";
         public string NextSortDirection => SortDirection == "asc" ? "desc" : "asc";
 
+        // The user whose details are shown (null = section hidden)
+        public User? SelectedUser { get; private set; }
+
 
         public BrugereModel(UserRepo userRepo)
         {
@@ -29,7 +32,7 @@ namespace BorumProjektstyring.Pages
         }
 
         // OnGet
-        public void OnGet(string? search, string? sortDirection)
+        public void OnGet(string? search, string? sortDirection, int detailsId = 0)
         {
             // Filter
             Search = search ?? string.Empty;
@@ -62,6 +65,17 @@ namespace BorumProjektstyring.Pages
                     ? users.OrderBy(c => c.Name, danish)
                     : users.OrderByDescending(c => c.Name, danish))
                 .ToList();
+
+
+            // Details section - only when a user is clicked (?detailsId=...)
+            if (detailsId > 0)
+            {
+                SelectedUser = Users.FirstOrDefault(u => u.UserId == detailsId);
+                if (SelectedUser == null)
+                {
+                    SearchMessage = "Kunne ikke finde brugeren.";
+                }
+            }
         }
 
     }
