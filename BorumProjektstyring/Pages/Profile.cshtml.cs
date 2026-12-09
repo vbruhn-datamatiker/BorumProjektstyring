@@ -70,11 +70,13 @@ namespace BorumProjektstyring.Pages
             // form field. This is the ownership check for the profile page.
             var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
+            // We parse to int because the user ID is stored as an int in the database. If the user ID is not a valid int, we redirect to the login page.
             if (!int.TryParse(userIdValue, out var userId))
             {
                 return RedirectToPage("/Login");
             }
 
+            
             var user = _userRepo.GetById(userId);
 
             if (user is null)
@@ -269,6 +271,7 @@ namespace BorumProjektstyring.Pages
             Profile.Username = user.Name;
             Profile.Email = user.Email;
             Profile.Phone = user.Phone;
+            // The CurrentPhotoUrl property is set to null if the user has no profile image (i.e., ImagePath is null or whitespace). Otherwise, it is set to "/ProfileImage", which is a URL that the browser can use to request the profile image.
             CurrentPhotoUrl = string.IsNullOrWhiteSpace(user.ImagePath)
                 ? null
                 : "/ProfileImage";
