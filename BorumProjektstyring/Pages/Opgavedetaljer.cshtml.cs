@@ -56,7 +56,6 @@ namespace BorumProjektstyring.Pages
         public bool ShowUpdateNoteForm { get; set; } //Sørger for, at en bruger kan opdatere en allerede eksisterende note tilknyttet task'en.
 
         //TODO er Range korrekt?
-        [BindProperty]
         [Range(1, int.MaxValue, ErrorMessage = ("Indtast et gyldigt afdelings-id for denne opgave"))]
         //TODO REGEX? Er der en speciel formel, Afdelingsid skal stå på fx xx-xx?
         [Display(Name = "Afdelings-Id")]
@@ -64,25 +63,18 @@ namespace BorumProjektstyring.Pages
 
         public int LocationId { get; set; }
 
-        [BindProperty]
-        [Required(ErrorMessage = "Indtast en gyldig adresse")]
-        [RegularExpression(@"^\p{L}.*$", ErrorMessage = "Adressen skal begynde med et bogstav")]
-        [Display(Name = "Adresse")]
-        public string LocationAddress { get; set; }
+        public string LocationAddress { get; set; } = string.Empty;
 
-        [BindProperty]
         [Required(ErrorMessage = "Indtast et postnummer")]
         [RegularExpression(@"^[1-9][0-9]{3}$", ErrorMessage = "Postnummer skal bestå af præcis 4 tal og kan ikke starte med 0")]
         [Display(Name = "Postnummer")]
         public string PostalCode { get; set; }
 
-        [BindProperty]
         [Required(ErrorMessage = "Indtast opgavens type dvs. beskrivelse på max 100 tegn")]
         [StringLength(100, ErrorMessage = "Opgavens beskrivelse må ikke overskride 100 tegn")]
         [Display(Name = "Opgavetype/-beskrivelse")]
         public string Type { get; set; } = string.Empty;
 
-        [BindProperty]
         [Range(1, int.MaxValue, ErrorMessage = "Vælg status på opgaven")] //TODO er denne nødvendig ved en dropdown-menu?
         [Display(Name = "Opgavens status")]
         public int StatusId { get; set; }
@@ -105,13 +97,13 @@ namespace BorumProjektstyring.Pages
 
         public Project? TaskProject { get; set; }
 
-        //TODO Skal TaskInput bindes som [BindProperty]?
+        [BindProperty]
         public TaskInput TaskInput { get; set; } = new();
 
         //TODO ligeså med NoteInput. Skal den bindes også?
         public NoteInput NoteInput { get; set; } = new();
 
-        public List<Status> StatusOptions { get; set; } = new();
+        public List<Note> Notes { get; set; } = new();
 
 
 
@@ -123,9 +115,10 @@ namespace BorumProjektstyring.Pages
         /// The task details page if the task exists; otherwise, a
         /// <see cref="NotFoundResult"/> response.
         /// </returns>
-        public IActionResult OnGet(int taskId)
+        public IActionResult OnGet(int? taskId = null)
         {
-            TaskInput.TaskId = taskId;
+            TaskId = taskId ?? TaskId;
+            TaskInput.TaskId = TaskId;
 
             //TODO Lav om til try-catch?
 
@@ -177,7 +170,24 @@ namespace BorumProjektstyring.Pages
 
             //Sætter alle yderligere properties.
 
+            TaskId = taskToView.TaskId;
+            TaskInput.TaskId = taskToView.TaskId;
             TaskInput.TaskProject = taskProject;
+
+            DepartmentId = taskToView.DepartmentId;
+            LocationId = taskToView.LocationId;
+            LocationAddress = taskToView.LocationAddress;
+            PostalCode = taskToView.PostalCode;
+            Type = taskToView.TaskType;
+            StatusId = taskEntity.StatusId;
+            StatusName = taskToView.Status;
+            StartDate = taskToView.TaskStartDate.ToString("dd-MM-yyyy");
+            EndDate = taskToView.TaskEndDate?.ToString("dd-MM-yyyy") ?? "--:--:--";
+            ProjectId = taskToView.ProjectId;
+            CreatorUserId = taskToView.UserId;
+            CreatorName = taskToView.CreatorName;
+            TaskProject = taskProject;
+            Notes = TaskInput.Notes;
 
             TaskInput.TaskId = taskToView.TaskId;
             TaskInput.DepartmentId = taskToView.DepartmentId;
@@ -262,11 +272,7 @@ namespace BorumProjektstyring.Pages
             //Hvis én eller flere værdier er invalide, sørger vi for, at databasen ikke opdateres med "forkerte" værdier.
             if (!TryValidateModel(TaskInput, nameof(TaskInput)))
             {
-                TaskInput.ShowUpdateTaskForm = true;
-                StatusOptions = _statusRepo.GetAll();
-                OnGet(TaskInput.TaskId);
-
-                return Page();
+                return ReloadTaskDetailsWithUpdateForm();
             }
 
 
@@ -289,13 +295,9 @@ namespace BorumProjektstyring.Pages
             if (selectedStatus == null)
             {
 
-                ModelState.AddModelError(nameof(TaskInput.StatusId), "Den valgte status eksisterer ikke.");
+                ModelState.AddModelError("TaskInput.StatusId", "Den valgte status eksisterer ikke.");
 
-                StatusOptions = _statusRepo.GetAll();
-                TaskInput.ShowUpdateTaskForm = true;
-                OnGet(TaskInput.TaskId);
-
-                return Page();
+                return ReloadTaskDetailsWithUpdateForm();
 
             }
 
@@ -314,8 +316,35 @@ namespace BorumProjektstyring.Pages
             return RedirectToPage("/Opgavedetaljer", new { taskId = TaskInput.TaskId });
         }
 
+        private IActionResult ReloadTaskDetailsWithUpdateForm()
+        {
+            var taskId = TaskInput.TaskId;
+            var type = TaskInput.Type;
+            var statusId = TaskInput.StatusId;
+            var departmentId = TaskInput.DepartmentId;
+            var startDate = TaskInput.StartDate;
+            var address = TaskInput.Address;
+            var postalCode = TaskInput.PostalCode;
 
-        
+            var result = OnGet(taskId);
+
+            if (result is not PageResult)
+            {
+                return result;
+            }
+
+            TaskInput.Type = type;
+            TaskInput.StatusId = statusId;
+            TaskInput.DepartmentId = departmentId;
+            TaskInput.StartDate = startDate;
+            TaskInput.Address = address;
+            TaskInput.PostalCode = postalCode;
+            TaskInput.ShowUpdateTaskForm = true;
+            ShowUpdateTaskForm = true;
+
+            return Page();
+        }
+
         public IActionResult OnPostCreateNote(NoteInput noteInput)
         {
 

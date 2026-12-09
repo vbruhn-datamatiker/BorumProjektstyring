@@ -85,7 +85,7 @@ for at returnere task'en på brugergrænsefladen"*@
                                     <h2 id="updateTaskHeading">Redigér</h2>
 
                                     <form method="post" asp-page-handler="UpdateTask">
-                                        <input type="hidden" asp-for="TaskId" />
+                                        <input type="hidden" asp-for="TaskInput.TaskId" />
                                         <input type="hidden" asp-for="TaskInput.StartDate" />
 
                                         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
@@ -154,23 +154,7 @@ for at returnere task'en på brugergrænsefladen"*@
                             <div class="details-grid">
 
                                 <div><span class="detail-label">Status</span>
-                                    <span class="detail-value">
-                                     @foreach (var status in Model.StatusOptions.OrderBy(status => status.StatusName))
-                                             {
-                                        if(status.StatusId == @Model.StatusId)
-                                        {
-                                             <option value="@status.StatusId">
-                                                        @status.StatusName
-                                                    </option>
-                                        }
-                                       
-                                        }
-                                        
-                                        
-                                        
-                                                                               
-                                    
-                                    </span>
+                                    <span class="detail-value">@Model.StatusName</span>
 
                                     
                                 
