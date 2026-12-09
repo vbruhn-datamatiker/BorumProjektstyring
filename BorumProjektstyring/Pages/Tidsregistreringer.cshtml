@@ -1,4 +1,240 @@
-﻿@page
+﻿@page "{projectId:int}"
 @model BorumProjektstyring.Pages.TidsregistreringerModel
 @{
+    ViewData["Title"] = "Tidsregistreringer";
 }
+
+<link rel="stylesheet" href="~/css/Tidsregistreringer.css" asp-append-version="true" />
+
+<!-- ================================================================
+     TIMELOG DETAILS PAGE
+     The shared _Layout supplies the left navigation and the topbar.
+     This file contains only the content of the timelog details page.
+     ================================================================ -->
+
+<div class="project-details-page">
+    @if (Model.Project is not null)
+    {
+        <!-- =========================
+             PROJECT HEADER
+             ========================= -->
+        <header class="project-header">
+            <div>                
+                <h1>@Model.Project.ProjectTitle</h1>
+            </div>
+
+            <!-- These buttons are intentionally not functional yet. -->
+            <div class="header-actions">
+                <button type="button" class="button button-secondary" disabled>
+                    Rediger projekt
+                </button>
+
+                <form method="post" asp-page-handler="CreateTask">
+                    <input type="hidden" asp-for="ProjectId" />
+
+                    <!-- My task input fields go here -->
+
+                    <button type="submit" class="button button-dark">
+                        <span aria-hidden="true">＋</span> Opret nyt projekt
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <div class="Timelog-summary-cards">
+            <div class="Timelog-summary-card"><span class="summary-label">Timer i alt</span><strong class="summary-value">@Model.TotalLoggedHours.ToString("0.0")</strong><span class="summary-detail">Med de valgte filtre</span></div>
+            <div class="Timelog-summary-card"><span class="summary-label">Tidsregistreringer</span><strong class="summary-value">@Model.TotalTimeLogs</strong><span class="summary-detail">Fordelt på @Model.TotalTasks opgaver</span></div>
+            <div class="Timelog-summary-card"><span class="summary-label">Medarbejdere</span><strong class="summary-value">@Model.TotalUsers</strong><span class="summary-detail">Brugere med registrerede timer</span></div>
+        </div>
+
+        <!-- =========================
+             PROJECT INFORMATION
+             ========================= -->
+
+       @* <section class="project-summary" aria-labelledby="project-information-heading">
+            <h2 id="project-information-heading" class="visually-hidden">
+                Projektdetaljer
+            </h2>
+
+            <div>
+                <span class="summary-label">Projektnr.</span>
+                <strong>#@Model.Project.ProjectId</strong>
+            </div>
+
+            <div>
+                <span class="summary-label">Projekttype</span>
+                <strong>@Model.Project.Type</strong>
+            </div>
+            <div>
+                <span class="summary-label">Status</span>
+                <strong>@(Model.Project.Status?.StatusName ?? "-")</strong>
+            </div>
+            <div>
+                <span class="summary-label">Startdato</span>
+                <strong>@Model.Project.StartDate</strong>
+            </div>
+
+            <div class="project-history">
+                <span class="summary-label">Historik</span>
+                <p>@(Model.Project.History ?? "Projektet har ingen historik")</p>
+            </div>
+
+        </section>
+
+        *@
+        
+      
+
+        <!-- =========================
+             TIME LOG CONTENT COLUMNS
+             Left: all tasks for this project.
+             Right: details for the selected task.
+             ========================= -->
+        @* TODO: sæt en Projectownername herinde også for at få US på plads! *@
+
+        <section class="project-summary" aria-labelledby="project-information-heading">
+            <h2 id="project-information-heading" class="visually-hidden">Projektdetaljer</h2>
+
+            <div>
+                <span class="summary-label">Projektnr.</span>
+                <strong>#@Model.Project.ProjectId</strong>
+            </div>
+            <div>
+                <span class="summary-label">Projekttype</span>
+                <strong>@Model.Project.Type</strong>
+            </div>
+            <div>
+                <span class="summary-label">Status</span>
+                <strong>@(Model.Project.Status?.StatusName ?? "-")</strong>
+            </div>
+            <div>
+                <span class="summary-label">Startdato</span>
+                <strong>@Model.Project.StartDate.ToString("dd.MM.yyyy")</strong>
+            </div>
+            <div class="project-history">
+                <span class="summary-label">Historik</span>
+                <p>@(Model.Project.History ?? "Projektet har ingen historik")</p>
+            </div>
+        </section>
+
+        <div class="TimeLog-columns">
+            <section class="tasks-panel" aria-labelledby="tasks-heading">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">Opgaver (@Model.TotalTasks)</p>
+                        <h2 id="tasks-heading">Tidsregistreringer (@Model.TotalTimeLogs)</h2>
+                    </div>
+                    <span class="task-list-help">Klik på en tidsregistrering for at se detaljer</span>
+                </div>
+
+                <div class="task-table" role="table" aria-label="Projektets tidsregistreringer">
+                    <div class="task-row task-row-heading" role="row">
+                        <span>Opgave / type</span>
+                        <span>Timer</span>
+                        <span>Overtid</span>
+                        <span>Medarbejder</span>
+                        <span>Dato</span>
+                    </div>
+
+                    @if (Model.TotalTimeLogs == 0)
+                    {
+                        <p class="empty-state">Der er endnu ikke oprettet tidsregistreringer på dette projekt.</p>
+                    }
+                    else
+                    {
+                        @foreach (var timeLog in Model.TimeLogs)
+                        {
+                            <div class="task-row" role="row">
+                                <span class="task-type-cell">
+                                    <a class="task-type-link"
+                                       asp-page="/Opgavedetaljer"
+                                       asp-route-taskId="@timeLog.TaskId">
+                                        #@timeLog.TaskId - @timeLog.Type
+                                    </a>
+                                </span>
+
+                                <a class="task-row-link"
+                                   asp-page="/Tidsregistreringer"
+                                   asp-route-projectId="@Model.Project.ProjectId"
+                                   asp-route-timeLogId="@timeLog.LogId">
+                                    <span>@timeLog.Hours.ToString("0.0")</span>
+                                    <span>@(timeLog.IsOverTime ? "Ja" : "Nej")</span>
+                                    <span>@(timeLog.User?.Name ?? "-")</span>
+                                    <span>@timeLog.Date.ToString("dd.MM.yyyy")</span>
+                                </a>
+                            </div>
+                        }
+                    }
+                </div>
+            </section>
+        </div>
+
+    }
+</div>
+            @* <!-- =========================
+                 SELECTED TASK SIDEBAR
+                 ========================= -->
+            <aside class="task-sidebar" aria-labelledby="selected-task-heading">
+                <p class="eyebrow">VALGT OPGAVE</p>
+
+                @if (Model.SelectedTask is null)
+                {
+                    <!-- Initial state: no task has been selected yet. -->
+                    <h2 id="selected-task-heading">Ingen opgave valgt</h2>
+                    <p class="sidebar-placeholder">
+                        Vælg en opgave på listen for at se opgavens detaljer.
+                    </p>
+                }
+                else
+                {
+                    <!-- Filled state: shown after a task row has been selected. -->
+                    <div class="selected-task-heading">
+                        <div>
+                            <h2 id="selected-task-heading">
+                                Opgave #@Model.SelectedTask.TaskId
+                            </h2>
+                            <p>@Model.TaskType</p>
+                        </div>
+                    </div>
+
+                    <!-- Selected task's main information -->
+                    <dl class="task-information">
+                        <div>
+                            <dt>Status</dt>
+                            <dd>@(Model.TaskStatusName.Length > 0 ? Model.TaskStatusName : "-")</dd>
+                        </div>
+                        <div>
+                            <dt>Afdelings-ID</dt>
+                            <dd>@Model.DepartmentId</dd>
+                        </div>
+                        <div>
+                            <dt>Startdato</dt>
+                            <dd>@Model.StartDate</dd>
+                        </div>
+                        <div>
+                            <dt>Slutdato</dt>
+                            <dd>@Model.EndDate</dd>
+                        </div>
+                        <div class="created-by-row">
+                            <dt>Oprettet af</dt>
+                            <dd>@(Model.CreatorName.Length > 0 ? Model.CreatorName : "-")</dd>
+                        </div>
+                    </dl>
+
+                    <!-- Requested button beside/after the creator information. -->
+                    <a class="button button-secondary view-task-button"
+                       asp-page="/Opgavedetaljer"
+                       asp-route-taskId="@Model.SelectedTask.TaskId">
+                        Vis opgave
+                    </a>
+
+                    <!-- Selected task location information -->
+                    <section class="location-section" aria-labelledby="location-heading">
+                        <h3 id="location-heading">Lokation</h3>
+                        <p>@(Model.LocationAddress.Length > 0 ? Model.LocationAddress : "-")</p>
+                        <p>@(Model.PostalCode.Length > 0 ? Model.PostalCode : "-")</p>
+                    </section>
+                }
+            </aside> *@
+ 
+

@@ -1,11 +1,14 @@
 ﻿using ClassLib.Interface;
 using ClassLib.Model;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace ClassLib.Repo
 {
+    
     public class TimeLogRepo : ITimeLogRepo
     {
         private BorumBygDBContext _context;
@@ -119,6 +122,24 @@ namespace ClassLib.Repo
                 _context.SaveChanges();
             }
             return entity;
+        }
+
+        public List<TimeLog> GetTimeLogsByProjectId(int projectId)
+        {
+            return _context.TimeLogs
+                .Include(t => t.User) // <-- Add this so timeLog.User isn't null
+                .Where(t => t.Task.ProjectId == projectId)
+                .ToList();
+        }
+
+        public ClassLib.Model.Task GetTaskByTimeLogId(int timeLogId)
+        {
+            var timeLog = _context.TimeLogs.Find(timeLogId);
+            if (timeLog == null)
+            {
+                throw new InvalidOperationException("Tidsregistrering ikke fundet.");
+            }
+            return timeLog.Task;
         }
     }
 }

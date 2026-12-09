@@ -8,4 +8,8 @@ public interface IAbsenceRepo : IRepo<Absence>
     Absence? GetForUserAndDate(int userId, DateTime date);
     Absence Upsert(int userId, DateTime date, string type, string? description);
     void DeleteForUserAndDate(int userId, DateTime date);
+
+    List<Absence> GetAbsencesByProjectId(int projectId);
+
+   
 }
