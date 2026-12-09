@@ -4,7 +4,6 @@ using BorumProjektstyring.Pages.Inputs;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
-using System.ComponentModel.DataAnnotations;
 using System.Data;
 using System.Reflection;
 
@@ -53,59 +52,15 @@ namespace BorumProjektstyring.Pages
         public bool ShowCreateNoteForm { get; set; } //Sørger for, at en bruger kan oprette en note tilknyttet Task'en.
 
         [BindProperty(SupportsGet = true)]
-        public bool ShowUpdateNoteForm { get; set; } //Sørger for, at en bruger kan opdatere en allerede eksisterende note tilknyttet task'en.
-
-        //TODO er Range korrekt?
-        [Range(1, int.MaxValue, ErrorMessage = ("Indtast et gyldigt afdelings-id for denne opgave"))]
-        //TODO REGEX? Er der en speciel formel, Afdelingsid skal stå på fx xx-xx?
-        [Display(Name = "Afdelings-Id")]
-        public int DepartmentId { get; set; }
-
-        public int LocationId { get; set; }
-
-        public string LocationAddress { get; set; } = string.Empty;
-
-        [Required(ErrorMessage = "Indtast et postnummer")]
-        [RegularExpression(@"^[1-9][0-9]{3}$", ErrorMessage = "Postnummer skal bestå af præcis 4 tal og kan ikke starte med 0")]
-        [Display(Name = "Postnummer")]
-        public string PostalCode { get; set; }
-
-        [Required(ErrorMessage = "Indtast opgavens type dvs. beskrivelse på max 100 tegn")]
-        [StringLength(100, ErrorMessage = "Opgavens beskrivelse må ikke overskride 100 tegn")]
-        [Display(Name = "Opgavetype/-beskrivelse")]
-        public string Type { get; set; } = string.Empty;
-
-        [Range(1, int.MaxValue, ErrorMessage = "Vælg status på opgaven")] //TODO er denne nødvendig ved en dropdown-menu?
-        [Display(Name = "Opgavens status")]
-        public int StatusId { get; set; }
-
-        public string StatusName { get; set; } = string.Empty;
-
+        public bool ShowUpdateNoteForm { get; set; } // Sørger for, at en bruger kan opdatere en allerede eksisterende note tilknyttet task'en.
 
         public List<Status> StatusOptions { get; set; } = new();
-
-
-        public string StartDate { get; set; } = string.Empty;
-
-        public string EndDate { get; set; } = string.Empty;
-
-        public int ProjectId { get; set; }
-
-        public int CreatorUserId { get; set; }
-
-        public string CreatorName { get; set; }
-
-        public Project? TaskProject { get; set; }
 
         [BindProperty]
         public TaskInput TaskInput { get; set; } = new();
 
-        //TODO ligeså med NoteInput. Skal den bindes også?
+        [BindProperty]
         public NoteInput NoteInput { get; set; } = new();
-
-        public List<Note> Notes { get; set; } = new();
-
-
 
         /// <summary>
         /// Retrieves the selected task using its id. Then it fills out the page properties with
@@ -151,12 +106,11 @@ namespace BorumProjektstyring.Pages
             }
 
             //Til at få vist alle noter tilknyttet den specifikke opgave
-            TaskInput.Notes = _noteRepo.GetNotesByTaskId(TaskInput.TaskId);
 
             //Til at få vist den valgte note, som vi evt. ønsker at opdatere/redigere.
-            if (TaskInput.ShowUpdateNoteForm && TaskInput.NoteId.HasValue)
+            if (ShowUpdateNoteForm && NoteId.HasValue)
             {
-                var noteToEdit = _noteRepo.GetById(TaskInput.NoteId.Value);
+                var noteToEdit = _noteRepo.GetById(NoteId.Value);
 
                 if (noteToEdit == null || noteToEdit.TaskId != TaskInput.TaskId)
                 {
@@ -168,60 +122,24 @@ namespace BorumProjektstyring.Pages
             }
 
 
-            //Sætter alle yderligere properties.
-
-            TaskId = taskToView.TaskId;
-            TaskInput.TaskId = taskToView.TaskId;
-            TaskInput.TaskProject = taskProject;
-
-            DepartmentId = taskToView.DepartmentId;
-            LocationId = taskToView.LocationId;
-            LocationAddress = taskToView.LocationAddress;
-            PostalCode = taskToView.PostalCode;
-            Type = taskToView.TaskType;
-            StatusId = taskEntity.StatusId;
-            StatusName = taskToView.Status;
-            StartDate = taskToView.TaskStartDate.ToString("dd-MM-yyyy");
-            EndDate = taskToView.TaskEndDate?.ToString("dd-MM-yyyy") ?? "--:--:--";
-            ProjectId = taskToView.ProjectId;
-            CreatorUserId = taskToView.UserId;
-            CreatorName = taskToView.CreatorName;
-            TaskProject = taskProject;
-            Notes = TaskInput.Notes;
-
             TaskInput.TaskId = taskToView.TaskId;
             TaskInput.DepartmentId = taskToView.DepartmentId;
-
             TaskInput.LocationId = taskToView.LocationId;
             TaskInput.Address = taskToView.LocationAddress;
             TaskInput.PostalCode = taskToView.PostalCode;
-
             TaskInput.Type = taskToView.TaskType;
-
             TaskInput.StatusId = taskEntity.StatusId;
             TaskInput.StatusName = taskToView.Status;
-
-            StatusOptions = _statusRepo.GetAll();
-
-            TaskInput.Type = taskToView.TaskType;
-            TaskInput.DepartmentId = taskToView.DepartmentId;
-            TaskInput.StatusId = taskEntity.StatusId;
             TaskInput.StartDate = taskToView.TaskStartDate;
-            TaskInput.Address = taskToView.LocationAddress;
-            TaskInput.PostalCode = taskToView.PostalCode;
-
-            TaskInput.StartDate = taskToView.TaskStartDate;
-
-            //Viser kun en slutdato, hvis denne eksisterer - ellers vises "--:--:--"
             TaskInput.EndDate = taskToView.TaskEndDate?.ToString("dd-MM-yyyy") ?? "--:--:--";
-
             TaskInput.ProjectId = taskToView.ProjectId;
-
             TaskInput.CreatorUserId = taskToView.UserId;
-
             TaskInput.CreatorName = taskToView.CreatorName;
+            TaskInput.TaskProject = taskProject;
+            TaskInput.Notes = _noteRepo.GetNotesByTaskId(TaskInput.TaskId);
 
-
+            TaskId = TaskInput.TaskId;
+            StatusOptions = _statusRepo.GetAll();
 
             return Page();
         }
@@ -267,24 +185,18 @@ namespace BorumProjektstyring.Pages
         {
             //TODO skal laves til try-catch.
 
-            //Sørger for at vise samme Razor Page med validation errors, hvis de indtastede værdier er invalide.
-            //Sker ved, at ASP.NET Core validerer de værdier, brugeren indtaster i formen.
-            //Hvis én eller flere værdier er invalide, sørger vi for, at databasen ikke opdateres med "forkerte" værdier.
             if (!TryValidateModel(TaskInput, nameof(TaskInput)))
             {
                 return ReloadTaskDetailsWithUpdateForm();
             }
 
-
             var taskToUpdate = _taskRepo.GetById(TaskInput.TaskId);
 
             if (taskToUpdate == null)
             {
-                return NotFound(); //Giver en fejl 404-statuskode, som betyder, at ressourcen ikke kan findes. Vises for brugeren i browseren.
+                return NotFound();
             }
 
-
-            //TODO Skal dette anvendes?
             if (taskToUpdate.Location == null)
             {
                 return NotFound();
@@ -294,25 +206,18 @@ namespace BorumProjektstyring.Pages
 
             if (selectedStatus == null)
             {
-
                 ModelState.AddModelError("TaskInput.StatusId", "Den valgte status eksisterer ikke.");
-
                 return ReloadTaskDetailsWithUpdateForm();
-
             }
 
-            //Properties, brugeren må ændre på 
             taskToUpdate.Type = TaskInput.Type;
             taskToUpdate.StatusId = TaskInput.StatusId;
             taskToUpdate.Location.Address = TaskInput.Address;
             taskToUpdate.Location.PostalCode = TaskInput.PostalCode;
             taskToUpdate.DepartmentId = TaskInput.DepartmentId;
 
-
             _taskRepo.Update(taskToUpdate, TaskInput.TaskId);
 
-
-            //TODO sørg for at den redirecter tilbage til den selvsamme task via URL'ens id på tasken.
             return RedirectToPage("/Opgavedetaljer", new { taskId = TaskInput.TaskId });
         }
 
@@ -345,12 +250,13 @@ namespace BorumProjektstyring.Pages
             return Page();
         }
 
-        public IActionResult OnPostCreateNote(NoteInput noteInput)
+        public IActionResult OnPostCreateNote(int taskId)
         {
+            TaskId = taskId;
 
             //Tjekker at opgaven først eksisterer, før vi kan oprette og tilføje en ny note tilknyttet opgaven.
 
-            var selectedTask = _taskRepo.GetById(TaskId);
+            var selectedTask = _taskRepo.GetById(taskId);
 
             if (selectedTask == null)
             {
@@ -358,13 +264,12 @@ namespace BorumProjektstyring.Pages
             }
 
             //Validerer notens felter med kravene til dens properties.
-            if (!TryValidateModel(noteInput, nameof(noteInput)))
+            if (!TryValidateModel(NoteInput, nameof(NoteInput)))
             {
                 // Reloader den valgte opgave med dens noter, status og project, samtidig med valideringsbeskederne vises, hvis brugeren har indtastet "forkert". 
 
                 ShowCreateNoteForm = true;
-                OnGet();
-                NoteInput = noteInput;
+                OnGet(taskId);
 
                 return Page();
             }
@@ -372,11 +277,11 @@ namespace BorumProjektstyring.Pages
 
             var newTaskNote = new Note
             {
-                Title = noteInput.Title.Trim(),
-                Description = noteInput.Description.Trim(),
+                Title = NoteInput.Title.Trim(),
+                Description = NoteInput.Description.Trim(),
                 ProjectId = selectedTask.ProjectId,
                 OwnerUserId = selectedTask.CreatorUserId, //TODO sæt evt. notens forfatter til at være den bruger, som er logget ind og opretter noten?
-                TaskId = TaskId,
+                TaskId = taskId,
             };
 
             try
@@ -385,7 +290,7 @@ namespace BorumProjektstyring.Pages
 
                 //Hvis noten tilføjes med success, genlæses siden via OnGet, hvor den nye note er tilføjet.
 
-                return RedirectToPage("/Opgavedetaljer", new { taskId = TaskId });
+                return RedirectToPage("/Opgavedetaljer", new { taskId });
             }
 
             catch (ArgumentException ex)
@@ -397,8 +302,7 @@ namespace BorumProjektstyring.Pages
 
                 ShowCreateNoteForm = true;
                 
-                OnGet();
-                NoteInput = noteInput;
+                OnGet(taskId);
 
                 return Page();
 
@@ -412,19 +316,20 @@ namespace BorumProjektstyring.Pages
                 ModelState.AddModelError(string.Empty, "Noten kunne ikke gemmes i databasen. Prøv igen, eller kontakt support.");
 
                 ShowCreateNoteForm = true;
-                OnGet();
+                OnGet(taskId);
                 return Page();
             }
 
         }
 
 
-        public IActionResult OnPostDeleteNote(int noteId)
+        public IActionResult OnPostDeleteNote(int taskId, int noteId)
         {
+            TaskId = taskId;
 
             //Tjekker at opgaven og noten tilknyttet opgaven først eksisterer, før vi kan oprette og tilføje en ny note tilknyttet opgaven.
 
-            var selectedTask = _taskRepo.GetById(TaskId);
+            var selectedTask = _taskRepo.GetById(taskId);
 
             if (selectedTask == null)
             {
@@ -433,7 +338,7 @@ namespace BorumProjektstyring.Pages
 
             var selectedNote = _noteRepo.GetById(noteId);
 
-            if (selectedNote == null || selectedNote.TaskId != TaskId)
+            if (selectedNote == null || selectedNote.TaskId != taskId)
             {
                 return NotFound();
             }
@@ -442,7 +347,7 @@ namespace BorumProjektstyring.Pages
             {
                 _noteRepo.Delete(noteId);
 
-                return RedirectToPage("/Opgavedetaljer", new { taskId = TaskId });
+                return RedirectToPage("/Opgavedetaljer", new { taskId });
             }
 
 
@@ -453,7 +358,7 @@ namespace BorumProjektstyring.Pages
 
                 ModelState.AddModelError(string.Empty, "Noten kunne ikke slettes i databasen. Prøv igen, eller kontakt support.");
 
-                OnGet();
+                OnGet(taskId);
                 return Page();
 
             }
@@ -462,11 +367,12 @@ namespace BorumProjektstyring.Pages
         }
 
 
-        public IActionResult OnPostUpdateNote(int noteId, NoteInput noteInput)
+        public IActionResult OnPostUpdateNote(int taskId, int noteId)
         {
+            TaskId = taskId;
             //Tjekker at opgaven og noten tilknyttet opgaven først eksisterer, før vi kan oprette og tilføje en ny note tilknyttet opgaven.
 
-            var selectedTask = _taskRepo.GetById(TaskId);
+            var selectedTask = _taskRepo.GetById(taskId);
 
             if (selectedTask == null)
             {
@@ -475,33 +381,32 @@ namespace BorumProjektstyring.Pages
 
             var noteToUpdate = _noteRepo.GetById(noteId);
 
-            if (noteToUpdate == null || noteToUpdate.TaskId != TaskId)
+            if (noteToUpdate == null || noteToUpdate.TaskId != taskId)
             {
                 return NotFound();
             }
 
             //Validation af note-input - sikre at værdierne i noteInput er gyldige ifht. kravene. Kaldet til .NET's indbyggede validering.
-            if (!TryValidateModel(noteInput, nameof(noteInput)))
+            if (!TryValidateModel(NoteInput, nameof(NoteInput)))
             {
                 //TODO VIS FEJL MEDDELELSE???
                 ShowUpdateNoteForm = true;
-                OnGet();
                 NoteId = noteId;
-                NoteInput = noteInput;
+                OnGet(taskId);
 
                 return Page();
             }
 
             //Opdaterer de properties, brugeren må ændre på:
 
-            noteToUpdate.Title = noteInput.Title.Trim();
-            noteToUpdate.Description = noteInput.Description.Trim();
+            noteToUpdate.Title = NoteInput.Title.Trim();
+            noteToUpdate.Description = NoteInput.Description.Trim();
 
             try
             {
                 _noteRepo.Update(noteToUpdate, noteId);
 
-                return RedirectToPage("/Opgavedetaljer", new { taskId = TaskId });
+                return RedirectToPage("/Opgavedetaljer", new { taskId });
             }
 
             catch (ArgumentException ex)
@@ -512,7 +417,8 @@ namespace BorumProjektstyring.Pages
                 ModelState.AddModelError(ex.ParamName ?? string.Empty, ex.Message);
 
                 ShowUpdateNoteForm = true;
-                OnGet();
+                NoteId = noteId;
+                OnGet(taskId);
 
                 return Page();
 
@@ -526,7 +432,8 @@ namespace BorumProjektstyring.Pages
                 ModelState.AddModelError(string.Empty, "Noten kunne ikke gemmes i databasen. Prøv igen, eller kontakt support.");
 
                 ShowUpdateNoteForm = true;
-                OnGet();
+                NoteId = noteId;
+                OnGet(taskId);
                 return Page();
             }
 
@@ -534,5 +441,5 @@ namespace BorumProjektstyring.Pages
     }
 }
 
-        //TODO evt. refaktorer, så alle valideringer på noter kommer i sin egen metode her - og ellers bedste alternativ er at oprette en partial class i Security-folderen, der indeholder al validering til note. Det er denne løsning, vi er gået med i alle andre henseender. 
+        //TODO evt. refaktorer, så alle valideringer på noter kommer i sin egen metode her - og ellers bedste alternativ er at oprette en partial class i Security-folderen, der indeholder al validering til note. Det er denne løsning, vi er gået med i alle andre henseender.
 

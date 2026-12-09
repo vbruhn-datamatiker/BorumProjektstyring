@@ -23,7 +23,7 @@ for at returnere task'en på brugergrænsefladen"*@
             <!-- TASK HEADING: Displays the task number, a short description, and the time-registration button. -->
 
             <div class="task-heading">
-                <div><h1>Opgave #@Model.TaskId</h1><p>Se detaljer om den valgte opgave og dets projekt, 
+                <div><h1>Opgave #@Model.TaskInput.TaskId</h1><p>Se detaljer om den valgte opgave og dets projekt,
                     opgavens timeregisteringer samt noter tilknyttet denne opgave.</p></div>
                 <button class="dark-button">+ Registrer timer</button>
             </div>
@@ -51,7 +51,7 @@ for at returnere task'en på brugergrænsefladen"*@
 
                                 <!--Opgavens type/beskrivelse. -->
 
-                                <p>Opgavens type/beskrivelse: @Model.Type</p>
+                                <p>Opgavens type/beskrivelse: @Model.TaskInput.Type</p>
                             </div>
 
                             <!-- Knapper for "Slet" og "Rediger" opgaver -->
@@ -64,14 +64,14 @@ for at returnere task'en på brugergrænsefladen"*@
                              <div class="small-actions">
                                  <a class="button button-light"
                                    asp-page="/Opgavedetaljer"
-                                   asp-route-taskId="@Model.TaskId"
+                                   asp-route-taskId="@Model.TaskInput.TaskId"
                                     asp-route-showUpdateTaskForm="true">
                                     Redigér
                                 </a>
 
                                 <!-- DELETE TASK FORM: Posts the selected task ID to the DeleteTask handler. -->
                                 <form method="post" asp-page-handler="DeleteTask">
-                                    <input type="hidden" asp-for="TaskId" />
+                                    <input type="hidden" asp-for="TaskInput.TaskId" />
                                      <button type="submit" class="button button-light">Slet</button>
                                 </form>
                             </div>
@@ -140,7 +140,7 @@ for at returnere task'en på brugergrænsefladen"*@
 
                                             <a class="outline-button cancel-button"
                                                asp-page="/Opgavedetaljer"
-                                               asp-route-taskId="@Model.TaskId">
+                                               asp-route-taskId="@Model.TaskInput.TaskId">
                                                 Annullér
                                             </a>
                                         </div>
@@ -154,24 +154,24 @@ for at returnere task'en på brugergrænsefladen"*@
                             <div class="details-grid">
 
                                 <div><span class="detail-label">Status</span>
-                                    <span class="detail-value">@Model.StatusName</span>
+                                    <span class="detail-value">@Model.TaskInput.StatusName</span>
 
                                     
                                 
                                 </div>
 
                                     <div><span class="detail-label"> Afdelings-Id </span>
-                                        <span class="detail-value"> @Model.DepartmentId </span></div>
+                                        <span class="detail-value"> @Model.TaskInput.DepartmentId </span></div>
 
                                 <div><span class="detail-label">Startdato</span>
-                                    <span class="detail-value"> @Model.StartDate </span>
+                                    <span class="detail-value"> @Model.TaskInput.StartDate?.ToString("dd-MM-yyyy") </span>
 
                                     </div><div><span class="detail-label">Slutdato</span>
-                                        <span class="detail-value"> @Model.EndDate </span></div>
+                                        <span class="detail-value"> @Model.TaskInput.EndDate </span></div>
 
                                 <div><span class="detail-label">Oprettet af</span>
-                                    <span class="detail-value"> @Model.CreatorName </span>
-                            <small class="detail-label">Bruger #@Model.CreatorUserId</small>
+                                    <span class="detail-value"> @Model.TaskInput.CreatorName </span>
+                            <small class="detail-label">Bruger #@Model.TaskInput.CreatorUserId</small>
 
                             @*//TODO Husk at Koordinator (Projektkoordinator) skal sættes via kode - ikke skrevet som Jane Nielsen selv i HTML*@
 
@@ -182,7 +182,7 @@ for at returnere task'en på brugergrænsefladen"*@
 
                             <!-- LOCATION SECTION: Displays the location ID, address, postal code, and map placeholder. -->
                             <div class="location"><h3>Lokation</h3>
-                                <span class="detail-label">Lokations-id: #@Model.LocationId </span><p> Adresse: @Model.LocationAddress <br> Postnummer: @Model.PostalCode </p>
+                                <span class="detail-label">Lokations-id: #@Model.TaskInput.LocationId </span><p> Adresse: @Model.TaskInput.Address <br> Postnummer: @Model.TaskInput.PostalCode </p>
                                  <button class="button button-light">Google Maps</button><div class="map-placeholder">▧</div></div>
 
 
@@ -194,13 +194,13 @@ for at returnere task'en på brugergrænsefladen"*@
 
                             <div class="notes"><div class="notes-header"><strong>Noter til opgaven</strong
 
-                            ><button class="notes-select">Vis: @Model.TaskProject.ProjectTitle </button>
+                            ><button class="notes-select">Vis: @Model.TaskInput.TaskProject?.ProjectTitle </button>
 
-                            <span class="notes-type">Opgavetype: @Model.Type</span>
+                            <span class="notes-type">Opgavetype: @Model.TaskInput.Type</span>
 
                             <a class="button button-dark note-create-button"
                                asp-page="/Opgavedetaljer"
-                               asp-route-taskId="@Model.TaskId"
+                               asp-route-taskId="@Model.TaskInput.TaskId"
                                asp-route-showCreateNoteForm="true">
                                 + Tilføj ny note
                             </a>
@@ -208,9 +208,7 @@ for at returnere task'en på brugergrænsefladen"*@
 
                             @if (Model.ShowCreateNoteForm)
                             {
-                                <form method="post" asp-page-handler="CreateNote" class="note-create-form">
-                                    <input type="hidden" asp-for="TaskId" />
-
+                                <form method="post" asp-page-handler="CreateNote" asp-route-taskId="@Model.TaskInput.TaskId" class="note-create-form">
                                     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
                                     <div class="form-group">
@@ -232,7 +230,7 @@ for at returnere task'en på brugergrænsefladen"*@
 
                                         <a class="outline-button cancel-button"
                                            asp-page="/Opgavedetaljer"
-                                           asp-route-taskId="@Model.TaskId">
+                                           asp-route-taskId="@Model.TaskInput.TaskId">
                                             Annullér
                                         </a>
                                     </div>
@@ -240,13 +238,13 @@ for at returnere task'en på brugergrænsefladen"*@
                             }
 
                             <div class="notes-body">
-                                @if(Model.Notes.Count==0)
+                                @if(Model.TaskInput.Notes.Count==0)
                                 {
                                     <p> Der er endnu ingen noter til opgaven.</p>
                                 }
                                 else
                                 {
-                                    @foreach (var note in Model.Notes)
+                                    @foreach (var note in Model.TaskInput.Notes)
                                     {
                                         <article class="note-row">
                                             <div class="note-content">
@@ -258,7 +256,7 @@ for at returnere task'en på brugergrænsefladen"*@
                                             <div class="note-actions">
                                                 <a class="outline-button"
                                                    asp-page="/Opgavedetaljer"
-                                                   asp-route-taskId="@Model.TaskId"
+                                                   asp-route-taskId="@Model.TaskInput.TaskId"
                                                    asp-route-noteId="@note.NoteId"
                                                    asp-route-showUpdateNoteForm="true">
                                                     Redigér
@@ -266,10 +264,7 @@ for at returnere task'en på brugergrænsefladen"*@
 
                                                 @if (Model.ShowUpdateNoteForm && Model.NoteId == note.NoteId)
                                                 {
-                                                    <form method="post" asp-page-handler="UpdateNote">
-                                                        <input type="hidden" asp-for="TaskId" />
-                                                        <input type="hidden" asp-for="NoteId" />
-
+                                                     <form method="post" asp-page-handler="UpdateNote" asp-route-taskId="@Model.TaskInput.TaskId" asp-route-noteId="@note.NoteId">
                                                         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
                                                         <div class="form-group">
@@ -288,9 +283,7 @@ for at returnere task'en på brugergrænsefladen"*@
                                                     </form>
                                                 }
 
-                                                <form method="post" asp-page-handler="DeleteNote">
-                                                    <input type="hidden" name="TaskId" value="@Model.TaskId" />
-                                                    <input type="hidden" name="NoteId" value="@note.NoteId" />
+                                                 <form method="post" asp-page-handler="DeleteNote" asp-route-taskId="@Model.TaskInput.TaskId" asp-route-noteId="@note.NoteId">
                                                     <button type="submit" class="outline-button">Slet</button>
                                                 </form>
                                             </div>
@@ -306,21 +299,21 @@ for at returnere task'en på brugergrænsefladen"*@
                     <aside class="task-panel project-panel">
                         <span class="detail-label">Opgavens tilknyttede projekt</span>
 
-                        <h2>Projekt #@Model.TaskProject?.ProjectId</h2>
-                        <p class="project-name">@Model.TaskProject?.ProjectTitle</p>
+                        <h2>Projekt #@Model.TaskInput.TaskProject?.ProjectId</h2>
+                        <p class="project-name">@Model.TaskInput.TaskProject?.ProjectTitle</p>
 
                         <div class="details-grid">
                             <div>
                                 <span class="detail-label">Projektstatus</span>
                                 <span class="detail-value">
-                                    @(Model.TaskProject?.Status?.StatusName ?? "Ikke registreret")
+                                    @(Model.TaskInput.TaskProject?.Status?.StatusName ?? "Ikke registreret")
                                 </span>
                             </div>
 
                             <div>
                                 <span class="detail-label">Projektets startdato</span>
                                 <span class="detail-value">
-                                    @Model.TaskProject.StartDate.ToString("dd-MM-yyyy")
+                                    @Model.TaskInput.TaskProject?.StartDate.ToString("dd-MM-yyyy")
                                 </span>
                             </div>
 
@@ -333,17 +326,17 @@ for at returnere task'en på brugergrænsefladen"*@
                             <div>
                                 <span class="detail-label">Oprettet af</span>
                                 <span class="detail-value">
-                                    @(Model.TaskProject.OwnerUser?.Name ?? "Ikke registreret")
+                                    @(Model.TaskInput.TaskProject?.OwnerUser?.Name ?? "Ikke registreret")
                                 </span>
                                 <small class="detail-label">
-                                    Bruger #@Model.TaskProject.OwnerUserId
+                                    Bruger #@Model.TaskInput.TaskProject?.OwnerUserId
                                 </small>
                             </div>
 
                             <div>
                                 <span class="detail-label">Kunde</span>
                                 <span class="detail-value">
-                                    @(Model.TaskProject.Customer?.Name ?? "Ikke registreret")
+                                    @(Model.TaskInput.TaskProject?.Customer?.Name ?? "Ikke registreret")
                                 </span>
                             </div>
                         </div>
@@ -359,7 +352,7 @@ for at returnere task'en på brugergrænsefladen"*@
                         </div>
 
                         <div class="project-footer">
-                            Projekt #@Model.TaskProject.ProjectId · @Model.TaskProject.ProjectTitle
+                            Projekt #@Model.TaskInput.TaskProject?.ProjectId · @Model.TaskInput.TaskProject?.ProjectTitle
                         </div>
                     </aside>
                  </div>
