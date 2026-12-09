@@ -79,7 +79,7 @@ namespace BorumProjektstyring.Pages
 
 
             //Opgaven vi ønsker at få vist på websitet ved /Opgavedetaljer/x - hvor x = TaskId
-            var taskToView = _viewRepo.GetByTaskId(TaskInput.TaskId);
+            var taskToView = _viewRepo.GetByTaskId(TaskId);
 
             if (taskToView == null)
             {
@@ -112,7 +112,7 @@ namespace BorumProjektstyring.Pages
             {
                 var noteToEdit = _noteRepo.GetById(NoteId.Value);
 
-                if (noteToEdit == null || noteToEdit.TaskId != TaskInput.TaskId)
+                if (noteToEdit == null || noteToEdit.TaskId != taskToView.TaskId)
                 {
                     return NotFound();
                 }
@@ -183,12 +183,13 @@ namespace BorumProjektstyring.Pages
 
         public IActionResult OnPostUpdateTask()
         {
-            //TODO skal laves til try-catch.
 
-            if (!TryValidateModel(TaskInput, nameof(TaskInput)))
-            {
-                return ReloadTaskDetailsWithUpdateForm();
-            }
+
+            //TODO skal laves til try-catch
+            //if (!TryValidateModel(TaskInput, nameof(TaskInput)))
+            //{
+            //    return ReloadTaskDetailsWithUpdateForm();
+            //}
 
             var taskToUpdate = _taskRepo.GetById(TaskInput.TaskId);
 
@@ -210,20 +211,33 @@ namespace BorumProjektstyring.Pages
                 return ReloadTaskDetailsWithUpdateForm();
             }
 
-            taskToUpdate.Type = TaskInput.Type;
-            taskToUpdate.StatusId = TaskInput.StatusId;
-            taskToUpdate.Location.Address = TaskInput.Address;
-            taskToUpdate.Location.PostalCode = TaskInput.PostalCode;
-            taskToUpdate.DepartmentId = TaskInput.DepartmentId;
+            try
+            {
+                taskToUpdate.Type = TaskInput.Type;
+                taskToUpdate.StatusId = TaskInput.StatusId;
+                taskToUpdate.Location.Address = TaskInput.Address;
+                taskToUpdate.Location.PostalCode = TaskInput.PostalCode;
+                taskToUpdate.DepartmentId = TaskInput.DepartmentId;
+                _taskRepo.Update(taskToUpdate, TaskId);
+                ShowUpdateTaskForm = false;
+                return RedirectToPage("/Opgavedetaljer", new { TaskId });
 
-            _taskRepo.Update(taskToUpdate, TaskInput.TaskId);
-
-            return RedirectToPage("/Opgavedetaljer", new { taskId = TaskInput.TaskId });
+            }
+            catch (ArgumentException ex)
+            {
+                ModelState.AddModelError(ex.ParamName ?? string.Empty, ex.Message);
+                return ReloadTaskDetailsWithUpdateForm();
+            }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(string.Empty, "Opgaven kunne ikke opdateres i databasen. Prøv igen, eller kontakt support.");
+                return ReloadTaskDetailsWithUpdateForm();
+            }
         }
 
         private IActionResult ReloadTaskDetailsWithUpdateForm()
         {
-            var taskId = TaskInput.TaskId;
+            var taskId = TaskId;
             var type = TaskInput.Type;
             var statusId = TaskInput.StatusId;
             var departmentId = TaskInput.DepartmentId;
