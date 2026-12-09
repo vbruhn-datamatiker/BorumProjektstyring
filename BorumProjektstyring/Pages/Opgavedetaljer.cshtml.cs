@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using System.Data;
 using System.Reflection;
+using ClassLib.Interface;
 
 
 
@@ -15,9 +16,10 @@ namespace BorumProjektstyring.Pages
     {
 
         //TODO skal jeg gøre brug af TaskRepo etc. eller IRepo<Task>?
+        //TODO husk at opdatere summary af hver metode.
 
         private readonly VwTaskWithInfoRepo _viewRepo;
-
+               
         private readonly TaskRepo _taskRepo;
 
         private readonly StatusRepo _statusRepo;
