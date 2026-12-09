@@ -41,14 +41,14 @@ namespace ClassLib.Repo
         public List<Customer> GetAll()
         {
             // List updated to exclude deleted customers
-            return _context.Customers.Where(c => !c.IsNotActive).ToList();
+            return _context.Customers.Where(c => c.IsNotActive != true).ToList();
             // return _context.Customers.ToList();
         }
 
         public Customer? GetById(int id)
         {
             // Updated so inactive customers counts as not found
-            return _context.Customers.FirstOrDefault(c => c.CustomerId == id && !c.IsNotActive);
+            return _context.Customers.FirstOrDefault(c => c.CustomerId == id && c.IsNotActive != true);
             //return _context.Customers.Find(id);
         }
 
@@ -81,7 +81,7 @@ namespace ClassLib.Repo
         public List<Customer> GetInactive()
         {
             return _context.Customers
-                .Where(c => c.IsNotActive)
+                .Where(c => c.IsNotActive == true)
                 .OrderBy(c => c.Name)
                 .ToList();
         }

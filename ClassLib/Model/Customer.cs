@@ -21,7 +21,7 @@ public partial class Customer
 
     public int OwnerId { get; set; }
 
-    public virtual bool IsNotActive { get; set; }
+    public virtual bool? IsNotActive { get; set; }
 
     public virtual User Owner { get; set; }
 
