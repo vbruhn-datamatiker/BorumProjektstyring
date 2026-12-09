@@ -5,6 +5,7 @@ namespace BorumProjektstyring.Pages.Inputs
     public class NoteInput
     {
         [Required(ErrorMessage = "Titel er påkrævet.")]
+        [Range(1,20, ErrorMessage = "Titel skal være mellem 1 og 20 tegn.")]
 
         public string Title { get; set; }
             
