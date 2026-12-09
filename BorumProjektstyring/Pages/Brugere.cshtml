@@ -1,0 +1,52 @@
+﻿@page
+@model BorumProjektstyring.Pages.BrugereModel
+@{
+    ViewData["Title"] = "Brugere";
+}
+
+@* ---=== CUSTOMER SEARCH AND FILTER ===---*@
+
+@* Filter by search *@
+<form method="get" class="user-search">
+
+    @* Search field *@
+    <label class="visually-hidden" for="user-search">Søg</label>
+    @* Search label *@
+    <input id="customer-search" name="search" class="search-input" type="search" value="@Model.Search" placeholder="Søg efter medarbejder..." />
+
+    <input type="hidden" name="sortDirection" value="@Model.SortDirection" />
+
+    @* Search and filter buttons *@
+    <button class="button button-light" type="submit">Søg</button>
+    <a class="button button-light" href="@Url.Page("/Brugere", new { search = Model.Search, sortDirection = Model.NextSortDirection })">
+        Navn @(Model.SortDirection == "asc" ? "↓ A–Å" : "↑ Å–A")
+    </a>
+    <a class="button button-light" href="@Url.Page("/Brugere")">Nulstil</a>
+</form>
+
+@* Error message, if search does not yield any results *@
+@if (Model.SearchMessage != null)
+{
+    <p class="search-message">@Model.SearchMessage</p>
+}
+
+@* ---=== USER LIST ===--- *@
+<div id="customer-list">
+    @foreach (var c in Model.Users)
+    {
+        <section class="customer-summary">
+            <div class="customer-primary">
+                <strong>@c.Name <span>· @*isert role here*@
+            </div>
+            <div class="customer-contact">
+                <span>@c.Email</span>
+                <span>@c.Phone</span>
+            </div>
+            
+            @* LINK BUTTON to UserDetailsPage*@
+            <a class="button button-light customer-button" href="@Url.Page("/Kundedetaljer", new { id = c.UserId })">Se kunde</a>
+
+
+        </section>
+    }
+</div>
