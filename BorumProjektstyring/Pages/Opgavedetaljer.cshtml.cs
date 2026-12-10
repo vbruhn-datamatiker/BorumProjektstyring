@@ -106,8 +106,7 @@ namespace BorumProjektstyring.Pages
                 return NotFound();
             }
 
-            //Til at få vist alle noter tilknyttet den specifikke opgave
-
+            
             //Til at få vist den valgte note, som vi evt. ønsker at opdatere/redigere.
             if (ShowUpdateNoteForm && NoteId.HasValue)
             {
@@ -137,7 +136,8 @@ namespace BorumProjektstyring.Pages
             TaskInput.CreatorUserId = taskToView.UserId;
             TaskInput.CreatorName = taskToView.CreatorName;
             TaskInput.TaskProject = taskProject;
-            TaskInput.Notes = _noteRepo.GetNotesByTaskId(TaskInput.TaskId);
+
+            TaskInput.Notes = _noteRepo.GetNotesByTaskId(TaskInput.TaskId); //Til at få vist alle noter tilknyttet den specifikke opgave
 
             TaskId = TaskInput.TaskId;
             StatusOptions = _statusRepo.GetAll();

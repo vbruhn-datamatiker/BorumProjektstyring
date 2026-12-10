@@ -4,6 +4,7 @@
     ViewData["Title"] = "Projektdetaljer";
 }
 
+
 <link rel="stylesheet" href="~/Projektdetaljer.css" asp-append-version="true" />
 
 <!-- ================================================================
@@ -13,31 +14,124 @@
      ================================================================ -->
 
 <div class="project-details-page">
-    @if (Model.Project is not null)
+    @if (Model.ProjectToView is not null)
     {
         <!-- =========================
              PROJECT HEADER
              ========================= -->
         <header class="project-header">
             <div>
-                <p class="breadcrumb-label">Kunder / @Model.CustomerName</p>
-                <h1>@Model.Project.ProjectTitle</h1>
+                <p class="breadcrumb-label">
+                    Kunder / @Model.CustomerName
+                </p>
+
+                <h1>@Model.ProjectToView.ProjectTitle</h1>
             </div>
 
-            <!-- These buttons are intentionally not functional yet. -->
             <div class="header-actions">
-                <button type="button" class="button button-secondary" disabled>
+                <a class="button button-secondary"
+                   asp-page="/Projektdetaljer"
+                   asp-route-projectId="@Model.ProjectToView.ProjectId"
+                   asp-route-showUpdateProjectForm="true">
                     Rediger projekt
-                </button>
+                </a>
 
                 <a class="button button-dark-green"
                    asp-page="/Projektdetaljer"
-                   asp-route-projectId="@Model.Project.ProjectId"
+                   asp-route-projectId="@Model.ProjectToView.ProjectId"
                    asp-route-showCreateTaskForm="true">
-                    <span aria-hidden="true">＋</span> Opret ny opgave
+                    <span aria-hidden="true">＋</span>
+                    Opret ny opgave
                 </a>
             </div>
         </header>
+
+        <!-- Til brug ve ShowUpdateProjectForm - når vi trykker på "Rediger projekt"-knappen -->
+    @if (Model.ShowUpdateProjectForm)
+    {
+        <form method="post"
+              asp-page-handler="UpdateProject"
+              class="project-update-form">
+
+            <input type="hidden" asp-for="ProjectId" />
+            <input type="hidden" asp-for="ProjektInput.ProjectId" />
+            <input type="hidden" asp-for="ProjektInput.CustomerId" />
+            <input type="hidden" asp-for="ProjektInput.OwnerUserId" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="ProjektInput.ProjectTitle"></label>
+                <input asp-for="ProjektInput.ProjectTitle"
+                       class="form-control" />
+                <span asp-validation-for="ProjektInput.ProjectTitle"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ProjektInput.Type"></label>
+                <input asp-for="ProjektInput.Type"
+                       class="form-control" />
+                <span asp-validation-for="ProjektInput.Type"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ProjektInput.StatusId"></label>
+                <select asp-for="ProjektInput.StatusId"
+                        class="form-control">
+
+                    <option value="0">Vælg status</option>
+
+                    @foreach (var status in Model.TaskStatusOptions)
+                    {
+                        <option value="@status.StatusId">
+                            @status.StatusName
+                        </option>
+                    }
+                </select>
+
+                <span asp-validation-for="ProjektInput.StatusId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ProjektInput.StartDate"></label>
+                <input asp-for="ProjektInput.StartDate"
+                       type="date"
+                       class="form-control" />
+
+                <span asp-validation-for="ProjektInput.StartDate"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ProjektInput.History"></label>
+                <textarea asp-for="ProjektInput.History"
+                          class="form-control"></textarea>
+
+                <span asp-validation-for="ProjektInput.History"
+                      class="text-danger"></span>
+            </div>
+
+            <br />
+
+            <button type="submit"
+                    class="button button-dark-green">
+                Gem ændringer
+            </button>
+
+            <a class="button button-secondary"
+               asp-page="/Projektdetaljer"
+               asp-route-projectId="@Model.ProjectToView.ProjectId">
+                Annullér
+            </a>
+        </form>
+    }
+
+
+        <!-- Til brug ved ShowCreateTaskForm - når vi trykker på "Opret ny opgave"-knappen -->
 
         @if (Model.ShowCreateTaskForm)
         {
@@ -61,7 +155,7 @@
                 <div class="form-group">
                     <label asp-for="TaskInput.StatusId"></label>
                     <select asp-for="TaskInput.StatusId" class="form-control">
-                        <option value="">Vælg status</option>
+                        <option value="0">Vælg status</option>
                         @foreach (var status in Model.TaskStatusOptions)
                         {
                             <option value="@status.StatusId">@status.StatusName</option>
@@ -96,7 +190,7 @@
 
                 <a class="button button-secondary"
                    asp-page="/Projektdetaljer"
-                   asp-route-projectId="@Model.Project.ProjectId">
+                   asp-route-projectId="@Model.ProjectToView.ProjectId">
                     Annullér
                 </a>
             </form>
@@ -116,25 +210,26 @@
 
             <div>
                 <span class="summary-label">Projektnr.</span>
-                <strong>#@Model.Project.ProjectId</strong>
+                <strong>#@Model.ProjektInput.ProjectId</strong>
             </div>
             
             <div>
                 <span class="summary-label">Projekttype</span>
-                <strong>@Model.Project.Type</strong>
+                <strong>@Model.ProjektInput.Type</strong>
             </div>
             <div>
                 <span class="summary-label">Status</span>
-                <strong>@(Model.Project.Status?.StatusName ?? "-")</strong>
+                <strong>@Model.ProjektInput.StatusName                     
+                </strong>
             </div>
             <div>
                 <span class="summary-label">Startdato</span>
-                <strong>@Model.TaskStartDate</strong>
+                <strong>@Model.ProjektInput.StartDate</strong>
             </div>
 
             <div class="project-history">
                 <span class="summary-label">Historik</span>
-                <p>@(Model.Project.History ?? "Projektet har ingen historik")</p>
+                <p>@(Model.ProjektInput.History ?? "Projektet har ingen historik")</p>
             </div>
             
         </section>
@@ -223,7 +318,7 @@
 
                                 <a class="task-row-link"
                                    asp-page="/Projektdetaljer"
-                                   asp-route-projectId="@Model.Project.ProjectId"
+                                   asp-route-projectId="@Model.ProjectToView.ProjectId"
                                    asp-route-taskId="@task.TaskId">
                                     <span>@(task.Status?.StatusName ?? "-")</span>
                                     <span>@(task.Location?.Address ?? "-")</span>
@@ -246,7 +341,7 @@
             <aside class="task-sidebar" aria-labelledby="selected-task-heading">
                 <p class="eyebrow">VALGT OPGAVE</p>
 
-                @if (Model.SelectedTask is null)
+                @if (Model.TaskId == null)
                 {
                     <!-- Initial state: no task has been selected yet. -->
                     <h2 id="selected-task-heading">Ingen opgave valgt</h2>
@@ -260,9 +355,9 @@
                     <div class="selected-task-heading">
                         <div>
                             <h2 id="selected-task-heading">
-                                Opgave #@Model.SelectedTask.TaskId
+                                Opgave #@Model.TaskInput.TaskId
                             </h2>
-                            <p>@Model.TaskType</p>
+                            <p>@Model.TaskInput.Type</p>
                         </div>
                     </div>
 
@@ -270,38 +365,61 @@
                     <dl class="task-information">
                         <div>
                             <dt>Status</dt>
-                            <dd>@(Model.TaskStatusName.Length > 0 ? Model.TaskStatusName : "-")</dd>
+                            <dd>
+                                @(string.IsNullOrWhiteSpace(Model.TaskInput.StatusName)
+                                    ? "-"
+                                    : Model.TaskInput.StatusName)
+                            </dd>
                         </div>
                         <div>
                             <dt>Afdelings-ID</dt>
-                            <dd>@Model.DepartmentId</dd>
+                            <dd>@Model.TaskInput.DepartmentId</dd>
                         </div>
                         <div>
                             <dt>Startdato</dt>
-                            <dd>@Model.TaskStartDate</dd>
+                            <dd>
+                                @(Model.TaskInput.StartDate?.ToString("dd/MM/yyyy") ?? "--:--:--")
+                            </dd>
                         </div>
                         <div>
                             <dt>Slutdato</dt>
-                            <dd>@Model.TaskEndDate</dd>
+                            <dd>
+                                @(string.IsNullOrWhiteSpace(Model.TaskInput.EndDate)
+                                    ? "--/--/----"
+                                    : Model.TaskInput.EndDate)
+                            </dd>
                         </div>
                         <div class="created-by-row">
                             <dt>Oprettet af</dt>
-                            <dd>@(Model.CreatorName.Length > 0 ? Model.CreatorName : "-")</dd>
+                            <dd>
+                                @(string.IsNullOrWhiteSpace(Model.TaskInput.CreatorName)
+                                    ? "Bruger ukendt"
+                                    : Model.TaskInput.CreatorName)
+                            </dd>
                         </div>
                     </dl>
 
                     <!-- Requested button beside/after the creator information. -->
                     <a class="button button-secondary view-task-button"
                        asp-page="/Opgavedetaljer"
-                       asp-route-taskId="@Model.SelectedTask.TaskId">
+                       asp-route-taskId="@Model.TaskInput.TaskId">
                         Vis opgave
                     </a>
 
                     <!-- Selected task location information -->
                     <section class="location-section" aria-labelledby="location-heading">
                         <h3 id="location-heading">Lokation</h3>
-                        <p>@(Model.LocationAddress.Length > 0 ? Model.LocationAddress : "-")</p>
-                        <p>@(Model.PostalCode.Length > 0 ? Model.PostalCode : "-")</p>
+                        <p>
+                            @(string.IsNullOrWhiteSpace(Model.TaskInput.Address)
+                                ? "Adresse ikke udfyldt"
+                                : Model.TaskInput.Address)
+                        </p>
+
+                        <p>
+                            @(string.IsNullOrWhiteSpace(Model.TaskInput.PostalCode)
+                                ? "Postnummer ikke udfyldt"
+                                : Model.TaskInput.PostalCode)
+                        </p>
                     </section>
                 }
             </aside>

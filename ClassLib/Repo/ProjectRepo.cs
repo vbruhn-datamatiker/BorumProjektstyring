@@ -53,7 +53,8 @@ namespace ClassLib.Repo
 
         public Project Update(Project entity, int id)
         {
-            var project = GetById(id);
+            var project = _context.Projects.Find(id);
+
             if (project != null)
             {
                 project.ProjectTitle = entity.ProjectTitle;
