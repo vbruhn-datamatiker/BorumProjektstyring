@@ -140,7 +140,7 @@ namespace BorumProjektstyring.Pages
             TaskInput.Notes = _noteRepo.GetNotesByTaskId(TaskInput.TaskId); //Til at få vist alle noter tilknyttet den specifikke opgave
 
             TaskId = TaskInput.TaskId;
-            StatusOptions = _statusRepo.GetAll();
+            StatusOptions = _statusRepo.GetAll(); //Til at få vist alle status'er, der eksisterer, og som kan displayes.
 
             return Page();
         }
@@ -157,19 +157,38 @@ namespace BorumProjektstyring.Pages
         public IActionResult OnPostDeleteTask()
         {
 
-            //TODO Lav om til try-catch?
-
+            //Finder tasken, brugeren ønsker at slette:
             var taskToDelete = _taskRepo.GetById(TaskInput.TaskId);
 
+            
+            //Hvis ikke opgaven eksisterer, returneres 404-fejlkode.
             if (taskToDelete == null)
             {
                 return NotFound(); //Fejlkode 404, hvis tasken ikke eksisterer
             }
 
+            //Sørger for, brugeren kommer tilbage til Projektdetaljesiden med samme projekt-id som den opgaves, vi ønsker at slette
             var projectId = taskToDelete.ProjectId;
-            _taskRepo.Delete(TaskInput.TaskId);
 
-            return RedirectToPage("/Projektdetaljer", new { projectId });
+            try
+            {
+                _taskRepo.Delete(TaskInput.TaskId);
+
+                return RedirectToPage("/Projektdetaljer", new { projectId });
+            }
+
+            
+            catch (DbUpdateException)
+            {
+
+                //Ved fejl med databasen, får brugeren også besked på dette.
+
+                ModelState.AddModelError(string.Empty, "Opgaven kunne ikke slettes i databasen. Prøv igen, eller kontakt support.");
+
+                OnGet();
+                return Page();
+
+            }
         }
 
 
@@ -192,7 +211,7 @@ namespace BorumProjektstyring.Pages
             //Rydder ModelState, således vi sikrer, valideringerne foretages på den opdaterede page:
             ModelState.Clear();
 
-
+            
 
 
             if (!TryValidateModel(TaskInput, nameof(TaskInput)))
@@ -268,7 +287,7 @@ namespace BorumProjektstyring.Pages
 
             var result = OnGet();
 
-            if (result is not PageResult)
+            if (result is not PageResult) //betyder: objektet 'result' er ikke af typen PageResult
             {
                 return result;
             }
