@@ -7,7 +7,7 @@ using System.Text;
 
 namespace ClassLib.Repo
 {
-    public class ProjectRepo : IRepo<Project>
+    public class ProjectRepo : IProjectRepo
     {
 
         private BorumBygDBContext _context;

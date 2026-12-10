@@ -28,6 +28,7 @@ namespace BorumProjektstyring
             builder.Services.AddScoped<ITaskWithInfoRepo, VwTaskWithInfoRepo>();
             builder.Services.AddScoped<ITimeLogRepo, TimeLogRepo>();
             builder.Services.AddScoped<IAbsenceRepo, AbsenceRepo>();
+            builder.Services.AddScoped<IProjectRepo, ProjectRepo>();
 
             builder.Services.AddDbContext<BorumBygDBContext>();
             builder.Services.AddScoped<CustomerRepo>();
@@ -41,6 +42,8 @@ namespace BorumProjektstyring
             builder.Services.AddScoped<IUserAuthRepo, UserAuthRepo>();
             builder.Services.AddScoped<UserService>();
             builder.Services.AddScoped<AdminService>();
+            builder.Services.AddScoped<TimeLogFilter>();
+
 
             builder.Services.Configure<CookiePolicyOptions>(options =>
             {

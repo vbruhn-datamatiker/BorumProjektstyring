@@ -127,7 +127,9 @@ namespace ClassLib.Repo
         public List<TimeLog> GetTimeLogsByProjectId(int projectId)
         {
             return _context.TimeLogs
-                .Include(t => t.User) // <-- Add this so timeLog.User isn't null
+                .Include(t => t.User)
+                .Include(t => t.Task)
+                    .ThenInclude(task => task.Location)
                 .Where(t => t.Task.ProjectId == projectId)
                 .ToList();
         }

@@ -1,8 +1,29 @@
 .project-details-page {
-    max-width: 1280px;
+   
     margin: 0 auto;
-    padding: 28px 32px 48px;
+    padding: 0.3rem 1.5rem 1.5rem;
     color: var(--color-text);
+    
+}
+
+/* --- heading --- */
+.filter-field {
+    padding: 1.1rem 1.35rem 1.35rem;
+}
+
+.filter-box {
+    border: 1px solid var(--color-border-muted);
+    padding: 12px;
+    border-radius: 2px;
+}
+
+.filter-box-active {
+    border: 2px solid var(--color-primary);
+}
+
+.filter-field .form-control,
+.filter-field .form-select {
+    border: 1px solid var(--color-border);
 }
 
 .project-header,
@@ -85,7 +106,8 @@ h1 {
 .tasks-panel,
 .task-sidebar {
     border: 1px solid var(--color-border);
-    background: #fff;
+ 
+    background: var(--color-surface);
 }
 
 .customer-card {
@@ -106,7 +128,7 @@ h1 {
     .customer-card a:not(.button) {
         display: block;
         margin-bottom: 4px;
-        color: #4f5357;
+        color: var(--color-muted-text);
         font-size: .78rem;
     }
 
@@ -142,12 +164,12 @@ h1 {
     gap: 6px;
     margin-top: 4px;
     padding-top: 14px;
-    border-top: 1px solid #e1e3e5;
+    border-top: 1px solid var(--color-border-muted);
 }
 
     .project-history p {
         margin: 0;
-        color: #4f5357;
+        color: var(--color-muted-text);
         font-size: .78rem;
     }
 
@@ -157,7 +179,8 @@ h1 {
     gap: 6px;
 }
 
-.project-columns {
+.project-columns,
+.TimeLog-columns {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 300px;
     gap: 16px;
@@ -181,195 +204,230 @@ h1 {
         font-size: 1.05rem;
     }
 
-.task-table {
-    overflow-x: auto;
-    border-top: 1px solid #e1e3e5;
+.custom-table {
+    --bs-table-striped-bg: #f0fff6;
+    --bs-table-hover-bg: #add6bc;
+}
+.custom-table th,
+.custom-table td {
+    border: none !important;
 }
 
-.task-row {
-    display: grid;
-    grid-template-columns: minmax(190px, 1.5fr) .9fr 1.3fr 1fr 1.1fr;
-    min-width: 760px;
-    border-bottom: 1px solid #e1e3e5;
-    font-size: .78rem;
-}
-
-    .task-row > span,
-    .task-row-link > span {
-        padding: 11px 8px;
-    }
-
-.task-row-heading {
-    background: var(--color-surface-hover);
+.timelog-sort-link {
     color: var(--color-text);
-    font-size: .7rem;
-    font-weight: 600;
-}
-
-.task-type-cell {
-    display: flex;
-    align-items: center;
-}
-
-.task-type-link {
-    color: #303236;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-.task-row-link {
-    display: contents;
-    color: #303236;
     text-decoration: none;
 }
 
-.task-row:not(.task-row-heading):hover {
-    background: var(--color-surface-hover);
+.timelog-sort-link:hover,
+.timelog-sort-link:focus {
+    color: var(--color-primary-hover);
 }
 
-.empty-state,
-.sidebar-placeholder {
-    padding: 20px 8px;
-    color: #73777b;
-    font-size: .8rem;
-}
-
-.task-sidebar {
-    align-self: start;
-    min-height: 300px;
-}
-
-    .task-sidebar .eyebrow {
-        margin-bottom: 14px;
+    .task-table {
+        overflow-x: auto;
+        border-top: 1px solid var(--color-border-muted);
     }
 
-.selected-task-heading {
-    align-items: center;
-    margin-bottom: 18px;
-}
-
-    .selected-task-heading p {
-        margin: 5px 0 0;
-        color: #53575b;
-        font-size: .8rem;
-    }
-
-.task-information {
-    margin: 0;
-}
-
-    .task-information div {
-        display: flex;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 8px 0;
-        border-bottom: 1px solid #eceeef;
-        font-size: .76rem;
-    }
-
-    .task-information dt {
-        color: #73777b;
-    }
-
-    .task-information dd {
-        margin: 0;
-        text-align: right;
-        font-weight: 600;
-    }
-
-.view-task-button {
-    margin-top: 14px;
-}
-
-.location-section {
-    margin-top: 18px;
-    padding-top: 16px;
-    border-top: 1px solid #dfe1e3;
-}
-
-    .location-section h3 {
-        margin-bottom: 10px;
-        font-size: .85rem;
-    }
-
-    .location-section p {
-        margin-bottom: 4px;
+    .task-row {
+        display: grid;
+        grid-template-columns: minmax(190px, 1.5fr) .9fr 1.3fr 1fr 1.1fr;
+        min-width: 760px;
+        border-bottom: 1px solid var(--color-border-muted);
         font-size: .78rem;
     }
 
-.visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-}
-
-@media (max-width: 900px) {
-    .project-columns,
-    .customer-card,
-    .project-summary {
-        grid-template-columns: 1fr;
-    }
-
-    .customer-card-contact {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-}
-
-.Timelog-summary-cards {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 19px;
-    margin-bottom: 10px;
-}
-
-.Timelog-summary-card {
-    height: 67px;
-    padding: 11px;
-    border: 1px solid #d8d8d8;
-    border-radius: 2px;
-    background: #f8f8f8;
-}
-.summary-label {
-    display: block;
-    color: #777;
-    font-size: var(--font-size-caption);
-}
-
-.summary-value {
-    display: inline-block;
-    margin-top: 5px;
-    font-size: 22px;
-    font-weight: 700;
-}
-
-.summary-detail {
-    margin-left: 52px;
-    color: #888;
-    font-size: var(--font-size-micro);
-}
-
-@media (max-width: 600px) {
-    .project-details-page {
-        padding: 20px 14px 36px;
-    }
-
-    .project-header,
-    .section-heading {
-        flex-direction: column;
-    }
-
-    .header-actions {
-        width: 100%;
-    }
-
-        .header-actions .button {
-            flex: 1;
+        .task-row > span,
+        .task-row-link > span {
+            padding: 11px 8px;
         }
-}
+
+    .task-row-heading {
+        background: var(--color-surface-hover);
+        color: var(--color-text);
+        font-size: .7rem;
+        font-weight: 600;
+    }
+
+    .task-type-cell {
+        display: flex;
+        align-items: center;
+    }
+
+    .task-type-link {
+        color: var(--color-text);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .task-row-link {
+        display: contents;
+        color: var(--color-text);
+        text-decoration: none;
+    }
+
+    .task-row:not(.task-row-heading):hover {
+        background: var(--color-surface-hover);
+    }
+
+    .empty-state,
+    .sidebar-placeholder {
+        padding: 20px 8px;
+        color: var(--color-muted-text);
+        font-size: .8rem;
+    }
+
+    .task-sidebar {
+        align-self: start;
+        min-height: 300px;
+    }
+
+        .task-sidebar .eyebrow {
+            margin-bottom: 14px;
+        }
+
+    .selected-task-heading {
+        align-items: center;
+        margin-bottom: 18px;
+    }
+
+        .selected-task-heading p {
+            margin: 5px 0 0;
+            color: var(--color-muted-text);
+            font-size: .8rem;
+        }
+
+    .task-information {
+        margin: 0;
+    }
+
+        .task-information div {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--color-border-muted);
+            font-size: .76rem;
+        }
+
+        .task-information dt {
+            color: var(--color-muted-text);
+        }
+
+        .task-information dd {
+            margin: 0;
+            text-align: right;
+            font-weight: 600;
+        }
+
+    .view-task-button {
+        margin-top: 14px;
+    }
+
+    .location-section {
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid var(--color-border-muted);
+    }
+
+    .badge-overtime,
+    .badge-regular {
+        color: var(--color-text);
+        border: 1px solid var(--color-border);
+    }
+
+    .badge-overtime {
+        background: var(--color-surface-hover);
+    }
+
+    .badge-regular {
+        background: var(--color-border-muted);
+    }
+
+        .location-section h3 {
+            margin-bottom: 10px;
+            font-size: .85rem;
+        }
+
+        .location-section p {
+            margin-bottom: 4px;
+            font-size: .78rem;
+        }
+
+    .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    @media (max-width: 900px) {
+        .project-columns,
+        .customer-card,
+        .project-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .customer-card-contact {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+
+    .Timelog-summary-cards {
+        padding: 0.2rem 1.5rem 1.5rem;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 19px;
+        margin-bottom: 10px;
+    }
+
+    .Timelog-summary-card {
+        height: 67px;
+        padding: 11px;
+        border: 1px solid var(--color-border);
+        border-radius: 2px;
+        background: var(--color-surface-hover);
+    }
+
+    .summary-label {
+        display: block;
+        color: var(--color-muted-text);
+        font-size: var(--font-size-caption);
+    }
+
+    .summary-value {
+        display: inline-block;
+        margin-top: 5px;
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .summary-detail {
+        margin-left: 52px;
+        color: var(--color-muted-text);
+        font-size: var(--font-size-micro);
+    }
+
+    @media (max-width: 600px) {
+        .project-details-page {
+            padding: 0.3rem 1.5rem 1.5rem;
+        }
+
+        .project-header,
+        .section-heading {
+            flex-direction: column;
+        }
+
+        .header-actions {
+            width: 100%;
+        }
+
+            .header-actions .button {
+                flex: 1;
+            }
+    }

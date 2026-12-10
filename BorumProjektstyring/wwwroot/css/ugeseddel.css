@@ -8,6 +8,26 @@
     font-size: var(--font-size-label);
 }
 
+.filter-field {
+    padding: 1.1rem 1.35rem 1.35rem;
+}
+
+.filter-field .form-label {
+    color: #586066;
+    font-size: var(--font-size-label);
+}
+
+.filter-field .form-control,
+.filter-field .form-select {
+    border: 1px solid var(--timesheet-green);
+    border-radius: .15rem;
+    font-size: var(--font-size-label);
+}
+
+.filter-field .button {
+    white-space: nowrap;
+}
+
 .timesheet-week-navigation,
 .task-search {
     display: flex;
