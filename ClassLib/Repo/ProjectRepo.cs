@@ -39,6 +39,7 @@ namespace ClassLib.Repo
             return _context.Projects
                 .Include(project => project.Customer)
                 .Include(project => project.OwnerUser)
+                .Include(project => project.Notes) // Include the Notes to show note icon in the project list
                 .ToList();
         }
 
@@ -80,6 +81,7 @@ namespace ClassLib.Repo
                 .Where(project => project.CustomerId == customerId)
                 .Include(project => project.Status)
                 .Include(project => project.OwnerUser)
+                .Include(project => project.Notes) // Include the Notes to show note icon in the project list
                 .ToList();
         }
 

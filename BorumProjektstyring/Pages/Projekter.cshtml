@@ -284,12 +284,22 @@
                                                asp-route-customerFilter="@Model.CustomerFilter"
                                                asp-route-sortDirection="@Model.SortDirection"
                                                asp-route-selectedProjectId="@project.ProjectId">@project.ProjectTitle</a>
+
+                                            
+                                                @if (project.Notes?.Any() == true)
+                                                {
+                                                <img src="~/images/chat.png" alt="noter" width="20" height="20" style="vertical-align: middle; margin-left: .35rem;" />
+                                                }
+                                            
+
                                         </td>
                                         <td>#@project.ProjectId</td>
                                         <td>@project.Type</td>
                                         <td>@project.StartDate.ToString("dd-MM-yyyy")</td>
                                         <td>@project.Customer?.Name</td>
                                         <td>@project.OwnerUser?.Name</td>
+                                        
+
                                     </tr>
                                 }
                             </tbody>
