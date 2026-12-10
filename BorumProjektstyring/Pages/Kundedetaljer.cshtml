@@ -461,6 +461,8 @@ e.g /customerDetailsPage/abc gives a
                                                asp-route-assigneeFilter="@Model.AssigneeFilter"
                                                asp-route-customerFilter="@Model.CustomerFilter"
                                                asp-route-selectedProjectId="@project.ProjectId">@project.ProjectTitle</a>
+            
+                                               @*Icon for notes*@
 
                                             @if (project.Notes?.Any() == true)
                                             {
