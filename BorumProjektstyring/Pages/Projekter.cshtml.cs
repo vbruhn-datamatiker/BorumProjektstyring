@@ -28,7 +28,7 @@ public class ProjekterModel : PageModel
 
 
     // Properties for Project creation and editing
-    [BindProperty]
+    
     public ProjektInput projektInput { get; set; } = new();
 
 
@@ -55,7 +55,7 @@ public class ProjekterModel : PageModel
     public bool ShowEditForm { get; private set; }
 
     // Properties used to create a note for the selected project
-    [BindProperty]
+    
     public NoteInput noteInput { get; set; } = new();
 
     public bool ShowCreateNoteForm { get; private set; }
@@ -154,7 +154,7 @@ public class ProjekterModel : PageModel
     #endregion
 
     #region OnPostCreateProject Method
-    public IActionResult OnPostCreateProject()
+    public IActionResult OnPostCreateProject(ProjektInput projektInput)
     {
         if (!ModelState.IsValid)
         {
@@ -207,7 +207,7 @@ public class ProjekterModel : PageModel
 
     #region OnPostUpdate Method - For Projekt
 
-    public IActionResult OnPostUpdate()
+    public IActionResult OnPostUpdate(ProjektInput projektInput)
     {
         if (projektInput.ProjectId <= 0)
         {
@@ -269,7 +269,7 @@ public class ProjekterModel : PageModel
     #endregion
 
     #region OnPostCreateNote Method
-    public IActionResult OnPostCreateNote(
+    public IActionResult OnPostCreateNote(NoteInput noteInput,
         int selectedProjectId,
         string? typeFilter,
         string? assigneeFilter,
@@ -283,31 +283,12 @@ public class ProjekterModel : PageModel
             return NotFound();
         }
 
-        //Validate only the note fields against their requirements.
-        var hasNoteValidationErrors = false;
-        if (string.IsNullOrWhiteSpace(noteInput.Title))
+        if(!ModelState.IsValid)
         {
-            ModelState.AddModelError(nameof(noteInput.Title), "Skriv en titel til noten.");
-            hasNoteValidationErrors = true;
-        }
-        else if (noteInput.Title.Length > 150)
-        {
-            ModelState.AddModelError(nameof(noteInput.Title), "Titlen må højst være 150 tegn.");
-            hasNoteValidationErrors = true;
-        }
-
-        if (string.IsNullOrWhiteSpace(noteInput.Description))
-        {
-            ModelState.AddModelError(nameof(noteInput.Description), "Skriv en beskrivelse til noten.");
-            hasNoteValidationErrors = true;
-        }
-
-        if (hasNoteValidationErrors)
-        {
-            // Reload the selected project and its notes while keeping validation messages visible.
             OnGet(typeFilter, assigneeFilter, customerFilter, sortDirection, selectedProjectId, showCreateNoteForm: true);
             return Page();
         }
+
 
         var newNote = new Note
         {
@@ -332,15 +313,16 @@ public class ProjekterModel : PageModel
         catch (ArgumentException ex)
         {
             ModelState.AddModelError(ex.ParamName ?? string.Empty, ex.Message);
-            OnGet(typeFilter, assigneeFilter, customerFilter, sortDirection, selectedProjectId, showCreateNoteForm: true);
+
             return Page();
         }
         catch (DbUpdateException)
         {
             ModelState.AddModelError(string.Empty, "Noten kunne ikke gemmes. Prøv igen.");
-            OnGet(typeFilter, assigneeFilter, customerFilter, sortDirection, selectedProjectId, showCreateNoteForm: true);
-            return Page();
         }
+
+        OnGet(typeFilter, assigneeFilter, customerFilter, sortDirection, selectedProjectId, showCreateNoteForm: true);
+        return Page();
     }
     #endregion
 
@@ -424,44 +406,49 @@ public class ProjekterModel : PageModel
             return NotFound();
         }
 
-        ModelState.Clear(); // Clear previous model state to avoid conflicts with the bound NoteInput
-        if (TryValidateModel(noteInput, nameof(noteInput))) // Validate the NoteInput model
+        if (!ModelState.IsValid)
         {
-            noteToUpdate.Title = noteInput.Title.Trim();
-            noteToUpdate.Description = noteInput.Description.Trim();
+            OnGet(typeFilter, assigneeFilter, customerFilter, sortDirection, selectedProjectId: selectedProjectId, showNotes: true);
 
-            try
+            EditingNoteId = noteId; //EditingNoteId = noteId; markerer, hvilken note der skal være åben i redigeringsvisningen efter en mislykket POST.
+
+            var displayedNote = SelectedProjectNotes.FirstOrDefault(n => n.NoteId == noteId);
+
+            if (displayedNote is not null)
             {
-                _noteRepo.Update(noteToUpdate, noteId);
-                return RedirectToPage("/Projekter", new
-                {
-                    selectedProjectId,
-                    typeFilter,
-                    assigneeFilter,
-                    customerFilter,
-                    sortDirection,
-                    showNotes = true
-                });
+                displayedNote.Title = noteInput.Title;
+                displayedNote.Description = noteInput.Description;
             }
-            catch (ArgumentException ex)
+
+            return Page();
+        }
+        noteToUpdate.Title = noteInput.Title;
+        noteToUpdate.Description = noteInput.Description;
+
+        try
+        {
+            _noteRepo.Update(noteToUpdate, noteId);
+            return RedirectToPage("/Projekter", new
             {
-                ModelState.AddModelError(ex.ParamName ?? string.Empty, ex.Message);
-            }
-            catch (DbUpdateException)
-            {
-                ModelState.AddModelError(string.Empty, "Noten kunne ikke opdateres. Prøv igen.");
-            }
+                selectedProjectId,
+                typeFilter,
+                assigneeFilter,
+                customerFilter,
+                sortDirection,
+                showNotes = true
+            });
+
+        }
+        catch (ArgumentException ex)
+        {
+            ModelState.AddModelError(ex.ParamName ?? string.Empty, ex.Message);
+        }
+        catch (DbUpdateException)
+        {
+            ModelState.AddModelError(string.Empty, "Noten kunne ikke opdateres. Prøv igen.");
         }
 
-        OnGet(typeFilter, assigneeFilter, customerFilter, sortDirection,
-            selectedProjectId: selectedProjectId, showNotes: true);
-        EditingNoteId = noteId;
-        var displayedNote = SelectedProjectNotes.FirstOrDefault(item => item.NoteId == noteId);
-        if (displayedNote != null)
-        {
-            displayedNote.Title = noteInput.Title;
-            displayedNote.Description = noteInput.Description;
-        }
+        OnGet(typeFilter, assigneeFilter, customerFilter, sortDirection, selectedProjectId: selectedProjectId, showNotes: true);
 
         return Page();
     }
@@ -469,4 +456,4 @@ public class ProjekterModel : PageModel
 
 
 
-}
+    }
