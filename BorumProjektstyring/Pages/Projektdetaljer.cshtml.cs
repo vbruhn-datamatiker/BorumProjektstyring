@@ -83,6 +83,7 @@ namespace BorumProjektstyring.Pages
 
         //Input-klasserne til at anvende properties og få valdieret brugerens inputs:
 
+        //TODO skal inputklasserne have fjernet [BindProperty] og så få opdteret metodernes parameterliste, så vi tager bl.a. ProjektInput ind via her etc., og så kan vi brue !ModelState.IsValid fremfor ModelState.Clear();??
         [BindProperty]
         public TaskInput TaskInput { get; set; } = new();
 
@@ -204,16 +205,12 @@ namespace BorumProjektstyring.Pages
 
         public IActionResult OnPostUpdateProject()
         {
-            if (ProjectId <= 0 || ProjektInput.ProjectId <= 0)
+            if (ProjektInput.ProjectId <= 0)
             {
                 return NotFound();
             }
 
-            if (ProjektInput.ProjectId != ProjectId)
-            {
-                return BadRequest();
-            }
-
+           
             // This page contains more than one bound input model. Validate only the project model.
             ModelState.Clear();
 
