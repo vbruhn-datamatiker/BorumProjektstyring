@@ -165,7 +165,7 @@ public class ProjekterModel : PageModel
         {
             ProjectTitle = projektInput.ProjectTitle,
             Type = projektInput.Type,
-            StartDate = projektInput.StartDate!.Value,
+            StartDate = projektInput.StartDate,
             History = projektInput.History,
             CustomerId = projektInput.CustomerId,
             OwnerUserId = projektInput.OwnerUserId,
@@ -223,7 +223,7 @@ public class ProjekterModel : PageModel
             ProjectId = projektInput.ProjectId, // Important so EF Core matches the primary key in SetValues()
             ProjectTitle = projektInput.ProjectTitle,
             Type = projektInput.Type,
-            StartDate = projektInput.StartDate!.Value,
+            StartDate = projektInput.StartDate,
             History = projektInput.History,
             CustomerId = projektInput.CustomerId,
             OwnerUserId = projektInput.OwnerUserId,
