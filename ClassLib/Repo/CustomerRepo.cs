@@ -7,7 +7,7 @@ using System.Text;
 
 namespace ClassLib.Repo
 {
-    public class CustomerRepo : IRepo<Customer>
+    public class CustomerRepo : ICustomerRepo
     {
         private BorumBygDBContext _context;
 
@@ -26,13 +26,13 @@ namespace ClassLib.Repo
 
         }
 
-        // Soft delete: The row stays in the database, it is only marked as deleted
+        // Permanent delete
         public Customer Delete(int id)
         {
             var customer = GetById(id);
             if (customer != null)
             {
-                //customer.IsDeleted = true;
+                _context.Customers.Remove(customer);
                 _context.SaveChanges();
             }
             return customer;
@@ -41,15 +41,15 @@ namespace ClassLib.Repo
         public List<Customer> GetAll()
         {
             // List updated to exclude deleted customers
-            // return _context.Customers.Where(c => !c.IsDeleted).ToList();
-            return _context.Customers.ToList();
+            return _context.Customers.Where(c => c.IsNotActive != true).ToList();
+            // return _context.Customers.ToList();
         }
 
         public Customer? GetById(int id)
         {
-            // Updated so deleted customers counts as not found ?
-            // return _context.Customers.FirstOrDefault(c => c.CustomerId == id && !c.IsDeleted);
-            return _context.Customers.Find(id);
+            // Updated so inactive customers counts as not found
+            return _context.Customers.FirstOrDefault(c => c.CustomerId == id && c.IsNotActive != true);
+            //return _context.Customers.Find(id);
         }
 
         public Customer Update(Customer entity, int id)
@@ -77,7 +77,37 @@ namespace ClassLib.Repo
             return customer;
         }
 
+        // Archive: List of soft deleted customers
+        public List<Customer> GetInactive()
+        {
+            return _context.Customers
+                .Where(c => c.IsNotActive == true)
+                .OrderBy(c => c.Name)
+                .ToList();
+        }
 
+        // Restore() - undo a soft delete
+        public Customer? Restore(int id)
+        {
+            // Find() and not GetById(), because GetById() skips inactive customers
+            var customer = _context.Customers.Find(id);
+            if (customer != null)
+            {
+                customer.IsNotActive = false;
+                _context.SaveChanges();
+            }
+            return customer;
+        }
 
+        public Customer SoftDelete(int id)
+        {
+            var customer = GetById(id);
+            if (customer != null)
+            {
+                customer.IsNotActive = true;
+                _context.SaveChanges();
+            }
+            return customer;
+        }
     }
 }

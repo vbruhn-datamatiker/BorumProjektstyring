@@ -57,6 +57,7 @@ namespace ClassLib.Repo
             return entity;
         }
 
+        // .GetAll() for active Users with their login info (role), for the admin list
         public User? UpdateImagePath(int id, string? imagePath)
         {
             var user = GetById(id);
@@ -75,36 +76,12 @@ namespace ClassLib.Repo
         {
             return _context.Users
                 .Include(u => u.UserAuthentication)
+                .Where(u => u.IsNotActive != true)
                 .OrderBy(u => u.Name)
                 .ToList();
         }
 
-
-        // -- Code for SoftDelete() and Restore
-
-        // public User? SoftDelete(int id)
-        // {
-        //     var user = GetById(id);
-        //     if (user != null)
-        //     {
-        //         user.IsDeleted = true; // row stays, only marked as deleted
-        //         _context.SaveChanges();
-        //     }
-        //     return user;
-        // }
-        // Restore() - undo a soft delete
-        // public User? Restore(int id)
-        // {
-        //     var user = GetById(id);
-        //     if (user != null)
-        //     {
-        //         user.IsDeleted = false;
-        //         _context.SaveChanges();
-        //     }
-        //     return user;
-        // }
-
-
+        // SoftDelete() 
         public User? SoftDelete(int id)
         {
             var user = GetById(id);
@@ -114,6 +91,28 @@ namespace ClassLib.Repo
                 _context.SaveChanges();
             }
             return user;
+        }
+
+        // Restore() - undo a soft delete
+        public User? Restore(int id)
+        {
+            var user = GetById(id);
+            if (user != null)
+            {
+                user.IsNotActive = false;
+                _context.SaveChanges();
+            }
+            return user;
+        }
+
+        // Archive: only inactive users
+        public List<User> GetInactiveWithAuth()
+        {
+            return _context.Users
+                .Include(u => u.UserAuthentication)
+                .Where(u => u.IsNotActive == true)
+                .OrderBy(u => u.Name)
+                .ToList();
         }
 
     }

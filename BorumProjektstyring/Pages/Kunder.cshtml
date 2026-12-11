@@ -16,6 +16,12 @@
             <a class="button button-dark" href="@Url.Page("/Kunder", new { showCreateModal = true })">
                 <span aria-hidden="true">＋</span> Opret ny kunde
             </a>
+
+            @* ---=== Show archive - inactive customers "button" ===--- *@
+            <a class="button button-light" href="@Url.Page("/Kunder", new { showArchive = !Model.ShowArchive })">
+                @(Model.ShowArchive ? "Skjul arkiv" : "Vis arkiv")
+            </a>
+
             @* Update Customer button *@
             <a class="button button-light" href="@Url.Page("/Kunder", new { showUpdateModal = true })">✎ Rediger kunde</a>
         </section>
@@ -32,6 +38,7 @@
                         <div>
                             <p class="eyebrow">Kunder</p>
                             <h2 class="modal-title" id="createCustomerModalLabel">Opret ny kunde</h2>
+
                         </div>
                         
                     </div>
@@ -218,8 +225,44 @@
                     
                     @* LINK BUTTON to CustomerDetailsPage*@
                     <a class="button button-light customer-button" href="@Url.Page("/Kundedetaljer", new { id = c.CustomerId })">Se kunde</a>
+                    <form method="post" asp-page-handler="DeleteCustomer" asp-route-customerId="@c.CustomerId" style="display:inline"
+                          onsubmit="return confirm('Slet kunden @c.Name?');">
+                        <button type="submit" class="button button-light customer-button">Slet</button>
+                    </form>
+
                 </section>
             }
         </div>
+
+        @* ---=== ARCHIVE: inactive customers, only shown with ?showArchive=true ===--- *@
+        @if (Model.ShowArchive)
+        {
+            <section class="panel">
+                <h2>Arkiv – inaktive kunder</h2>
+
+                @if (!Model.InactiveCustomers.Any())
+                {
+                    <p>Der er ingen inaktive kunder.</p>
+                }
+
+                @foreach (var c in Model.InactiveCustomers)
+                {
+                    <section class="customer-summary">
+                        <div class="customer-primary">
+                            <strong>@c.Name <span>·</span> Kunde #@c.CustomerId</strong>
+                            <span>Kontakt: @c.ContactPerson</span>
+                        </div>
+                        <div class="customer-contact">
+                            <span>@c.Email</span>
+                            <span>@c.Phone</span>
+                        </div>
+                        <form method="post" asp-page-handler="RestoreCustomer" asp-route-customerId="@c.CustomerId" style="display:inline">
+                            <button type="submit" class="button button-light customer-button">Genaktiver</button>
+                        </form>
+                    </section>
+                }
+            </section>
+        }
+
     </main>
 </div>
