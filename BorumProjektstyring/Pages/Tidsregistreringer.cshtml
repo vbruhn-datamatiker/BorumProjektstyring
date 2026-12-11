@@ -257,7 +257,7 @@
 
                 <!-- Overtime Filter Buttons (Pure Razor Tag Helpers) -->
                 <div class="mb-3 d-flex gap-2 align-items-center">
-
+                    <!-- Overtime Filter Label -->
                     <div class="btn-group" role="group">
                         <a asp-page="./Tidsregistreringer"
                            asp-route-ProjectId="@Model.ProjectId"
@@ -269,6 +269,7 @@
                            class="btn @(currentFilter == "all" ? "button button-dark" : "button button-light")">
                             Alle
                         </a>
+                        <!-- Exstra Time Filter Buttons -->
                         <a asp-page="./Tidsregistreringer"
                            asp-route-ProjectId="@Model.ProjectId"
                            asp-route-SearchTerm="@Model.SearchTerm"
@@ -279,6 +280,7 @@
                            class="btn @(currentFilter == "Ekstra" ? "button button-dark" : "button button-light")">
                             Kun Ekstra tid
                         </a>
+                        <!-- Regular Time Filter Button -->
                         <a asp-page="./Tidsregistreringer"
                            asp-route-ProjectId="@Model.ProjectId"
                            asp-route-SearchTerm="@Model.SearchTerm"

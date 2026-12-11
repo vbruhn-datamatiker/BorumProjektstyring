@@ -182,7 +182,10 @@ namespace BorumProjektstyring.Pages
                     return NotFound();
                 }
 
+                
                 logsToExport = _timeLogFilter.GetFilteredAndSortedTimeLogsForUser(user.UserId, OvertimeFilter, SortOrder);
+
+                
                 fileName = $"Tidsregistreringer_Bruger_{user.UserId}_{DateTime.Now:yyyyMMdd}.csv";
             }
             else

@@ -32,6 +32,7 @@ public sealed class ProfileImageValidator
 {
     // Limiting the input before decoding protects the server from unnecessarily
     // large uploads and reduces memory/disk pressure.
+    // max is 5mb
     public const long MaximumFileSize = 5 * 1024 * 1024;
 
     // Very large dimensions can consume significant resources when decoded,

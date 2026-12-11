@@ -107,6 +107,8 @@ namespace ClassLib.Service
                 "user_desc" => filteredLogs.OrderByDescending(t => t.User?.Name ?? t.UserId.ToString()).ToList(),
                 "address_asc" => filteredLogs.OrderBy(t => t.Task?.Location?.Address ?? "").ToList(),
                 "address_desc" => filteredLogs.OrderByDescending(t => t.Task?.Location?.Address ?? "").ToList(),
+                "department_asc" => filteredLogs.OrderBy(t => t.Task?.DepartmentId.ToString()).ToList(),
+                "department_desc" => filteredLogs.OrderByDescending(t => t.Task?.DepartmentId.ToString()).ToList(),
                 "hours_asc" => filteredLogs.OrderBy(t => t.Hours).ToList(),
                 "hours_desc" => filteredLogs.OrderByDescending(t => t.Hours).ToList(),
                 _ => filteredLogs.OrderByDescending(t => t.Date).ToList()
