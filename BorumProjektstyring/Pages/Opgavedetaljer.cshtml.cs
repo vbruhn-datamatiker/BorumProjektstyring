@@ -372,9 +372,8 @@ namespace BorumProjektstyring.Pages
             {
                 Title = NoteInput.Title.Trim(),
                 Description = NoteInput.Description.Trim(),
-                ProjectId = selectedTask.ProjectId,
                 OwnerUserId = selectedTask.CreatorUserId, //TODO sæt evt. notens forfatter til at være den bruger, som er logget ind og opretter noten?
-                TaskId = taskId,
+                TaskId = taskId //Sørger for, at noten kun tilføjes til en opgaveId.
             };
 
             try
