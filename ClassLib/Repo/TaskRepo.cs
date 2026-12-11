@@ -49,6 +49,7 @@ namespace ClassLib.Repo
             
         }
 
+      
 
         /// <summary>
         /// Deletes/removes a task from the database and saves the changes.
@@ -171,6 +172,7 @@ namespace ClassLib.Repo
             //properties, der skal opdateres:
             taskToUpdate.Type = newTask.Type;
             taskToUpdate.StatusId = newTask.StatusId;
+            taskToUpdate.Status = newTask.Status;
             taskToUpdate.DepartmentId = newTask.DepartmentId;
             taskToUpdate.Location.Address = newTask.Location.Address;
             taskToUpdate.Location.PostalCode = newTask.Location.PostalCode;

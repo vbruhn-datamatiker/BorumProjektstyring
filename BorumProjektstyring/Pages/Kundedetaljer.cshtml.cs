@@ -95,7 +95,7 @@ namespace BorumProjektstyring.Pages
             {
                 ProjectTitle = ProjektInput.ProjectTitle,
                 Type = ProjektInput.Type,
-                StartDate = ProjektInput.StartDate!.Value,
+                StartDate = ProjektInput.StartDate,
                 History = ProjektInput.History ?? string.Empty,
                 CustomerId = id,
                 OwnerUserId = ProjektInput.OwnerUserId,
@@ -246,7 +246,7 @@ namespace BorumProjektstyring.Pages
                 ProjectId = ProjektInput.ProjectId,
                 ProjectTitle = ProjektInput.ProjectTitle,
                 Type = ProjektInput.Type,
-                StartDate = ProjektInput.StartDate.Value, // Assuming StartDate is not null since it is required in ProjektInput
+                StartDate = ProjektInput.StartDate, // Assuming StartDate is not null since it is required in ProjektInput
                 History = ProjektInput.History,
                 CustomerId = id,
                 OwnerUserId = ProjektInput.OwnerUserId,

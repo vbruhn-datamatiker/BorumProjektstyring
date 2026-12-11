@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
+using ClassLib.Model;
 
 namespace BorumProjektstyring.Pages.Inputs
 {
@@ -21,7 +22,7 @@ namespace BorumProjektstyring.Pages.Inputs
 
         [BindProperty]
         [Required(ErrorMessage = "Startdato skal udfyldes.")]
-        public DateTime? StartDate { get; set; }
+        public DateTime StartDate { get; set; }
 
         [BindProperty]
         [Required(ErrorMessage ="Du kan ikke oprette et projekt uden at udfylde en beskrivelse")]
@@ -39,5 +40,9 @@ namespace BorumProjektstyring.Pages.Inputs
         [BindProperty]
         [Range(1, int.MaxValue, ErrorMessage = "Vælg en projektstatus.")]
         public int StatusId { get; set; }
+
+        public List<Note> Notes { get; set; } = new();
+
+        public string StatusName { get; set; } = string.Empty;
     }
 }
