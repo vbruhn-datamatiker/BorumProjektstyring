@@ -1,7 +1,7 @@
 ﻿@*@page "{taskId:int} sørger for at binde den specifikke tasks' id fra url'en som en query string
-for at returnere task'en på brugergrænsefladen*@
+for at returnere task'en på brugergrænsefladen"*@
 
-@page "{taskId:int}" 
+@page "{taskId:int}"
 @model BorumProjektstyring.Pages.Opgavedetaljer
 @{
     ViewData["Title"] = "Opgavedetaljer";
@@ -11,34 +11,33 @@ for at returnere task'en på brugergrænsefladen*@
 <link rel="stylesheet" href="~/opgavedetaljer.css" asp-append-version="true" />
 
 
-@*//TODO Sørg for, at opgaven henviser til kunden, projektet osv.*@
-
-@*//TODO Sørg for, at vi kan søge efter kunder, projekter og opgaver herinde ligesom vi kan i de andre sider. 
-    Skal alt dette bare samles i Layout?*@
 
 <div class="task-page">
     <div class="task-content">
-        <!-- MAIN TASK CONTENT: Contains all information and controls related to the selected task. -->
+
+        <!-- MAIN TASK CONTENT: Contains the selected task, its actions, detailed information, location, and notes. -->
         <main class="task-main">
 
             
 
             <!-- TASK HEADING: Displays the task number, a short description, and the time-registration button. -->
+
             <div class="task-heading">
-                <div><h1>Opgave #@Model.TaskId</h1><p>Se registrerede timer efter dato, bruger, projekt og opgave.</p></div>
-                <button class="button button-dark">+ Registrer timer</button>
+                <div><h1>Opgave #@Model.TaskId</h1><p>Se detaljer om den valgte opgave og dets projekt, 
+                    opgavens timeregisteringer samt noter tilknyttet denne opgave.</p></div>
+                <button class="dark-button">+ Registrer timer</button>
             </div>
 
             @*//TODO Skal Tidsregistrering fjernes eller oprettes som egen sektion?*@
             <!-- SUMMARY CARDS: Shows a summary of registered hours, time registrations, and employees. -->
+
             <div class="summary-cards">
                 <div class="summary-card"><span class="summary-label">Timer i alt</span><strong class="summary-value">6,5 t</strong><span class="summary-detail">Med de valgte filtre</span></div>
                 <div class="summary-card"><span class="summary-label">Tidsregistreringer</span><strong class="summary-value">3</strong><span class="summary-detail">Fordelt på 1 opgave</span></div>
                 <div class="summary-card"><span class="summary-label">Medarbejdere</span><strong class="summary-value">2</strong><span class="summary-detail">Brugere med registrerede timer</span></div>
             </div>
 
-            @* //TODO ER ALLE INFO KORREKTE -  HENTER DEN FRA DEN RIGTIGE PROPERTY/METODE?
- *@ 
+            
 
             <!-- TASK COLUMNS: Divides the page into the main task-information area and the project sidebar. -->
             <div class="task-columns">
@@ -50,9 +49,9 @@ for at returnere task'en på brugergrænsefladen*@
                             <div>
                                 <p class="eyebrow">VALGT OPGAVE</p>
 
-                                @*                             <!--Opgavens type/beskrivelse. -->
+                                <!--Opgavens type/beskrivelse. -->
 
- *@                              <p>@Model.Type</p>
+                                <p>Opgavens type/beskrivelse: @Model.Type</p>
                             </div>
 
                             <!-- Knapper for "Slet" og "Rediger" opgaver -->
@@ -78,8 +77,8 @@ for at returnere task'en på brugergrænsefladen*@
                             </div>
                         </div>
 
-                        <!-- EDIT TASK FORM: Appears when ShowUpdateForm is true and allows the user to update task data. -->
-                        @if (Model.ShowUpdateForm)
+                        <!-- EDIT TASK FORM: Appears when ShowUpdateTaskForm is true and allows the user to update task data. -->
+                        @if (Model.ShowUpdateTaskForm)
                         {
                             <section class="task-panel update-task-panel" aria-labelledby="updateTaskHeading">
                                 <div class="task-panel-inner">
@@ -131,15 +130,17 @@ for at returnere task'en på brugergrænsefladen*@
                                             <span asp-validation-for="PostalCode" class="text-danger"></span>
                                         </div>
 
+                                            <br />
+
                                         <div class="form-actions">
-                                             <button type="submit" class="button button-dark">
+                                            <button type="submit" class="dark-button save-button">
                                                 Gem ændringer
                                             </button>
 
-                                             <a class="button button-light"
+                                            <a class="outline-button cancel-button"
                                                asp-page="/Opgavedetaljer"
                                                asp-route-taskId="@Model.TaskId">
-                                                Annuller
+                                                Annullér
                                             </a>
                                         </div>
                                     </form>
@@ -169,8 +170,10 @@ for at returnere task'en på brugergrænsefladen*@
 
                             @*//TODO Husk at Koordinator (Projektkoordinator) skal sættes via kode - ikke skrevet som Jane Nielsen selv i HTML*@
 
-                        </div><div><span class="detail-label">Projektkoordinator</span><span class="detail-value">Jane Nielsen</span></div>
+                        </div><div><span class="detail-label">Projektkoordinator</span><span class="detail-value"> Jane Nielsen</span></div>
                             </div>
+
+
 
                             <!-- LOCATION SECTION: Displays the location ID, address, postal code, and map placeholder. -->
                             <div class="location"><h3>Lokation</h3>
@@ -179,45 +182,118 @@ for at returnere task'en på brugergrænsefladen*@
 
 
 
-                                    @*//TODO Lav egen sektion for Noter, der selv henter ind og kalder på Noter + 
-                                        opdater Koordinator til at være afhængig af databasen/klassen*@
+                                    @*//TODO Lav "Opret note", "Slet note" og "Redigér note"-knapper færdige! *@
+
 
                             <!-- NOTES SECTION: Displays notes connected to the task and controls for viewing or adding notes. -->
-                            <div class="notes"><div class="notes-header"><strong>Noter</strong
-                            ><button class="notes-select">Vis: Projekt #204　⌄</button>
-                            <span class="notes-type">Opgave / Tidsregistrering</span>
-                             <button class="button button-light">+ Tilføj note</button></div><div class="notes-body">
-                                <strong>Adgangskrav til lokationen</strong><p>Aftal adgang med kundens kontaktperson inden ankomst.</p>
-                                </div><div class="notes-footer"><span>Opgave #104 · Kontoretablering</span
-                                ><span>◉　Koordinator: Jane Nielsen</span></div></div>
-                        </div>
+
+                            <div class="notes"><div class="notes-header"><strong>Noter til opgaven</strong
+
+                            ><button class="notes-select">Vis: @Model.TaskProject.ProjectTitle </button>
+
+                            <span class="notes-type">Opgavetype: @Model.Type</span>
+
+                            <a class="button button-dark note-create-button"
+                               asp-page="/Opgavedetaljer"
+                               asp-route-taskId="@Model.TaskId"
+                               asp-route-showCreateNoteForm="true">
+                                + Tilføj ny note
+                            </a>
+                            </div>
+
+                            @if (Model.ShowCreateNoteForm)
+                            {
+                                <form method="post" asp-page-handler="CreateNote" class="note-create-form">
+                                    <input type="hidden" asp-for="TaskId" />
+
+                                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                                    <div class="form-group">
+                                        <label asp-for="NoteTitle"></label>
+                                        <input asp-for="NoteTitle" class="form-control" />
+                                        <span asp-validation-for="NoteTitle" class="text-danger"></span>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label asp-for="NoteDescription"></label>
+                                        <textarea asp-for="NoteDescription" class="form-control" rows="4"></textarea>
+                                        <span asp-validation-for="NoteDescription" class="text-danger"></span>
+                                    </div>
+
+                                    <div class="form-actions">
+                                        <button type="submit" class="dark-button save-button">
+                                            Gem note
+                                        </button>
+
+                                        <a class="outline-button cancel-button"
+                                           asp-page="/Opgavedetaljer"
+                                           asp-route-taskId="@Model.TaskId">
+                                            Annullér
+                                        </a>
+                                    </div>
+                                </form>
+                            }
+
+                            <div class="notes-body">
+                                @if(Model.Notes.Count==0)
+                                {
+                                    <p> Der er endnu ingen noter til opgaven.</p>
+                                }
+                                else
+                                {
+                                    @foreach (var note in Model.Notes)
+                                    {
+                                        <article class="note-row">
+                                            <div class="note-content">
+                                                <strong>@note.Title</strong>
+                                                <p>@note.Description</p>
+                                                <p>@note.OwnerUser</p>
+                                            </div>
+
+                                            <div class="note-actions">
+                                                <form method="post" asp-page-handler="UpdateNote">
+                                                    <input type="hidden" name="TaskId" value="@Model.TaskId" />
+                                                    <input type="hidden" name="NoteId" value="@note.NoteId" />
+                                                    <button type="submit" class="outline-button">Redigér</button>
+                                                </form>
+
+                                                <form method="post" asp-page-handler="DeleteNote">
+                                                    <input type="hidden" name="TaskId" value="@Model.TaskId" />
+                                                    <input type="hidden" name="NoteId" value="@note.NoteId" />
+                                                    <button type="submit" class="outline-button">Slet</button>
+                                                </form>
+                                            </div>
+                                        </article>
+                                    }
+                                }
+                            </div>
                     </section>
 
-                    @*//TODO Lav Projekt-sektionen også for sig!*@
+                    
 
                     <!-- PROJECT SIDEBAR: Shows related project information, project details, and related records. -->
                     <aside class="task-panel project-panel">
                         <span class="detail-label">Opgavens tilknyttede projekt</span>
 
-                        <h2>Projekt #@Model.Project.ProjectId</h2>
-                        <p class="project-name">@Model.Project.ProjectTitle</p>
+                        <h2>Projekt #@Model.TaskProject.ProjectId</h2>
+                        <p class="project-name">@Model.TaskProject.ProjectTitle</p>
 
                         <div class="details-grid">
                             <div>
                                 <span class="detail-label">Projektstatus</span>
                                 <span class="detail-value">
-                                    @(Model.Project.Status?.StatusName ?? "Ikke registreret")
+                                    @(Model.TaskProject.Status?.StatusName ?? "Ikke registreret")
                                 </span>
                             </div>
 
                             <div>
                                 <span class="detail-label">Projektets startdato</span>
                                 <span class="detail-value">
-                                    @Model.Project.StartDate.ToString("dd-MM-yyyy")
+                                    @Model.TaskProject.StartDate.ToString("dd-MM-yyyy")
                                 </span>
                             </div>
 
-                            @*//TODO Lav Project EndDate korrekt ligesom StartDate- når denne er tilføjet databasen*@
+                            
                             <div>
                                 <span class="detail-label">Projektets slutdato</span>
                                 <span class="detail-value">--:--:--</span>
@@ -226,23 +302,24 @@ for at returnere task'en på brugergrænsefladen*@
                             <div>
                                 <span class="detail-label">Oprettet af</span>
                                 <span class="detail-value">
-                                    @(Model.Project.OwnerUser?.Name ?? "Ikke registreret")
+                                    @(Model.TaskProject.OwnerUser?.Name ?? "Ikke registreret")
                                 </span>
                                 <small class="detail-label">
-                                    Bruger #@Model.Project.OwnerUserId
+                                    Bruger #@Model.TaskProject.OwnerUserId
                                 </small>
                             </div>
 
                             <div>
                                 <span class="detail-label">Kunde</span>
                                 <span class="detail-value">
-                                    @(Model.Project.Customer?.Name ?? "Ikke registreret")
+                                    @(Model.TaskProject.Customer?.Name ?? "Ikke registreret")
                                 </span>
                             </div>
                         </div>
 
                         <!-- PROJECT SIDEBAR EXTRA: Shows records related to the project. -->
                         @*//TODO lav relaterede poster/links korrekt her!*@
+
                         <div class="related">
                             <h3>Relaterede poster</h3>
                             <p>6,5 timer · 3 tidsregistreringer</p>
@@ -251,7 +328,7 @@ for at returnere task'en på brugergrænsefladen*@
                         </div>
 
                         <div class="project-footer">
-                            Projekt #@Model.Project.ProjectId · @Model.Project.ProjectTitle
+                            Projekt #@Model.TaskProject.ProjectId · @Model.TaskProject.ProjectTitle
                         </div>
                     </aside>
                  </div>

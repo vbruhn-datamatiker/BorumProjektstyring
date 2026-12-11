@@ -35,8 +35,8 @@
 
                     <!-- My task input fields go here -->
 
-                    <button type="submit" class="button button-dark">
-                        <span aria-hidden="true">＋</span> Opret nyt projekt
+                    <button type="submit" class="button button-dark-green">
+                        <span aria-hidden="true">＋</span> Opret ny opgave
                     </button>
                 </form>
             </div>
@@ -69,7 +69,7 @@
             </div>
             <div>
                 <span class="summary-label">Startdato</span>
-                <strong>@Model.StartDate</strong>
+                <strong>@Model.TaskStartDate</strong>
             </div>
 
             <div class="project-history">
@@ -218,11 +218,11 @@
                         </div>
                         <div>
                             <dt>Startdato</dt>
-                            <dd>@Model.StartDate</dd>
+                            <dd>@Model.TaskStartDate</dd>
                         </div>
                         <div>
                             <dt>Slutdato</dt>
-                            <dd>@Model.EndDate</dd>
+                            <dd>@Model.TaskEndDate</dd>
                         </div>
                         <div class="created-by-row">
                             <dt>Oprettet af</dt>
