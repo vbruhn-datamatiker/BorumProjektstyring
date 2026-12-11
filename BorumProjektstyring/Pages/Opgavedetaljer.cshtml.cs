@@ -15,8 +15,7 @@ namespace BorumProjektstyring.Pages
     public class Opgavedetaljer : PageModel
     {
 
-        //TODO skal jeg gøre brug af TaskRepo etc. eller IRepo<Task>?
-        //TODO husk at opdatere summary af hver metode.
+        //TODO Refaktorer til at bruge IRepo<Task> fremfor TaskRepo.
 
         private readonly VwTaskWithInfoRepo _viewRepo;
                
@@ -28,6 +27,10 @@ namespace BorumProjektstyring.Pages
 
         private readonly NoteRepo _noteRepo;
 
+        /// <summary>
+        /// Initialiserer (opretter) siden og modtager de repositories, der bruges til at hente og ændre
+        /// opgaver, projekter, statusser og noter.
+        /// </summary>
         public Opgavedetaljer(VwTaskWithInfoRepo viewRepo, TaskRepo taskRepo, StatusRepo statusRepo, ProjectRepo projectRepo, NoteRepo noteRepo)
         {
             _viewRepo = viewRepo;
@@ -38,7 +41,7 @@ namespace BorumProjektstyring.Pages
         }
 
 
-        //TODO skal alle setter være private set?
+        //TODO hvilke setter bør være private set?
 
         [BindProperty(SupportsGet = true)] //binder TaskId via URL'en.
         public int TaskId { get; set; }
@@ -65,12 +68,13 @@ namespace BorumProjektstyring.Pages
         public NoteInput NoteInput { get; set; } = new();
 
         /// <summary>
-        /// Retrieves the selected task using its id. Then it fills out the page properties with
-        /// the task details, and displays the task details page.
+        /// Henter den valgte opgave, det tilknyttede projekt og opgavens noter.
+        /// Udfylder sidens inputmodeller med oplysningerne og henter de tilgængelige statusser.
+        /// Hvis en note skal redigeres, udfyldes note-inputmodellen også med notens oplysninger.
         /// </summary>
         /// <returns>
-        /// The task details page if the task exists; otherwise, a
-        /// <see cref="NotFoundResult"/> response.
+        /// Opgavedetaljesiden, hvis opgaven, projektet og opgaveentiteten findes.
+        /// Ellers returneres en <see cref="NotFoundResult"/>.
         /// </returns>
         public IActionResult OnGet()
         {
@@ -147,11 +151,14 @@ namespace BorumProjektstyring.Pages
 
 
         /// <summary>
-        /// Deletes the selected task from the database using its task ID.
+        /// Sletter den valgte opgave fra databasen og bruger opgavens projekt-id til at
+        /// viderestille brugeren tilbage til projektdetaljesiden.
         /// </summary>
         /// <returns>
-        /// A redirect to the project page if the task was deleted successfully;
-        /// otherwise, a <see cref="NotFoundResult"/> response if the task does not exist.
+        /// En viderestilling til projektdetaljesiden, hvis opgaven slettes.
+        /// Hvis opgaven ikke findes, returneres en <see cref="NotFoundResult"/>.
+        /// Hvis sletningen fejler på grund af en databasefejl, vises den aktuelle side
+        /// med en fejlmeddelelse.
         /// </returns>
 
         public IActionResult OnPostDeleteTask()
@@ -193,12 +200,13 @@ namespace BorumProjektstyring.Pages
 
 
         /// <summary>
-        /// Updates the selected task with the editable values submitted by the user.
+        /// Validerer og opdaterer den valgte opgave med de redigerbare værdier, som brugeren
+        /// har indsendt. Ved fejl genindlæses opgavedetaljerne med de relevante fejlmeddelelser.
         /// </summary>
         /// <returns>
-        /// The current page with validation errors if the submitted values are invalid;
-        /// otherwise, a <see cref="NotFoundResult"/> response if the task does not exist,
-        /// or a redirect to the task details page after the update succeeds.
+        /// Den aktuelle side med valideringsfejl, hvis inputtet er ugyldigt, en
+        /// <see cref="NotFoundResult"/>, hvis opgaven eller dens placering ikke findes,
+        /// eller en viderestilling til opgavedetaljesiden, hvis opdateringen lykkes.
         /// </returns>
 
         public IActionResult OnPostUpdateTask()
@@ -273,6 +281,15 @@ namespace BorumProjektstyring.Pages
             }
         }
 
+        /// <summary>
+        /// Genindlæser opgavedetaljerne og gendanner de værdier, brugeren indsendte i
+        /// opdateringsformularen. Viser formularen igen, så validerings- eller databasefejl
+        /// kan præsenteres for brugeren.
+        /// </summary>
+        /// <returns>
+        /// Opgavedetaljesiden med opdateringsformularen vist, eller det resultat som returneres,
+        /// hvis opgaven ikke længere kan indlæses.
+        /// </returns>
         private IActionResult ReloadTaskDetailsWithUpdateForm()
         {
             
@@ -306,6 +323,17 @@ namespace BorumProjektstyring.Pages
             return Page();
         }
 
+        /// <summary>
+        /// Validerer og opretter en ny note, der knyttes til den valgte opgave.
+        /// Ved succes viderestilles brugeren til opgavedetaljesiden, og ved validerings-,
+        /// argument- eller databasefejl genindlæses siden med formularen og fejlmeddelelsen.
+        /// </summary>
+        /// <param name="taskId">Id'et på den opgave, som noten skal tilknyttes.</param>
+        /// <returns>
+        /// En viderestilling til opgavedetaljesiden ved succes, en
+        /// <see cref="NotFoundResult"/>, hvis opgaven ikke findes, eller den aktuelle side
+        /// med fejlmeddelelser, hvis noten ikke kan valideres eller gemmes.
+        /// </returns>
         public IActionResult OnPostCreateNote(int taskId)
         {
             TaskId = taskId;
@@ -401,6 +429,16 @@ namespace BorumProjektstyring.Pages
         }
 
 
+        /// <summary>
+        /// Kontrollerer, at opgaven og den tilknyttede note findes, og sletter derefter noten.
+        /// </summary>
+        /// <param name="taskId">Id'et på opgaven, som noten er tilknyttet.</param>
+        /// <param name="noteId">Id'et på noten, der skal slettes.</param>
+        /// <returns>
+        /// En viderestilling til opgavedetaljesiden, hvis noten slettes, en
+        /// <see cref="NotFoundResult"/>, hvis opgaven eller noten ikke findes, eller den
+        /// aktuelle side med en fejlmeddelelse ved en databasefejl.
+        /// </returns>
         public IActionResult OnPostDeleteNote(int taskId, int noteId)
         {
             TaskId = taskId;
@@ -445,6 +483,18 @@ namespace BorumProjektstyring.Pages
         }
 
 
+        /// <summary>
+        /// Validerer og opdaterer titlen og beskrivelsen på den valgte note.
+        /// Ved fejl genindlæses opgavedetaljerne med noteformularen og relevante
+        /// fejlmeddelelser.
+        /// </summary>
+        /// <param name="taskId">Id'et på opgaven, som noten er tilknyttet.</param>
+        /// <param name="noteId">Id'et på noten, der skal opdateres.</param>
+        /// <returns>
+        /// En viderestilling til opgavedetaljesiden ved succes, en
+        /// <see cref="NotFoundResult"/>, hvis opgaven eller noten ikke findes, eller den
+        /// aktuelle side med validerings- eller databasefejl.
+        /// </returns>
         public IActionResult OnPostUpdateNote(int taskId, int noteId)
         {
             TaskId = taskId;

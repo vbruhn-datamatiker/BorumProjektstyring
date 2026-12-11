@@ -22,8 +22,7 @@ namespace BorumProjektstyring.Pages.Inputs
 
         [BindProperty]
         [Required(ErrorMessage = "Startdato skal udfyldes.")]
-        [DataType(DataType.Date)]
-        public DateTime? StartDate { get; set; }
+        public DateTime StartDate { get; set; }
 
         [BindProperty]
         [Required(ErrorMessage ="Du kan ikke oprette et projekt uden at udfylde en beskrivelse")]

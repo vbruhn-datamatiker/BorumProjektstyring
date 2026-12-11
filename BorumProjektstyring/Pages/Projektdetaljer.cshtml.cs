@@ -216,18 +216,11 @@ namespace BorumProjektstyring.Pages
 
             if (!TryValidateModel(ProjektInput, nameof(ProjektInput)))
             {
-                return ShowUpdateProjectFormAgain();
-            }
-
-            if (ProjektInput.StartDate is not DateTime startDate)
-            {
-                ModelState.AddModelError(
-                    "ProjektInput.StartDate",
-                    "Startdato skal udfyldes.");
 
                 return ShowUpdateProjectFormAgain();
             }
 
+          
             var projectToUpdate = _projectRepo.GetById(ProjektInput.ProjectId);
 
             if (projectToUpdate == null)
@@ -252,7 +245,7 @@ namespace BorumProjektstyring.Pages
                 projectToUpdate.ProjectTitle = ProjektInput.ProjectTitle;
                 projectToUpdate.Type = ProjektInput.Type;
                 projectToUpdate.StatusId = ProjektInput.StatusId;
-                projectToUpdate.StartDate = startDate;
+                projectToUpdate.StartDate = ProjektInput.StartDate;
                 projectToUpdate.History = ProjektInput.History;
 
                 var result = _projectRepo.Update(

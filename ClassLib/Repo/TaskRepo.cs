@@ -49,11 +49,7 @@ namespace ClassLib.Repo
             
         }
 
-        public bool PostalCodeExists(string postalCode)
-        {
-            return _dbContext.PostalCodes.Any(postal => postal.PostalCode1 == postalCode);
-        }
-
+      
 
         /// <summary>
         /// Deletes/removes a task from the database and saves the changes.
