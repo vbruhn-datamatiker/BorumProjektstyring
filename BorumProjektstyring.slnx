@@ -1,6 +1,7 @@
 <Solution>
-  <Project Path="BorumProjektstyring/BorumProjektstyring.csproj" />
   <Project Path="BorumProjektstyring.Tests/BorumProjektstyring.Tests.csproj" />
+  <Project Path="BorumProjektstyring/BorumProjektstyring.csproj" />
   <Project Path="ClassLib/ClassLib.csproj" Id="df802d55-d876-4e96-8ac8-426935d86833" />
   <Project Path="PasswordMaker/PasswordMaker.csproj" Id="dfc40141-30e5-4cce-9717-8818cc474b64" />
+  <Project Path="PostalCodesRetriever/PostalCodesRetriever.csproj" Id="9f790e28-9a6d-4a77-a334-054c8a3b8e5d" />
 </Solution>

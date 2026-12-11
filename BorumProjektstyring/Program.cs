@@ -1,6 +1,7 @@
 using ClassLib.Model;
 using ClassLib.Repo;
 using ClassLib.Interface;
+using ClassLib.Security;
 using ClassLib.Service;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -18,11 +19,16 @@ namespace BorumProjektstyring
 
             // Add services to the container.
             builder.Services.AddRazorPages();
+            builder.Services.Configure<ProfileImageStorageOptions>(
+                builder.Configuration.GetSection("ProfileImageStorage"));
+            builder.Services.AddScoped<IProfileImageStorage, LocalProfileImageStorage>();
+            builder.Services.AddScoped<ProfileImageValidator>();
             builder.Services.AddScoped<VwTaskWithInfoRepo>();
             builder.Services.AddScoped<TaskRepo>();
             builder.Services.AddScoped<ITaskWithInfoRepo, VwTaskWithInfoRepo>();
             builder.Services.AddScoped<ITimeLogRepo, TimeLogRepo>();
             builder.Services.AddScoped<IAbsenceRepo, AbsenceRepo>();
+            builder.Services.AddScoped<IProjectRepo, ProjectRepo>();
 
             builder.Services.AddDbContext<BorumBygDBContext>();
             builder.Services.AddScoped<CustomerRepo>();
@@ -36,6 +42,8 @@ namespace BorumProjektstyring
             builder.Services.AddScoped<IUserAuthRepo, UserAuthRepo>();
             builder.Services.AddScoped<UserService>();
             builder.Services.AddScoped<AdminService>();
+            builder.Services.AddScoped<TimeLogFilter>();
+
 
             builder.Services.Configure<CookiePolicyOptions>(options =>
             {

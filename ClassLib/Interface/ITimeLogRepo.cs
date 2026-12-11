@@ -14,6 +14,10 @@ namespace ClassLib.Interface
         // Upsert method: If a TimeLog entry exists for the given userId, taskId, date, and type, it updates the hours. If it doesn't exist, it creates a new TimeLog entry with the provided details.
         TimeLog Upsert(int userId, int taskId, DateTime date, string type, decimal hours);
 
+        List<TimeLog> GetTimeLogsByProjectId(int projectId);
+
+        ClassLib.Model.Task GetTaskByTimeLogId(int timeLogId);
+
     }
 
 }

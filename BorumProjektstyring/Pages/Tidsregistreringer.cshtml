@@ -1,4 +1,392 @@
 ﻿@page
 @model BorumProjektstyring.Pages.TidsregistreringerModel
 @{
+    ViewData["Title"] = "Tidsregistreringer";
 }
+
+<link rel="stylesheet" href="~/css/Tidsregistreringer.css" asp-append-version="true" />
+
+
+
+        <!-- ================================================================
+     FILTER AND PROJECT SUMMARY
+     This is the top section of the page, containing the search/filter forms and the project summary cards.
+    
+     ================================================================ -->
+<div class="filter-field">
+    <div class="filter-box mb-3 @(Model.IsUserFilterActive ? "" : "filter-box-active")">
+        <div class="row g-3">
+            <div class="col-md-5">
+                <form method="get" class="d-flex gap-2 align-items-end">
+                    <input type="hidden" asp-for="ProjectId" />
+                    <input type="hidden" name="UserId" value="0" />
+                    <input type="hidden" name="UserSearchTerm" value="" />
+                    <input type="hidden" asp-for="SortOrder" />
+                    <input type="hidden" asp-for="OvertimeFilter" />
+
+                    <div class="flex-grow-1">
+                        <label asp-for="SearchTerm" class="form-label">Søg kunde eller projekt ID</label>
+                        <input asp-for="SearchTerm" class="form-control" placeholder="Indtast søgeord..." />
+                    </div>
+
+                    <button type="submit" class="button button-light">Søg</button>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+                    {
+                        <a asp-page="./Tidsregistreringer"
+                           asp-route-ProjectId="@Model.ProjectId"
+                           asp-route-UserId="0"
+                           asp-route-UserSearchTerm=""
+                           class="button button-light">Nulstil</a>
+                    }
+                </form>
+            </div>
+
+            <div class="col-md-7">
+                <form method="get" class="d-flex gap-2 align-items-end">
+                    <input type="hidden" asp-for="SearchTerm" />
+                    <input type="hidden" name="UserId" value="0" />
+                    <input type="hidden" name="UserSearchTerm" value="" />
+                    <input type="hidden" asp-for="SortOrder" />
+                    <input type="hidden" asp-for="OvertimeFilter" />
+
+                    <div class="flex-grow-1">
+                        <label asp-for="ProjectId" class="form-label">Vælg projekt (@Model.ProjectOptions.Count fundet)</label>
+                        <select asp-for="ProjectId" asp-items="Model.ProjectOptions" class="form-select">
+                            @if (!Model.ProjectOptions.Any())
+                            {
+                                <option value="">Ingen projekter matchede søgningen</option>
+                            }
+                        </select>
+                    </div>
+
+                    <button type="submit" class="button button-light" disabled="@(!Model.ProjectOptions.Any())">
+                        Skift projekt
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-box @(Model.IsUserFilterActive ? "filter-box-active" : "")">
+        <div class="row g-3">
+            <div class="col-md-5">
+                <form method="get" class="d-flex gap-2 align-items-end">
+                    <input type="hidden" name="ProjectId" value="0" />
+                    <input type="hidden" name="SearchTerm" value="" />
+                    <input type="hidden" asp-for="UserId" />
+                    <input type="hidden" asp-for="SortOrder" />
+                    <input type="hidden" asp-for="OvertimeFilter" />
+
+                    <div class="flex-grow-1">
+                        <label asp-for="UserSearchTerm" class="form-label">Søg medarbejder</label>
+                        <input asp-for="UserSearchTerm" class="form-control" placeholder="Indtast navn, e-mail eller ID..." />
+                    </div>
+
+                    <button type="submit" class="button button-light">Søg</button>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.UserSearchTerm) || Model.UserId > 0)
+                    {
+                        <a asp-page="./Tidsregistreringer"
+                           asp-route-ProjectId="0"
+                           asp-route-SearchTerm=""
+                           class="button button-light">Nulstil</a>
+                    }
+                </form>
+            </div>
+
+            <div class="col-md-7">
+                <form method="get" class="d-flex gap-2 align-items-end">
+                    <input type="hidden" name="ProjectId" value="0" />
+                    <input type="hidden" name="SearchTerm" value="" />
+                    <input type="hidden" asp-for="UserSearchTerm" />
+                    <input type="hidden" asp-for="SortOrder" />
+                    <input type="hidden" asp-for="OvertimeFilter" />
+
+                    <div class="flex-grow-1">
+                        <label asp-for="UserId" class="form-label">Vælg medarbejder (@Model.UserOptions.Count fundet)</label>
+                        <select asp-for="UserId" asp-items="Model.UserOptions" class="form-select">
+                            @if (!Model.UserOptions.Any())
+                            {
+                                <option value="">Ingen medarbejdere matchede søgningen</option>
+                            }
+                        </select>
+                    </div>
+
+                    <button type="submit" class="button button-light" disabled="@(!Model.UserOptions.Any())">
+                        Skift medarbejder
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+        <div class="Timelog-summary-cards">
+            <div class="Timelog-summary-card">
+                <span class="summary-label">Timer i alt</span>
+                <strong class="summary-value">@Model.TotalLoggedHours.ToString("0.0")</strong>
+                <span class="summary-detail">Med de valgte filtre (total: @Model.RawTotalLoggedHours.ToString("0.0"))</span>
+            </div>
+
+            <div class="Timelog-summary-card">
+                <span class="summary-label">Tidsregistreringer</span>
+                <strong class="summary-value">@Model.TotalTimeLogs</strong>
+                <span class="summary-detail">Fordelt på @Model.TotalTasks opgaver</span>
+            </div>
+
+            <div class="Timelog-summary-card">
+                <span class="summary-label">Medarbejdere</span>
+                <strong class="summary-value">@Model.TotalUsers</strong>
+                <span class="summary-detail">Brugere med registrerede timer</span>
+            </div>
+        </div>       
+       <!-- ================================================================
+     TIMELOG DETAILS PAGE
+     The shared _Layout supplies the left navigation and the topbar.
+     This file contains only the content of the timelog details page.
+     ================================================================ -->
+
+<div class="project-details-page">
+    @if (Model.IsUserFilterActive ? Model.SelectedUser is not null : Model.Project is not null)
+    {
+        <!-- =========================
+             PROJECT HEADER
+             ========================= -->
+        <header class="project-header">
+            <div>                
+                <h1>@(Model.IsUserFilterActive ? Model.SelectedUser?.Name : Model.Project.ProjectTitle)</h1>
+            </div>
+
+            <!-- These buttons are intentionally not functional yet. -->
+            <div class="header-actions">
+                <button type="button" class="button button-secondary" disabled>
+                    Gå til ugeseddel
+                </button>
+
+               
+            </div>
+        </header>
+        <!-- =========================
+             TIME LOG CONTENT COLUMNS
+             Left: all tasks for this project.
+             Right: details for the selected task.
+             ========================= -->
+ 
+
+        <section class="project-summary" aria-labelledby="project-information-heading">
+            <h2 id="project-information-heading" class="visually-hidden">Detaljer</h2>
+
+            @if (Model.IsUserFilterActive && Model.SelectedUser is not null)
+            {
+                <div>
+                    <span class="summary-label">Medarbejder ID</span>
+                    <strong>#@Model.SelectedUser.UserId</strong>
+                </div>
+                <div>
+                    <span class="summary-label">Navn</span>
+                    <strong>@Model.SelectedUser.Name</strong>
+                </div>
+                <div>
+                    <span class="summary-label">E-mail</span>
+                    <strong>@(Model.SelectedUser.Email ?? "-")</strong>
+                </div>
+                <div>
+                    <span class="summary-label">Telefon</span>
+                    <strong>@(Model.SelectedUser.Phone ?? "-")</strong>
+                </div>
+                <div class="project-history">
+                    <span class="summary-label">Visning</span>
+                    <p>Tidsregistreringer for valgt medarbejder</p>
+                </div>
+            }
+            else
+            {
+                <div>
+                    <span class="summary-label">Projektnr.</span>
+                    <strong>#@Model.Project.ProjectId</strong>
+                </div>
+                <div>
+                    <span class="summary-label">Projekttype</span>
+                    <strong>@Model.Project.Type</strong>
+                </div>
+                <div>
+                    <span class="summary-label">Status</span>
+                    <strong>@(Model.Project.Status?.StatusName ?? "-")</strong>
+                </div>
+                <div>
+                    <span class="summary-label">Startdato</span>
+                    <strong>@Model.Project.StartDate.ToString("dd.MM.yyyy")</strong>
+                </div>
+                <div class="project-history">
+                    <span class="summary-label">Historik</span>
+                    <p>@(Model.Project.History ?? "Projektet har ingen historik")</p>
+                </div>
+            }
+        </section>
+
+  
+            <section class="tasks-panel" aria-labelledby="tasks-heading">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">@(Model.IsUserFilterActive ? $"Projekter ({Model.TimeLogs.Select(t => t.Task?.ProjectId).Where(id => id.HasValue).Distinct().Count()})" : $"Opgaver ({Model.TotalTasks})")</p>
+                        <h2 id="tasks-heading">Tidsregistreringer (@Model.TotalTimeLogs)</h2>
+                    </div>
+                    <a asp-page="./Tidsregistreringer"
+                       asp-route-ProjectId="@Model.ProjectId"
+                       asp-route-SearchTerm="@Model.SearchTerm"
+                       asp-route-UserId="@Model.UserId"
+                       asp-route-UserSearchTerm="@Model.UserSearchTerm"
+                       asp-route-SortOrder="@Model.SortOrder"
+                       asp-route-OvertimeFilter="@Model.OvertimeFilter"
+                       asp-page-handler="ExportExcel"
+                       class="button button-light">
+                        <span class="task-list-help">Klik her for at få CSV fil</span>
+                    </a>
+                </div>
+
+                @{
+                    var dateSort = Model.SortOrder == "date_desc" ? "date_asc" : "date_desc";
+                    var userSort = Model.SortOrder == "user_asc" ? "user_desc" : "user_asc";
+                    var addressSort = Model.SortOrder == "address_asc" ? "address_desc" : "address_asc";
+                    var DepartmentSort = Model.SortOrder == "department_asc" ? "department_desc" : "department_asc";
+                    var hoursSort = Model.SortOrder == "hours_desc" ? "hours_asc" : "hours_desc";
+
+                    var currentFilter = string.IsNullOrEmpty(Model.OvertimeFilter) ? "all" : Model.OvertimeFilter;
+                }
+
+                <!-- Overtime Filter Buttons (Pure Razor Tag Helpers) -->
+                <div class="mb-3 d-flex gap-2 align-items-center">
+                    <!-- Overtime Filter Label -->
+                    <div class="btn-group" role="group">
+                        <a asp-page="./Tidsregistreringer"
+                           asp-route-ProjectId="@Model.ProjectId"
+                           asp-route-SearchTerm="@Model.SearchTerm"
+                           asp-route-UserId="@Model.UserId"
+                           asp-route-UserSearchTerm="@Model.UserSearchTerm"
+                           asp-route-SortOrder="@Model.SortOrder"
+                           asp-route-OvertimeFilter="all"
+                           class="btn @(currentFilter == "all" ? "button button-dark" : "button button-light")">
+                            Alle
+                        </a>
+                        <!-- Exstra Time Filter Buttons -->
+                        <a asp-page="./Tidsregistreringer"
+                           asp-route-ProjectId="@Model.ProjectId"
+                           asp-route-SearchTerm="@Model.SearchTerm"
+                           asp-route-UserId="@Model.UserId"
+                           asp-route-UserSearchTerm="@Model.UserSearchTerm"
+                           asp-route-SortOrder="@Model.SortOrder"
+                           asp-route-OvertimeFilter="Ekstra"
+                           class="btn @(currentFilter == "Ekstra" ? "button button-dark" : "button button-light")">
+                            Kun Ekstra tid
+                        </a>
+                        <!-- Regular Time Filter Button -->
+                        <a asp-page="./Tidsregistreringer"
+                           asp-route-ProjectId="@Model.ProjectId"
+                           asp-route-SearchTerm="@Model.SearchTerm"
+                           asp-route-UserId="@Model.UserId"
+                           asp-route-UserSearchTerm="@Model.UserSearchTerm"
+                           asp-route-SortOrder="@Model.SortOrder"
+                           asp-route-OvertimeFilter="Regulært"
+                           class="btn @(currentFilter == "Regulært" ? "button button-dark" : "button button-light")">
+                            Regulært tid
+                        </a>
+                    </div>
+                </div>
+
+                <!-- TimeLogs Table -->
+                <table class="table table-striped table-hover custom-table">
+                    <thead>
+                        <tr>
+                            <th>
+                                <a asp-page="./Tidsregistreringer"
+                                   asp-route-ProjectId="@Model.ProjectId"
+                                   asp-route-SearchTerm="@Model.SearchTerm"
+                                   asp-route-UserId="@Model.UserId"
+                                   asp-route-UserSearchTerm="@Model.UserSearchTerm"
+                                   asp-route-SortOrder="@dateSort"
+                                   asp-route-OvertimeFilter="@currentFilter"
+                                   class="timelog-sort-link">
+                                    Dato @(Model.SortOrder == "date_asc" ? "▲" : Model.SortOrder == "date_desc" || string.IsNullOrEmpty(Model.SortOrder) ? "▼" : " ")
+                                </a>
+                            </th>
+                            <th>
+                                <a asp-page="./Tidsregistreringer"
+                                   asp-route-ProjectId="@Model.ProjectId"
+                                   asp-route-SearchTerm="@Model.SearchTerm"
+                                   asp-route-UserId="@Model.UserId"
+                                   asp-route-UserSearchTerm="@Model.UserSearchTerm"
+                                   asp-route-SortOrder="@userSort"
+                                   asp-route-OvertimeFilter="@currentFilter"
+                                   class="timelog-sort-link">
+                                    Medarbejder @(Model.SortOrder == "user_asc" ? "▲" : Model.SortOrder == "user_desc" ? "▼" : " ")
+                                </a>
+                            </th>
+                            <th>
+                                <a asp-page="./Tidsregistreringer"
+                                   asp-route-ProjectId="@Model.ProjectId"
+                                   asp-route-SearchTerm="@Model.SearchTerm"
+                                   asp-route-UserId="@Model.UserId"
+                                   asp-route-UserSearchTerm="@Model.UserSearchTerm"
+                                   asp-route-SortOrder="@addressSort"
+                                   asp-route-OvertimeFilter="@currentFilter"
+                                   class="timelog-sort-link">
+                                    Adresse @(Model.SortOrder == "address_asc" ? "▲" : Model.SortOrder == "address_desc" ? "▼" : " ")
+                                </a>
+                            </th>
+                            <th>
+                                <a asp-page="./Tidsregistreringer"
+                                   asp-route-ProjectId="@Model.ProjectId"
+                                   asp-route-SearchTerm="@Model.SearchTerm"
+                                   asp-route-UserId="@Model.UserId"
+                                   asp-route-UserSearchTerm="@Model.UserSearchTerm"
+                                   asp-route-SortOrder="@DepartmentSort"
+                                   asp-route-OvertimeFilter="@currentFilter"
+                                   class="timelog-sort-link">
+                                    Afdeling @(Model.SortOrder == "department_asc" ? "▲" : Model.SortOrder == "department_desc" ? "▼" : " ")
+                                </a>
+                            </th>
+                            <th>
+                                <a asp-page="./Tidsregistreringer"
+                                   asp-route-ProjectId="@Model.ProjectId"
+                                   asp-route-SearchTerm="@Model.SearchTerm"
+                                   asp-route-UserId="@Model.UserId"
+                                   asp-route-UserSearchTerm="@Model.UserSearchTerm"
+                                   asp-route-SortOrder="@hoursSort"
+                                   asp-route-OvertimeFilter="@currentFilter"
+                                   class="timelog-sort-link">
+                                    Timer @(Model.SortOrder == "hours_asc" ? "▲" : Model.SortOrder == "hours_desc" ? "▼" : " ")
+                                </a>
+                            </th>
+                            <th>Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var log in Model.TimeLogs)
+                        {
+                            <tr>
+                                <td>@log.Date.ToString("dd-MM-yyyy")</td>
+                                <td>@(log.User?.Name ?? $"Bruger #{log.UserId}")</td>
+                                <td>@(log.Task?.Location?.Address ?? "Ingen adresse")</td>
+                                <td>@(log.Task?.DepartmentId.ToString() ?? "ingen")</td>
+                                <td>@log.Hours.ToString("0.##")</td>
+                                <td>
+                                    @if (log.IsOverTime)
+                                    {
+                                        <span class="badge badge-overtime">Ekstra tid</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-regular">Regulært</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </section>
+    
+
+    }
+</div>
+           

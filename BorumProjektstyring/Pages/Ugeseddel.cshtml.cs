@@ -1,7 +1,9 @@
 using ClassLib.Interface;
 using ClassLib.Model;
+using ClassLib.Service;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Globalization;
 using System.Security.Claims;
 
@@ -16,14 +18,18 @@ public class UgeseddelModel : PageModel
     private readonly IAbsenceRepo _absenceRepo;
     private readonly ITaskWithInfoRepo _taskRepo;
 
+    private readonly TimeLogFilter _timeLogFilter;
+
     public UgeseddelModel(
         ITimeLogRepo timeLogRepo,
         ITaskWithInfoRepo taskRepo,
-        IAbsenceRepo absenceRepo)
+        IAbsenceRepo absenceRepo,
+        TimeLogFilter timeLogFilter)
     {
         _timeLogRepo = timeLogRepo;
         _taskRepo = taskRepo;
         _absenceRepo = absenceRepo;
+        _timeLogFilter = timeLogFilter;
     }
 
     public int Year { get; private set; }
@@ -32,7 +38,8 @@ public class UgeseddelModel : PageModel
     public DateTime WeekEnd { get; private set; }
     public IReadOnlyList<DateTime> WeekDates { get; private set; } = [];
     public IReadOnlyList<TaskWeekRow> Tasks { get; private set; } = [];
-    public IReadOnlyList<ProjectSearchResult> ProjectResults { get; private set; } = [];
+    public List<SelectListItem> ProjectOptions { get; private set; } = [];
+    public List<SelectListItem> TaskOptions { get; private set; } = [];
     public IReadOnlyList<VwTaskWithInfo> ProjectTasks { get; private set; } = [];
     public string? SelectedProjectTitle { get; private set; }
     public CultureInfo DanishCulture { get; } = CultureInfo.GetCultureInfo("da-DK");
@@ -61,13 +68,22 @@ public class UgeseddelModel : PageModel
         return Page();
     }
 
-    public IActionResult OnPostAddTask(int taskId, int year, int week, string? projectSearch = null, int? selectedProjectId = null)
+    public IActionResult OnPostAddTask(int? taskId, int year, int week, string? projectSearch = null, int? selectedProjectId = null)
     {
         ProjectSearch = projectSearch;
         SelectedProjectId = selectedProjectId;
         SetWeek(year, week);
+
+        if (!taskId.HasValue || taskId.Value <= 0)
+        {
+            ModelState.AddModelError(string.Empty, "Vælg en opgave før du tilføjer.");
+            LoadPage();
+            return Page();
+        }
+
+        var selectedTaskId = taskId.Value;
         var userId = GetCurrentUserId();
-        var task = _taskRepo.GetByTaskId(taskId);
+        var task = _taskRepo.GetByTaskId(selectedTaskId);
 
         if (task is null || !IsAvailableForWeek(task))
         {
@@ -78,8 +94,8 @@ public class UgeseddelModel : PageModel
 
         foreach (var date in WeekDates)
         {
-            _timeLogRepo.Upsert(userId, taskId, date, RegularType, 0m);
-            _timeLogRepo.Upsert(userId, taskId, date, ExtraType, 0m);
+            _timeLogRepo.Upsert(userId, selectedTaskId, date, RegularType, 0m);
+            _timeLogRepo.Upsert(userId, selectedTaskId, date, ExtraType, 0m);
         }
 
         return RedirectToPage(new { year = Year, week = Week, projectSearch = ProjectSearch, selectedProjectId = SelectedProjectId });
@@ -246,32 +262,56 @@ public class UgeseddelModel : PageModel
                 ?? ToAbsenceInput(savedAbsences.FirstOrDefault(absence => absence.Date.Date == date.Date), date))
             .ToList();
 
-        // The picker is intentionally two-step: first search projects, then show all
-        // available tasks for the selected project. Query-string state makes the
-        // selection bookmarkable and keeps it through normal page redirects.
-        var matchingTasks = _taskRepo.SearchAvailableForWeek(ProjectSearch, WeekStart, WeekEnd);
-        ProjectResults = matchingTasks
-            .GroupBy(task => new { task.ProjectId, task.ProjectTitle })
-            .OrderBy(project => project.Key.ProjectTitle)
-            .Select(project => new ProjectSearchResult
+        var matchingTasks = _taskRepo.SearchAvailableForWeek(null, WeekStart, WeekEnd).ToList();
+        var availableProjectIds = matchingTasks
+            .Select(task => task.ProjectId)
+            .ToHashSet();
+
+        var filteredProjects = _timeLogFilter
+            .GetFilteredAndSortedProjects(ProjectSearch)
+            .Where(project => availableProjectIds.Contains(project.ProjectId))
+            .ToList();
+
+        ProjectOptions = filteredProjects
+            .Select(project => new SelectListItem
             {
-                ProjectId = project.Key.ProjectId,
-                ProjectTitle = project.Key.ProjectTitle,
-                TaskCount = project.Count()
+                Value = project.ProjectId.ToString(),
+                Text = $"{project.Customer?.Name ?? "Ingen kunde"} - #{project.ProjectId} {project.ProjectTitle}",
+                Selected = SelectedProjectId.HasValue && project.ProjectId == SelectedProjectId.Value
             })
             .ToList();
 
+        if (SelectedProjectId.HasValue && !filteredProjects.Any(project => project.ProjectId == SelectedProjectId.Value))
+        {
+            SelectedProjectId = null;
+        }
+
         if (SelectedProjectId.HasValue)
         {
-            // Do not let the project search term hide tasks after a project is selected.
-            var projectTasks = _taskRepo.SearchAvailableForWeek(null, WeekStart, WeekEnd)
-                .Where(task => task.ProjectId == SelectedProjectId.Value)
+            var selectedProjectId = SelectedProjectId.Value;
+            var projectTasks = matchingTasks
+                .Where(task => task.ProjectId == selectedProjectId)
                 .OrderBy(task => task.TaskType)
                 .ThenBy(task => task.TaskStartDate)
                 .ToList();
 
             ProjectTasks = projectTasks;
-            SelectedProjectTitle = projectTasks.FirstOrDefault()?.ProjectTitle;
+            TaskOptions = projectTasks
+                .Select(task => new SelectListItem
+                {
+                    Value = task.TaskId.ToString(),
+                    Text = $"#{task.TaskId} {task.TaskType} ({task.LocationAddress})"
+                })
+                .ToList();
+
+            SelectedProjectTitle = filteredProjects.FirstOrDefault(project => project.ProjectId == selectedProjectId)?.ProjectTitle
+                ?? projectTasks.FirstOrDefault()?.ProjectTitle;
+        }
+        else
+        {
+            ProjectTasks = [];
+            TaskOptions = [];
+            SelectedProjectTitle = null;
         }
     }
 
@@ -373,15 +413,6 @@ public class UgeseddelModel : PageModel
         public DateTime Date { get; set; }
         public string Type { get; set; } = string.Empty;
         public decimal Hours { get; set; }
-    }
-
-    public sealed class ProjectSearchResult
-    {
-
-        // init is used to make the properties immutable after initialization, which is a good practice for DTOs (Data Transfer Objects) that are meant to be read-only after creation.
-        public int ProjectId { get; init; }
-        public string ProjectTitle { get; init; } = string.Empty;
-        public int TaskCount { get; init; }
     }
 
     public sealed class TaskWeekRow

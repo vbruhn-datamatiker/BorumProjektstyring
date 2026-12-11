@@ -13,7 +13,7 @@
     padding: 21px 12px;
     background: var(--color-surface-hover);
 }
-.task-brand { margin: 0 7px 21px; font-size: 14px; font-weight: 700; }
+.task-brand { margin: 0 7px 21px; font-size: var(--font-size-sm); font-weight: 700; }
 .workspace-select, .task-button, .profile-button, .search-box, .small-actions .outline-button, .notes-select {
     height: 32px;
     border: 1px solid var(--color-border);
@@ -22,8 +22,8 @@
     background: var(--color-surface);
 }
 .workspace-select { width: 150px; margin-bottom: 22px; text-align: center; }
-.workspace-select span { margin-left: 7px; font-size: 9px; }
-.task-nav-title { margin: 0 7px 10px; color: #777; font-size: 9px; font-weight: 400; }
+.workspace-select span { margin-left: 7px; font-size: var(--font-size-micro); }
+.task-nav-title { margin: 0 7px 10px; color: #777; font-size: var(--font-size-micro); font-weight: 400; }
 .task-nav {
     margin: 0 0 23px;
     padding: 0 0 15px;
@@ -48,18 +48,26 @@
     border-top: 1px solid var(--color-border);
     line-height: 2.5;
 }
-.task-support strong { font-size: 11px; }
+.task-support strong { font-size: var(--font-size-caption); }
 
 .task-content { width: 100%; min-width: 0; background: #fff; }
 .task-main { width: 100%; max-width: none; margin: 0; padding: 18px 24px 30px; }
 .task-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 29px; }
-.task-heading h1 { margin: 0 0 5px; font-size: 22px; }
-.task-heading p { margin: 0; color: #888; font-size: 11px; }
-.dark-button { height: 28px; padding: 0 20px; border: 0; border-radius: 2px; color: #fff; background: #4a4a4a; font-size: 10px; }
-.form-actions .save-button { background: #2e7d32; }
-.form-actions .save-button:hover { background: #256628; }
-.form-actions .cancel-button { display: inline-flex; height: 28px; align-items: center; justify-content: center; padding: 0 20px; border: 0; border-radius: 2px; color: #fff; background: #c62828; font: inherit; font-size: 10px; text-decoration: none; }
-.form-actions .cancel-button:hover { background: #a82020; }
+.task-heading h1 { margin: 0 0 5px; font-size: var(--font-size-display); }
+.task-heading p {
+    margin: 0;
+    color: var(--color-muted-text);
+    font-size: var(--font-size-label);
+}
+.dark-button {
+    height: 28px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 2px;
+    color: #fff;
+    background: var(--color-primary);
+    font-size: var(--font-size-button);
+}
 .summary-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 19px; margin-bottom: 10px; }
 .summary-card {
     height: 67px;
@@ -71,13 +79,13 @@
 .summary-label {
     display: block;
     color: var(--color-muted-text);
-    font-size: 10px;
+    font-size: var(--font-size-caption);
 }
-.summary-value { display: inline-block; margin-top: 5px; font-size: 22px; font-weight: 700; }
+.summary-value { display: inline-block; margin-top: 5px; font-size: var(--font-size-display); font-weight: 700; }
 .summary-detail {
     margin-left: 52px;
     color: var(--color-muted-text);
-    font-size: 9px;
+    font-size: var(--font-size-micro);
 }
 .task-columns { display: grid; grid-template-columns: minmax(0, 3fr) minmax(220px, 1.15fr); gap: 9px; }
 .task-panel {
@@ -88,7 +96,7 @@
 .eyebrow {
     margin: 0 0 11px;
     color: var(--color-muted-text);
-    font-size: 9px;
+    font-size: var(--font-size-micro);
 }
 .selected-task {
     display: flex;
@@ -96,7 +104,7 @@
     border-bottom: 1px solid #ddd;
     padding-bottom: 11px;
 }
-.selected-task p { margin: 0; font-size: 12px; }
+.selected-task p { margin: 0; font-size: var(--font-size-label); }
 .small-actions { display: grid; gap: 5px; width: 54px; margin-top: 4px; }
 .small-actions form { margin: 0; }
 .small-actions .outline-button {
@@ -111,7 +119,7 @@
     color: #444;
     background: #fff;
     font: inherit;
-    font-size: 10px;
+    font-size: var(--font-size-button);
     line-height: 1;
     text-decoration: none;
     cursor: pointer;
@@ -128,17 +136,17 @@
     display: block;
     margin-bottom: 4px;
     color: var(--color-muted-text);
-    font-size: 9px;
+    font-size: var(--font-size-micro);
 }
-.detail-value { font-size: 11px; }
+.detail-value { font-size: var(--font-size-caption); }
 .location {
     border-top: 1px solid #ddd;
     padding: 21px 0 27px;
 }
-.location h3 { margin: 0 0 10px; font-size: 13px; }
+.location h3 { margin: 0 0 10px; font-size: var(--font-size-label); }
 .location p {
     margin: 0 0 5px;
-    font-size: 11px;
+    font-size: var(--font-size-caption);
     line-height: 1.55;
 }
 .location .detail-label { margin-bottom: 3px; }
@@ -164,7 +172,7 @@
     padding: 0 10px;
     border-bottom: 1px solid #ddd;
 }
-.notes-header strong { font-size: 11px; }
+.notes-header strong { font-size: var(--font-size-caption); }
 .notes-select {
     width: 149px;
     height: 25px;
@@ -172,12 +180,12 @@
     border: 1px solid #ccc;
     color: #555;
     background: #fff;
-    font-size: 10px;
+    font-size: var(--font-size-button);
 }
 .notes-type {
     flex: 1;
     color: var(--color-muted-text);
-    font-size: 9px;
+    font-size: var(--font-size-micro);
 }
 .notes-header .note-create-button {
     color: #fff;
@@ -197,12 +205,12 @@
 .notes-body strong {
     display: block;
     margin-bottom: 8px;
-    font-size: 10px;
+    font-size: var(--font-size-button);
 }
 .notes-body p {
     margin: 0;
     color: var(--color-muted-text);
-    font-size: 10px;
+    font-size: var(--font-size-button);
 }
 .note-row {
     display: flex;
@@ -232,11 +240,11 @@
     align-items: center;
     padding: 0 10px 11px;
     color: var(--color-muted-text);
-    font-size: 9px;
+    font-size: var(--font-size-micro);
 }
 .project-panel { min-height: 427px; padding: 14px; }
-.project-panel h2 { margin: 0 0 6px; font-size: 17px; }
-.project-panel .project-name { margin: 0 0 10px; font-size: 11px; }
+.project-panel h2 { margin: 0 0 6px; font-size: var(--font-size-heading-sm); }
+.project-panel .project-name { margin: 0 0 10px; font-size: var(--font-size-caption); }
 .project-panel .details-grid {
     width: auto;
     gap: 17px 20px;
@@ -245,13 +253,13 @@
     padding: 14px 0 13px;
 }
 .related { padding-top: 18px; }
-.related h3 { margin: 0 0 12px; font-size: 12px; }
-.related p { margin: 0 0 9px; font-size: 10px; }
+.related h3 { margin: 0 0 12px; font-size: var(--font-size-label); }
+.related p { margin: 0 0 9px; font-size: var(--font-size-button); }
 .related .outline-button { width: 105px; margin-right: 5px; }
 .project-footer {
     margin-top: 76px;
     color: var(--color-muted-text);
-    font-size: 9px;
+    font-size: var(--font-size-micro);
 }
 
 @media (max-width: 900px) {

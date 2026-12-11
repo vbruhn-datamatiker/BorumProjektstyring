@@ -5,7 +5,27 @@
     --timesheet-green-lighter: #f7fcf9;
     --timesheet-green-text: #466653;
     color: var(--timesheet-green-text);
-    font-size: .72rem;
+    font-size: var(--font-size-label);
+}
+
+.filter-field {
+    padding: 1.1rem 1.35rem 1.35rem;
+}
+
+.filter-field .form-label {
+    color: #586066;
+    font-size: var(--font-size-label);
+}
+
+.filter-field .form-control,
+.filter-field .form-select {
+    border: 1px solid var(--timesheet-green);
+    border-radius: .15rem;
+    font-size: var(--font-size-label);
+}
+
+.filter-field .button {
+    white-space: nowrap;
 }
 
 .timesheet-week-navigation,
@@ -22,12 +42,12 @@
 
 .timesheet-week-navigation a {
     color: #586066;
-    font-size: .68rem;
+    font-size: var(--font-size-label);
 }
 
 .timesheet-week-navigation strong {
     color: #444;
-    font-size: .78rem;
+    font-size: .82rem;
 }
 
 .timesheet-week-navigation small {
@@ -37,7 +57,7 @@
 
 .task-search label {
     color: #586066;
-    font-size: .68rem;
+    font-size: var(--font-size-label);
 }
 
 .task-search input {
@@ -111,7 +131,7 @@
     gap: .55rem;
     margin: .15rem 0 1.65rem;
     color: #777;
-    font-size: .64rem;
+    font-size: var(--font-size-caption);
 }
 
 .timesheet-header {
@@ -128,13 +148,13 @@
 .timesheet-header p {
     margin: 0;
     color: #777;
-    font-size: .72rem;
+    font-size: var(--font-size-label);
 }
 
 .timesheet-header .timesheet-input-legend {
     margin-top: .55rem;
     color: #777;
-    font-size: .65rem;
+    font-size: .7rem;
 }
 
 .legend-regular,
@@ -174,7 +194,7 @@
 .timesheet-table caption small {
     margin-left: .2rem;
     color: #999;
-    font-size: .54rem;
+    font-size: var(--font-size-micro);
     font-weight: 400;
 }
 
@@ -209,7 +229,7 @@
 .timesheet-table .total-column {
     width: 7%;
     color: #555;
-    font-size: .62rem;
+    font-size: var(--font-size-caption);
     text-align: center;
 }
 
@@ -218,7 +238,7 @@
     padding: .3rem .2rem;
     color: var(--timesheet-green-text);
     background: var(--timesheet-green-light);
-    font-size: .62rem;
+    font-size: var(--font-size-caption);
     font-weight: 600;
 }
 
@@ -230,7 +250,7 @@
 .day-heading th small {
     margin-top: .13rem;
     color: #9a9da0;
-    font-size: .48rem;
+    font-size: var(--font-size-micro);
     font-weight: 400;
 }
 
@@ -243,7 +263,7 @@
     height: 1.75rem;
     background: var(--timesheet-green-lighter);
     color: var(--timesheet-green-text);
-    font-size: .6rem;
+    font-size: var(--font-size-caption);
 }
 
 .daily-total th {
@@ -255,7 +275,7 @@
     height: 1.85rem;
     background: var(--timesheet-green-light);
     color: var(--timesheet-green-text);
-    font-size: .61rem;
+    font-size: var(--font-size-caption);
     font-weight: 600;
 }
 
@@ -274,7 +294,7 @@
     overflow: hidden;
     padding-left: .8rem;
     color: #545a5e;
-    font-size: .61rem;
+    font-size: var(--font-size-caption);
     font-weight: 400;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -331,11 +351,6 @@
     text-align: center;
 }
 
-.task-row input:focus {
-    outline: 2px solid #a9d2f3;
-    outline-offset: -1px;
-}
-
 .timesheet-approval {
     display: flex;
     justify-content: flex-end;
@@ -347,7 +362,7 @@
     color: #464b4f;
     background: transparent;
     border: 0;
-    font-size: .72rem;
+    font-size: .78rem;
     text-decoration: underline;
 }
 
