@@ -40,7 +40,13 @@
                 <span>Kontoretablering</span>
             </section> *@
             <footer class="sidebar-footer">
-                <a class="support-link" href="#">Hjælp og support</a>
+                <a href="mailto:?subject=It%20problemer">Email Support</a> @*automatically opens the chosen mail app and fill the subject titel with "It problemer"*@
+                @* <a class="support-link" href="#">Hjælp og support</a> *@
+                <div>
+                    Kontakt It support: 
+                    <p>+45 11 22 33 44</p>
+                    
+                </div>
                 <a class="sidebar-account-link" asp-area="" asp-page="/Profile">
                     @(User.Identity?.Name ?? "Profil") <span aria-hidden="true">·</span> Konto
                 </a>

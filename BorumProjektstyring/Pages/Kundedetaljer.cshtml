@@ -461,6 +461,14 @@ e.g /customerDetailsPage/abc gives a
                                                asp-route-assigneeFilter="@Model.AssigneeFilter"
                                                asp-route-customerFilter="@Model.CustomerFilter"
                                                asp-route-selectedProjectId="@project.ProjectId">@project.ProjectTitle</a>
+            
+                                               @*Icon for notes*@
+
+                                            @if (project.Notes?.Any() == true)
+                                            {
+                                                <img src="~/images/chat.png" alt="noter" width="20" height="20" style="vertical-align: middle; margin-left: .35rem;" />
+                                            }
+
                                         </td>
                                         <td>@project.Status?.StatusName</td>
                                         <td>@project.OwnerUser?.Name</td>

@@ -357,6 +357,36 @@
   font-size: var(--font-size-caption);
 }
 
+.note-description-row {
+  display: flex;
+  align-items: flex-start;
+  gap: .45rem;
+}
+
+.note-description-row p {
+  flex: 1;
+  min-width: 0;
+}
+
+.note-delete-form {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.note-delete-form .button,
+.note-edit-details summary {
+  padding: .2rem .45rem;
+  font-size: .6rem;
+}
+
+.note-edit-details {
+  flex: 0 0 auto;
+}
+
+.note-edit-details summary {
+  cursor: pointer;
+}
+
 .coordinator {
   display: flex;
   align-items: center;

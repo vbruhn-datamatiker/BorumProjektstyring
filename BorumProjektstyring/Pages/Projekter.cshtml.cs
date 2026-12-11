@@ -6,13 +6,13 @@ using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
+using BorumProjektstyring.Pages.Inputs;
 
 namespace BorumProjektstyring.Pages;
 
-//[Authorize(Roles = "Bruger")]
 public class ProjekterModel : PageModel
 {
- 
+
     private readonly ProjectRepo _projectRepo;
     private readonly UserRepo _userRepo;
     private readonly StatusRepo _statusRepo;
@@ -28,37 +28,8 @@ public class ProjekterModel : PageModel
 
 
     // Properties for Project creation and editing
-    [BindProperty]
-    public int ProjectId { get; set; }
-
-    [BindProperty]
-    [Required(ErrorMessage = "Projektnavnet skal udfyldes.")]
-    [RegularExpression(@"^[\p{L}][\p{L}\s\-']*$", ErrorMessage ="Titel på projekt skal starte med et bokstav")]
-    [StringLength(300, ErrorMessage ="Navnet må ikke fylde mere end 300 tegn.")]
-    public string ProjectTitle { get; set; } = string.Empty;
-
-    [BindProperty]
-    [Required(ErrorMessage = "Projekttype skal udfyldes.")]
-    public string Type { get; set; } = string.Empty;
-
-    [BindProperty]
-    [Required(ErrorMessage = "Startdato skal udfyldes.")]
-    public DateTime? StartDate { get; set; }
-
-    [BindProperty]
-    public string History { get; set; } = string.Empty;
-
-    [BindProperty]
-    [Range(1, int.MaxValue, ErrorMessage = "Projekt kan ikke oprettes uden en kunde tilvalgt.")]
-    public int CustomerId { get; set; }
-
-    [BindProperty]
-    [Range(1, int.MaxValue, ErrorMessage = "Der skal tilvælges en ansvarlig på projektet.")]
-    public int OwnerUserId { get; set; }
-
-    [BindProperty]
-    [Range(1, int.MaxValue, ErrorMessage = "Vælg en projektstatus.")]
-    public int StatusId { get; set; }
+    
+    public ProjektInput projektInput { get; set; } = new();
 
 
     // Properties for displaying projects and filtering
@@ -84,18 +55,12 @@ public class ProjekterModel : PageModel
     public bool ShowEditForm { get; private set; }
 
     // Properties used to create a note for the selected project
-    [BindProperty]
-    [Required(ErrorMessage = "Projektnavnet skal udfyldes.")]
-    [RegularExpression(@"^[a-zA-ZæøåÆØÅ].{0,19}$", ErrorMessage = "Titel på projekt skal starte med et bokstav")]
-    [StringLength(20, ErrorMessage = "Navnet må ikke fylde mere end 20 tegn.")]
-    public string NoteTitle { get; set; } = string.Empty;
-
-    [BindProperty]
-    [Required(ErrorMessage = "Beskrivelse skal udfyldes.")]
-    [StringLength(250, ErrorMessage = "Beskrivelsen må ikke fylde mere end 250 tegn.")]
-    public string NoteDescription { get; set; } = string.Empty;
+    
+    public NoteInput noteInput { get; set; } = new();
 
     public bool ShowCreateNoteForm { get; private set; }
+    public bool ShowNotes { get; private set; }
+    public int? EditingNoteId { get; private set; }
     public List<Note> SelectedProjectNotes { get; private set; } = new();
 
     #region OnGet Method
@@ -107,7 +72,8 @@ public class ProjekterModel : PageModel
         int? selectedProjectId,
         bool showCreateForm = false,
         bool showEditForm = false,
-        bool showCreateNoteForm = false)
+        bool showCreateNoteForm = false,
+        bool showNotes = false)
     {
 
         // Gets the data from the database / repos
@@ -135,25 +101,27 @@ public class ProjekterModel : PageModel
         {
             SelectedProjectNotes = _noteRepo.GetNotesByProjectId(SelectedProject.ProjectId);
             ShowCreateNoteForm = showCreateNoteForm;
+            ShowNotes = showNotes;
         }
         else
         {
             SelectedProjectNotes = new List<Note>();
             ShowCreateNoteForm = false;
+            ShowNotes = false;
         }
 
 
-            ShowEditForm = showEditForm && SelectedProject is not null;
+        ShowEditForm = showEditForm && SelectedProject is not null;
         if (ShowEditForm)
         {
-            ProjectId = SelectedProject!.ProjectId;
-            ProjectTitle = SelectedProject.ProjectTitle;
-            Type = SelectedProject.Type;
-            StartDate = SelectedProject.StartDate;
-            History = SelectedProject.History ?? string.Empty;
-            CustomerId = SelectedProject.CustomerId;
-            OwnerUserId = SelectedProject.OwnerUserId;
-            StatusId = SelectedProject.StatusId;
+            projektInput.ProjectId = SelectedProject!.ProjectId;
+            projektInput.ProjectTitle = SelectedProject.ProjectTitle;
+            projektInput.Type = SelectedProject.Type;
+            projektInput.StartDate = SelectedProject.StartDate;
+            projektInput.History = SelectedProject.History ?? string.Empty;
+            projektInput.CustomerId = SelectedProject.CustomerId;
+            projektInput.OwnerUserId = SelectedProject.OwnerUserId;
+            projektInput.StatusId = SelectedProject.StatusId;
         }
 
         // Starts building the filtered query from the full list of projects.
@@ -176,7 +144,7 @@ public class ProjekterModel : PageModel
         /// <summary>
         /// We use the StringComparer since danish langauge contains ÆØÅ, and we need to be able to reead this.
         /// </summary>
-    
+
         var danishNameComparer = StringComparer.Create(CultureInfo.GetCultureInfo("da-DK"), ignoreCase: true);
         Projects = (SortDirection == "asc"
                 ? filteredProjects.OrderBy(project => project.ProjectTitle, danishNameComparer)
@@ -186,7 +154,7 @@ public class ProjekterModel : PageModel
     #endregion
 
     #region OnPostCreateProject Method
-    public IActionResult OnPostCreateProject()
+    public IActionResult OnPostCreateProject(ProjektInput projektInput)
     {
         if (!ModelState.IsValid)
         {
@@ -195,13 +163,13 @@ public class ProjekterModel : PageModel
 
         var newProject = new Project
         {
-            ProjectTitle = ProjectTitle,
-            Type = Type,
-            StartDate = StartDate!.Value,
-            History = History,
-            CustomerId = CustomerId,
-            OwnerUserId = OwnerUserId,
-            StatusId = StatusId
+            ProjectTitle = projektInput.ProjectTitle,
+            Type = projektInput.Type,
+            StartDate = projektInput.StartDate!.Value,
+            History = projektInput.History,
+            CustomerId = projektInput.CustomerId,
+            OwnerUserId = projektInput.OwnerUserId,
+            StatusId = projektInput.StatusId
         };
 
         try
@@ -239,9 +207,9 @@ public class ProjekterModel : PageModel
 
     #region OnPostUpdate Method - For Projekt
 
-    public IActionResult OnPostUpdate()
+    public IActionResult OnPostUpdate(ProjektInput projektInput)
     {
-        if(ProjectId <= 0)
+        if (projektInput.ProjectId <= 0)
         {
             return NotFound();
         }
@@ -252,25 +220,25 @@ public class ProjekterModel : PageModel
         }
         var updatedProject = new Project
         {
-            ProjectId = ProjectId, // Important so EF Core matches the primary key in SetValues()
-            ProjectTitle = ProjectTitle,
-            Type = Type,
-            StartDate = StartDate!.Value,
-            History = History,
-            CustomerId = CustomerId,
-            OwnerUserId = OwnerUserId,
-            StatusId = StatusId
+            ProjectId = projektInput.ProjectId, // Important so EF Core matches the primary key in SetValues()
+            ProjectTitle = projektInput.ProjectTitle,
+            Type = projektInput.Type,
+            StartDate = projektInput.StartDate!.Value,
+            History = projektInput.History,
+            CustomerId = projektInput.CustomerId,
+            OwnerUserId = projektInput.OwnerUserId,
+            StatusId = projektInput.StatusId
         };
 
         try
         {
-            var result = _projectRepo.Update(updatedProject, ProjectId);
+            var result = _projectRepo.Update(updatedProject, projektInput.ProjectId);
             if (result == null)
             {
                 return NotFound();
             }
 
-            return RedirectToPage("/Projekter", new { selectedProjectId = ProjectId });
+            return RedirectToPage("/Projekter", new { selectedProjectId = projektInput.ProjectId });
         }
         catch (ArgumentException ex)
         {
@@ -294,14 +262,14 @@ public class ProjekterModel : PageModel
             .ToList();
         Users = _userRepo.GetAll();
         Statuses = _statusRepo.GetAll();
-        SelectedProject = AllProjects.FirstOrDefault(p => p.ProjectId == ProjectId);
+        SelectedProject = AllProjects.FirstOrDefault(p => p.ProjectId == projektInput.ProjectId);
         ShowEditForm = SelectedProject is not null;
         return Page();
     }
     #endregion
 
     #region OnPostCreateNote Method
-    public IActionResult OnPostCreateNote(
+    public IActionResult OnPostCreateNote(NoteInput noteInput,
         int selectedProjectId,
         string? typeFilter,
         string? assigneeFilter,
@@ -315,36 +283,17 @@ public class ProjekterModel : PageModel
             return NotFound();
         }
 
-        //Validate only the note fields against their requirements.
-        var hasNoteValidationErrors = false;
-        if (string.IsNullOrWhiteSpace(NoteTitle))
+        if(!ModelState.IsValid)
         {
-            ModelState.AddModelError(nameof(NoteTitle), "Skriv en titel til noten.");
-            hasNoteValidationErrors = true;
-        }
-        else if (NoteTitle.Length > 150)
-        {
-            ModelState.AddModelError(nameof(NoteTitle), "Titlen må højst være 150 tegn.");
-            hasNoteValidationErrors = true;
-        }
-
-        if (string.IsNullOrWhiteSpace(NoteDescription))
-        {
-            ModelState.AddModelError(nameof(NoteDescription), "Skriv en beskrivelse til noten.");
-            hasNoteValidationErrors = true;
-        }
-
-        if (hasNoteValidationErrors)
-        {
-            // Reload the selected project and its notes while keeping validation messages visible.
             OnGet(typeFilter, assigneeFilter, customerFilter, sortDirection, selectedProjectId, showCreateNoteForm: true);
             return Page();
         }
 
+
         var newNote = new Note
         {
-            Title = NoteTitle.Trim(),
-            Description = NoteDescription.Trim(),
+            Title = noteInput.Title.Trim(),
+            Description = noteInput.Description.Trim(),
             ProjectId = selectedProject.ProjectId,
             OwnerUserId = selectedProject.OwnerUserId
         };
@@ -361,18 +310,19 @@ public class ProjekterModel : PageModel
                 sortDirection
             });
         }
-        catch(ArgumentException ex)
+        catch (ArgumentException ex)
         {
             ModelState.AddModelError(ex.ParamName ?? string.Empty, ex.Message);
-            OnGet(typeFilter, assigneeFilter, customerFilter, sortDirection, selectedProjectId, showCreateNoteForm: true);
+
             return Page();
         }
         catch (DbUpdateException)
         {
             ModelState.AddModelError(string.Empty, "Noten kunne ikke gemmes. Prøv igen.");
-            OnGet(typeFilter, assigneeFilter, customerFilter, sortDirection, selectedProjectId, showCreateNoteForm: true);
-            return Page();
         }
+
+        OnGet(typeFilter, assigneeFilter, customerFilter, sortDirection, selectedProjectId, showCreateNoteForm: true);
+        return Page();
     }
     #endregion
 
@@ -380,13 +330,130 @@ public class ProjekterModel : PageModel
 
     public IActionResult OnPostDelete()
     {
-        if (ProjectId <= 0 || _projectRepo.GetById(ProjectId) == null)
+        if (projektInput.ProjectId <= 0 || _projectRepo.GetById(projektInput.ProjectId) == null)
         {
             return NotFound();
         }
 
-        _projectRepo.Delete(ProjectId);
+        _projectRepo.Delete(projektInput.ProjectId);
         return RedirectToPage("/Projekter");
     }
     #endregion
-}
+
+
+
+    #region OnPostDeleteNote Method
+    public IActionResult OnPostDeleteNote(
+        int selectedProjectId,
+        int noteId,
+        string? typeFilter = null,
+        string? assigneeFilter = null,
+        string? customerFilter = null,
+        string? sortDirection = null)
+    {
+        var selectedProject = _projectRepo.GetById(selectedProjectId);
+        if (selectedProject is null)
+        {
+            return NotFound();
+        }
+
+        // Only delete a note that belongs to the selected project.
+        var note = _noteRepo.GetNotesByProjectId(selectedProject.ProjectId)
+            .FirstOrDefault(item => item.NoteId == noteId);
+        if (note is null)
+        {
+            return NotFound();
+        }
+
+        _noteRepo.Delete(note.NoteId);
+        return RedirectToPage("/Projekter", new
+        {
+            selectedProjectId,
+            typeFilter,
+            assigneeFilter,
+            customerFilter,
+            sortDirection,
+            showNotes = true
+        });
+    }
+    #endregion
+
+
+    #region OnPostUpdateNote() - For Note
+
+    public IActionResult OnPostUpdateNote(int id,
+            int selectedProjectId,
+            int noteId,
+            NoteInput noteInput,
+            string? typeFilter = null,
+            string? assigneeFilter = null,
+            string? customerFilter = null,
+            string? sortDirection = null)  // NoteInput is bound to the form data for updating a note
+    {
+
+        var project = _projectRepo.GetProjectsByCustomerId(id)
+            .FirstOrDefault(project => project.ProjectId == selectedProjectId);
+        if (project == null)
+        {
+            return NotFound();
+        }
+
+        var noteToUpdate = _noteRepo.GetNotesByProjectId(project.ProjectId)
+            .FirstOrDefault(NoteToUpdate => NoteToUpdate.NoteId == noteId);
+
+        if (noteToUpdate == null)
+        {
+            return NotFound();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            OnGet(typeFilter, assigneeFilter, customerFilter, sortDirection, selectedProjectId: selectedProjectId, showNotes: true);
+
+            EditingNoteId = noteId; //EditingNoteId = noteId; markerer, hvilken note der skal være åben i redigeringsvisningen efter en mislykket POST.
+
+            var displayedNote = SelectedProjectNotes.FirstOrDefault(n => n.NoteId == noteId);
+
+            if (displayedNote is not null)
+            {
+                displayedNote.Title = noteInput.Title;
+                displayedNote.Description = noteInput.Description;
+            }
+
+            return Page();
+        }
+        noteToUpdate.Title = noteInput.Title;
+        noteToUpdate.Description = noteInput.Description;
+
+        try
+        {
+            _noteRepo.Update(noteToUpdate, noteId);
+            return RedirectToPage("/Projekter", new
+            {
+                selectedProjectId,
+                typeFilter,
+                assigneeFilter,
+                customerFilter,
+                sortDirection,
+                showNotes = true
+            });
+
+        }
+        catch (ArgumentException ex)
+        {
+            ModelState.AddModelError(ex.ParamName ?? string.Empty, ex.Message);
+        }
+        catch (DbUpdateException)
+        {
+            ModelState.AddModelError(string.Empty, "Noten kunne ikke opdateres. Prøv igen.");
+        }
+
+        OnGet(typeFilter, assigneeFilter, customerFilter, sortDirection, selectedProjectId: selectedProjectId, showNotes: true);
+
+        return Page();
+    }
+    #endregion
+
+
+
+    }
