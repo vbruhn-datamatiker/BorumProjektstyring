@@ -64,7 +64,7 @@ a.navbar-brand {
   color: #555;
   border: 1px solid #d5d9dc;
   border-radius: .2rem;
-  font-size: .62rem;
+  font-size: var(--font-size-caption);
 }
 
 .topbar-search input:focus {
@@ -88,7 +88,7 @@ a.navbar-brand {
   background: #fff;
   border: 1px solid #d5d9dc;
   border-radius: .2rem;
-  font-size: .62rem;
+  font-size: var(--font-size-button);
   text-decoration: none;
 }
 
@@ -114,8 +114,8 @@ a.navbar-brand {
 
 .topbar-user-icon {
   display: inline-flex;
-  width: 1.7rem;
-  height: 1.7rem;
+  width: 2.1rem;
+  height: 2.1rem;
   align-items: center;
   justify-content: center;
   color: #717a81;
@@ -123,6 +123,21 @@ a.navbar-brand {
   border: 1px solid #d5d9dc;
   border-radius: 50%;
   font-size: 1rem;
+}
+
+.topbar-user-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.topbar-user-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
 }
 
 .main-content main {
@@ -260,32 +275,33 @@ button.accept-policy {
   background: #fff;
   border: 1px solid #ccc;
   border-radius: .2rem;
-  font-size: .72rem;
+  font-size: var(--font-size-label);
 }
 
 .sidebar h2 {
   margin: 1rem .5rem .55rem;
   color: #777;
-  font-size: .58rem;
+  font-size: var(--font-size-caption);
   font-weight: 500;
   letter-spacing: .03em;
   text-transform: uppercase;
 }
 
 .sidebar .nav-link {
-  padding: .52rem .55rem;
+  padding: .52rem 1.1rem;
   border-radius: 0;
-  font-size: .72rem;
+  font-size: var(--font-size-label);
 }
 
 .sidebar .nav-link:hover,
-.sidebar .nav-link:focus,
-.sidebar .nav-link.active {
+.sidebar .nav-link:focus {
   color: var(--color-text);
   background: #dff7e9;
 }
 
 .sidebar .nav-link.active {
+  color: var(--color-text);
+  background: #add6bc;
   font-weight: 600;
 }
 
@@ -301,7 +317,7 @@ button.accept-policy {
   margin-top: 1.25rem;
   padding: .8rem .5rem;
   border-top: 1px solid #ddd;
-  font-size: .7rem;
+  font-size: var(--font-size-caption);
 }
 
 .sidebar-customer h2 {
@@ -318,7 +334,7 @@ button.accept-policy {
   margin-top: auto;
   padding: 1rem .5rem 0;
   border-top: 0;
-  font-size: .65rem;
+  font-size: var(--font-size-caption);
 }
 
 .sidebar .support-link,
@@ -463,4 +479,27 @@ body {
     margin: 0;
     z-index: 1000;
   }
+}
+
+.sidebar .navbar-nav {
+  width: calc(100% + 1.1rem);
+  margin-inline: -.55rem;
+}
+
+.sidebar .nav-item,
+.sidebar .nav-link {
+  width: 100%;
+}
+
+.sidebar .nav-link {
+  display: block;
+  padding: .52rem 1.1rem;
+  border-radius: 0;
+  font-size: var(--font-size-label);
+}
+
+.sidebar .nav-link:hover,
+.sidebar .nav-link:focus {
+  color: var(--color-text);
+  background: #dff7e9;
 }

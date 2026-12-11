@@ -1,9 +1,11 @@
-using ClassLib.Repo;
 using ClassLib.Model;
+using ClassLib.Repo;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.Data;
+using System.Reflection;
 
 
 
@@ -35,17 +37,19 @@ namespace BorumProjektstyring.Pages
 
 
         //TODO skal alle setter være private set?
-        //TODO skal alle properties være binded eller ej? Også ift. validering?
-        //TODO hvordan sørger jeg for, når en opgave opdateres, at den skriver de nuværende info for opgaven, som brugeren selv så kan slette/rette i? Ligesom Ulriks "opdater" bruger?
-
+        
         [BindProperty(SupportsGet = true)] //binder TaskId via URL'en.
         public int TaskId { get; set; }
 
 
         [BindProperty(SupportsGet = true)]
-        public bool ShowUpdateForm { get; set; } //Sørger for, at en bruger kan opdatere den viste Task.
-                                         
-       
+        public bool ShowUpdateTaskForm { get; set; } //Sørger for, at en bruger kan opdatere den viste Task.
+
+        [BindProperty(SupportsGet = true)]
+        public bool ShowCreateNoteForm { get; set; } //Sørger for, at en bruger kan oprette en note tilknyttet Task'en.
+
+        [BindProperty(SupportsGet = true)]
+        public bool ShowUpdateNoteForm { get; set; } //Sørger for, at en bruger kan opdatere en allerede eksisterende note tilknyttet task'en.
 
         //TODO er Range korrekt?
         [BindProperty]
@@ -58,18 +62,18 @@ namespace BorumProjektstyring.Pages
 
         [BindProperty]
         [Required(ErrorMessage ="Indtast en gyldig adresse")]
-        //TODO REGEX?
+        [RegularExpression(@"^\p{L}.*$", ErrorMessage = "Adressen skal begynde med et bogstav")]
         [Display(Name = "Adresse")]
         public string LocationAddress { get; set; }
 
         [BindProperty]
         [Required(ErrorMessage ="Indtast et postnummer")]
-        [RegularExpression(@"^\d{4}$", ErrorMessage = "Postnummer skal bestå af præcis 4 tal")]
+        [RegularExpression(@"^[1-9][0-9]{3}$", ErrorMessage = "Postnummer skal bestå af præcis 4 tal og kan ikke starte med 0")]
         [Display(Name = "Postnummer")]
         public string PostalCode { get; set; }
 
         [BindProperty]
-        [Required(ErrorMessage = "Indtast opgavens type dvs. beskrivelse - max 100 tegn")]
+        [Required(ErrorMessage = "Indtast opgavens type dvs. beskrivelse på max 100 tegn")]
         [StringLength(100, ErrorMessage="Opgavens beskrivelse må ikke overskride 100 tegn")]
         [Display(Name = "Opgavetype/-beskrivelse")]
         public string Type { get; set; } = string.Empty;
@@ -81,7 +85,7 @@ namespace BorumProjektstyring.Pages
 
         public string StatusName { get; set; } = string.Empty;
 
-        //TODO Er denne liste af status'er nødvendig?
+        
         public List<Status> StatusOptions { get; set; } = new();
 
 
@@ -100,16 +104,20 @@ namespace BorumProjektstyring.Pages
         [BindProperty]
         [Required(ErrorMessage = "Venligst udfyld notens titel.")]
         [StringLength(150, ErrorMessage = "Notens titel kan max fylde 150 tegn.")]
+        [Display(Name = "Notens titel")]
         public string NoteTitle { get; set; }
 
        
         [BindProperty]
         [Required(ErrorMessage = "Venligst udfyld notebeskrivelsen")]
         [StringLength(500, ErrorMessage = "Notebeskrivelsen må max fylde 500 tegn.")]
+        [Display(Name = "Beskrivelse")]
         public string NoteDescription { get; set; }
 
+        
         public List<Note> Notes { get; set; } = new();
 
+       
 
         /// <summary>
         /// Retrieves the selected task using its id. Then it fills out the page properties with
@@ -229,14 +237,14 @@ namespace BorumProjektstyring.Pages
 
         public IActionResult OnPostUpdateTask()
         {
-            //TODO skal laves til try-catch?
+            //TODO skal laves til try-catch.
 
             //Sørger for at vise samme Razor Page med validation errors, hvis de indtastede værdier er invalide.
             //Sker ved, at ASP.NET Core validerer de værdier, brugeren indtaster i formen.
             //Hvis én eller flere værdier er invalide, sørger vi for, at databasen ikke opdateres med "forkerte" værdier.
             if(!ModelState.IsValid)
             {
-                ShowUpdateForm = true;
+                ShowUpdateTaskForm = true;
                 StatusOptions = _statusRepo.GetAll();
 
                 return Page();
@@ -265,7 +273,7 @@ namespace BorumProjektstyring.Pages
                 ModelState.AddModelError("Den valgte status eksisterer ikke.", nameof(StatusId));
 
                 StatusOptions = _statusRepo.GetAll();
-                ShowUpdateForm = true;
+                ShowUpdateTaskForm = true;
 
                 return Page();
 
@@ -289,23 +297,237 @@ namespace BorumProjektstyring.Pages
 
         //TODO Lav OnPostCreateNote for Opgavedetaljer.
 
-        //public IActionResult OnPostCreateNote()
-        //{
+        public IActionResult OnPostCreateNote()
+        {
+
+            //Tjekker at opgaven først eksisterer, før vi kan oprette og tilføje en ny note tilknyttet opgaven.
+
+            var selectedTask = _taskRepo.GetById(TaskId);
+
+            if(selectedTask == null)
+            {
+                return NotFound();
+            }
+
+            //Validerer notens felter med kravene til dens properties.
+
+            var hasNoteValidationErrors = false;
+            if (string.IsNullOrWhiteSpace(NoteTitle))
+            {
+                ModelState.AddModelError(nameof(NoteTitle), "Skriv en titel til noten.");
+                hasNoteValidationErrors = true;
+            }
+            else if (NoteTitle.Length > 150)
+            {
+                ModelState.AddModelError(nameof(NoteTitle), "Titlen må højst være på 150 tegn.");
+                hasNoteValidationErrors = true;
+            }
+
+            if (string.IsNullOrWhiteSpace(NoteDescription))
+            {
+                ModelState.AddModelError(nameof(NoteDescription), "Udfyldt en beskrivelse af noten.");
+                hasNoteValidationErrors = true;
+            }
+            else if (NoteDescription.Length > 500)
+            {
+                ModelState.AddModelError(nameof(NoteDescription), "Beskrivelsen må højst være på 500 tegn.");
+                hasNoteValidationErrors = true;
+            }
+
+            if (hasNoteValidationErrors)
+            {
+                // Reloader den valgte opgave med dens noter, status og project, samtidig med valideringsbeskederne vises, hvis brugeren har indtastet "forkert". 
+                               
+                ShowCreateNoteForm = true;
+                OnGet();
+
+                return Page();
+            }
 
 
+            var newTaskNote = new Note
+            {
+                Title = NoteTitle.Trim(),
+                Description = NoteDescription.Trim(),
+                ProjectId = selectedTask.ProjectId,
+                OwnerUserId = selectedTask.CreatorUserId, //TODO sæt evt. notens forfatter til at være den bruger, som er logget ind og opretter noten?
+                TaskId = TaskId,
+            };
 
-        //        var newNote = new Note
-        //    {
-        //        Title = NoteTitle.Trim(),
-        //        Description = NoteDescription.Trim(),
-        //        ProjectId = TaskProject.ProjectId,
-        //        OwnerUserId = TaskProject.OwnerUserId
-        //    };
+            try
+            {
+                _noteRepo.Add(newTaskNote);
 
-        //}
+                //Hvis noten tilføjes med success, genlæses siden via OnGet, hvor den nye note er tilføjet.
 
-        //TODO Lav også to metoder for: OnPostCreateNote og OnPostUpdateNote
+                return RedirectToPage("/Opgavedetaljer", new { taskId = TaskId }); 
+            }
+
+            catch (ArgumentException ex)
+            {
+
+                //Ved fejl/exceptions, får vi vist navnet på parameteren samt beskeden på den givne Argument Exception.
+
+                ModelState.AddModelError(ex.ParamName ?? string.Empty, ex.Message);
+                
+                ShowCreateNoteForm = true;
+                OnGet();
+
+                return Page();
+
+            }
+
+            catch (DbUpdateException)
+            {
+
+                //Ved fejl med databasen, får brugeren også besked på dette.
+
+                ModelState.AddModelError(string.Empty, "Noten kunne ikke gemmes i databasen. Prøv igen, eller kontakt support.");
+
+                ShowCreateNoteForm = true;
+                OnGet();
+                return Page();
+            }
+
+        }
+
+        
+        public IActionResult OnPostDeleteNote(int noteId)
+        {
+
+            //Tjekker at opgaven og noten tilknyttet opgaven først eksisterer, før vi kan oprette og tilføje en ny note tilknyttet opgaven.
+
+            var selectedTask = _taskRepo.GetById(TaskId);
+
+            if (selectedTask == null)
+            {
+                return NotFound();
+            }
+
+            var selectedNote = _noteRepo.GetById(noteId);
+
+            if (selectedNote == null || selectedNote.TaskId != TaskId)
+            {
+                return NotFound();
+            }
+
+            try
+            {
+                _noteRepo.Delete(noteId);
+
+                return RedirectToPage("/Opgavedetaljer", new { taskId = TaskId });
+            }
+
+          
+            catch (DbUpdateException)
+            {
+
+                //Ved fejl med databasen, får brugeren også besked på dette.
+
+                ModelState.AddModelError(string.Empty, "Noten kunne ikke slettes i databasen. Prøv igen, eller kontakt support.");
+                                
+                OnGet();
+                return Page();
+
+            }
 
 
-}
+        }
+
+
+        public IActionResult OnPostUpdateNote(int noteId)
+        {
+            //Tjekker at opgaven og noten tilknyttet opgaven først eksisterer, før vi kan oprette og tilføje en ny note tilknyttet opgaven.
+
+            var selectedTask = _taskRepo.GetById(TaskId);
+
+            if (selectedTask == null)
+            {
+                return NotFound();
+            }
+
+            var noteToUpdate = _noteRepo.GetById(noteId);
+
+            if (noteToUpdate == null || noteToUpdate.TaskId != TaskId)
+            {
+                return NotFound();
+            }
+
+            var hasNoteValidationErrors = false;
+            if (string.IsNullOrWhiteSpace(NoteTitle))
+            {
+                ModelState.AddModelError(nameof(NoteTitle), "Skriv en titel til noten.");
+                hasNoteValidationErrors = true;
+            }
+            else if (NoteTitle.Length > 150)
+            {
+                ModelState.AddModelError(nameof(NoteTitle), "Titlen må højst være på 150 tegn.");
+                hasNoteValidationErrors = true;
+            }
+
+            if (string.IsNullOrWhiteSpace(NoteDescription))
+            {
+                ModelState.AddModelError(nameof(NoteDescription), "Udfyldt en beskrivelse af noten.");
+                hasNoteValidationErrors = true;
+            }
+            else if (NoteDescription.Length > 500)
+            {
+                ModelState.AddModelError(nameof(NoteDescription), "Beskrivelsen må højst være på 500 tegn.");
+                hasNoteValidationErrors = true;
+            }
+
+            if (hasNoteValidationErrors)
+            {
+                // Reloader den valgte opgave med dens noter, status og project, samtidig med valideringsbeskederne vises, hvis brugeren har indtastet "forkert". 
+
+                ShowUpdateNoteForm = true;
+                OnGet();
+
+                return Page();
+            }
+
+            //Opdaterer de properties, brugeren må ændre på:
+
+            noteToUpdate.Title = NoteTitle.Trim();
+            noteToUpdate.Description = NoteDescription.Trim();
+
+            try
+            {
+                _noteRepo.Update(noteToUpdate, noteId);
+
+                return RedirectToPage("/Opgavedetaljer", new { taskId = TaskId });
+            }
+
+            catch (ArgumentException ex)
+            {
+
+                //Ved fejl/exceptions, får vi vist navnet på parameteren samt beskeden på den givne Argument Exception.
+
+                ModelState.AddModelError(ex.ParamName ?? string.Empty, ex.Message);
+
+                ShowCreateNoteForm = true;
+                OnGet();
+
+                return Page();
+
+            }
+
+            catch (DbUpdateException)
+            {
+
+                //Ved fejl med databasen, får brugeren også besked på dette.
+
+                ModelState.AddModelError(string.Empty, "Noten kunne ikke gemmes i databasen. Prøv igen, eller kontakt support.");
+
+                ShowUpdateNoteForm = true;
+                OnGet();
+                return Page();
+            }
+
+        }
+
+        //TODO evt. refaktorer, så alle valideringer på noter kommer i sin egen metode her - og ellers bedste alternativ er at oprette en partial class i Security-folderen, der indeholder al validering til note. Det er denne løsning, vi er gået med i alle andre henseender. 
+
+
+    }
 }

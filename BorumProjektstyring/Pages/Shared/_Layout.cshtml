@@ -16,20 +16,20 @@
         <aside class="sidebar">
             <header class="sidebar-header">
               
-                <img class="sidebar-logo" src="~/images/Logo_BB.png" asp-append-version="true" alt="Borum Logo" />
+                <img class="sidebar-logo" src="~/images/Logo_BP.png" asp-append-version="true" alt="Borum Logo" />
             </header>
             <nav aria-label="Primær navigation">
                 <h2>Arbejde</h2>
                 <ul class="navbar-nav">
-                    <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Kunder">Kunder</a></li>
+                    <li class="nav-item"><a class="nav-link @(Context.Request.Path.StartsWithSegments("/Kunder") ? "active" : "")" asp-area="" asp-page="/Kunder">Kunder</a></li>
                     <li class="nav-item"><a class="nav-link @(Context.Request.Path.StartsWithSegments("/Projekter") ? "active" : "")" asp-area="" asp-page="/Projekter">Projekter</a></li>                   
-                    <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Tidsregistrering/Index">Tidsregistreringer</a></li>
-                    <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Ugeseddel">Ugeseddel</a></li>
+                    <li class="nav-item"><a class="nav-link @(Context.Request.Path.StartsWithSegments("/Tidsregistreringer") ? "active" : "")" asp-area="" asp-page="/Tidsregistreringer">Tidsregistreringer</a></li>
+                    <li class="nav-item"><a class="nav-link @(Context.Request.Path.StartsWithSegments("/Ugeseddel") ? "active" : "")" asp-area="" asp-page="/Ugeseddel">Ugeseddel</a></li>
                 </ul>
                 <hr />
                 <h2>Admin</h2>
                 <ul class="navbar-nav">
-                    <li class="nav-item"><a class="nav-link" href="#">Brugere</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Admin">Brugere</a></li>
                     <li class="nav-item"><a class="nav-link" href="#">Fravær</a></li>
                 </ul>
             </nav>
@@ -58,7 +58,23 @@
                 </form>
                     @* // We use a GET navigation to /Profile instead of submitting a POST form.  *@
                 <a class="button button-light profile-button" asp-area="" asp-page="/Profile">Profil</a>
-                    <span class="topbar-user-icon" aria-hidden="true">♙</span>
+                    <span class="topbar-user-icon" aria-label="Profilbillede">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            @* ProfileImage is authorized and identifies the user
+                               from the authentication claim. It does not expose
+                               a physical path from the server. *@
+                            <img class="topbar-user-image"
+                                 src="/ProfileImage"
+                                 alt="Profilbillede"
+                                 onerror="this.hidden = true; this.nextElementSibling.hidden = false;" />
+                            <span class="topbar-user-fallback" aria-hidden="true" hidden>♙</span>
+                        }
+                        else
+                        {
+                            <span class="topbar-user-fallback" aria-hidden="true">♙</span>
+                        }
+                    </span>
                 </nav>
             </header>
             

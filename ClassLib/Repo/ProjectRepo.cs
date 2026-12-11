@@ -7,7 +7,7 @@ using System.Text;
 
 namespace ClassLib.Repo
 {
-    public class ProjectRepo : IRepo<Project>
+    public class ProjectRepo : IProjectRepo
     {
 
         private BorumBygDBContext _context;
@@ -56,7 +56,14 @@ namespace ClassLib.Repo
             var project = GetById(id);
             if (project != null)
             {
-                _context.Entry(project).CurrentValues.SetValues(entity);
+                project.ProjectTitle = entity.ProjectTitle;
+                project.Type = entity.Type;
+                project.StartDate = entity.StartDate;
+                project.History = entity.History;
+                project.CustomerId = entity.CustomerId;
+                project.OwnerUserId = entity.OwnerUserId;
+                project.StatusId = entity.StatusId;
+
                 _context.SaveChanges();
             }
             return project;

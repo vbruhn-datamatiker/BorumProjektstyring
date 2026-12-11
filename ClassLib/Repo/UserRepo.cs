@@ -58,6 +58,20 @@ namespace ClassLib.Repo
         }
 
         // .GetAll() for active Users with their login info (role), for the admin list
+        public User? UpdateImagePath(int id, string? imagePath)
+        {
+            var user = GetById(id);
+            if (user is null)
+            {
+                return null;
+            }
+
+            user.ImagePath = imagePath;
+            _context.SaveChanges();
+            return user;
+        }
+
+        // .GetAll() for Users with their login info (role), for the admin list
         public List<User> GetAllWithAuth()
         {
             return _context.Users

@@ -1,6 +1,7 @@
 using BorumProjektstyring.Pages;
 using ClassLib.Interface;
 using ClassLib.Model;
+using ClassLib.Service;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -41,9 +42,9 @@ public sealed class UgeseddelModelTests
 
         model.OnGet(2025, 1);
 
-        Assert.Equal(2, model.ProjectResults.Count);
-        Assert.Equal(2, model.ProjectResults.Single(project => project.ProjectId == 100).TaskCount);
-        Assert.Equal(1, model.ProjectResults.Single(project => project.ProjectId == 200).TaskCount);
+        Assert.Equal(2, model.ProjectOptions.Count);
+        Assert.Contains(model.ProjectOptions, option => option.Value == "100");
+        Assert.Contains(model.ProjectOptions, option => option.Value == "200");
     }
 
     [Fact]
@@ -304,6 +305,10 @@ public sealed class UgeseddelModelTests
         FakeAbsenceRepo? absences = null)
     {
         absences ??= new FakeAbsenceRepo();
+        var projects = tasks.GetProjects();
+        var projectRepo = new FakeProjectRepo(projects);
+        var users = new FakeUserRepo();
+        var timeLogFilter = new TimeLogFilter(projectRepo, timeLogs, users);
         var httpContext = new DefaultHttpContext
         {
             User = new ClaimsPrincipal(new ClaimsIdentity(
@@ -311,7 +316,7 @@ public sealed class UgeseddelModelTests
                 "TestAuthentication"))
         };
 
-        var model = new UgeseddelModel(timeLogs, tasks, absences)
+        var model = new UgeseddelModel(timeLogs, tasks, absences, timeLogFilter)
         {
             PageContext = new PageContext { HttpContext = httpContext },
             TempData = new TempDataDictionary(httpContext, new TestTempDataProvider())
@@ -353,6 +358,8 @@ public sealed class UgeseddelModelTests
             Upserts.Add(new AbsenceUpsertCall(userId, date.Date, type, description));
             return absence;
         }
+
+        public List<Absence> GetAbsencesByProjectId(int projectId) => [];
 
         public void DeleteForUserAndDate(int userId, DateTime date)
         {
@@ -415,6 +422,15 @@ public sealed class UgeseddelModelTests
             Upserts.Add(new UpsertCall(userId, taskId, date, type, hours));
             return new TimeLog { UserId = userId, TaskId = taskId, Date = date, Type = type, Hours = hours };
         }
+
+        public List<TimeLog> GetTimeLogsByProjectId(int projectId) =>
+            Logs.Where(log => log.Task?.ProjectId == projectId).ToList();
+
+        public ClassLib.Model.Task GetTaskByTimeLogId(int timeLogId)
+        {
+            var log = GetById(timeLogId);
+            return log.Task ?? new ClassLib.Model.Task { TaskId = log.TaskId };
+        }
     }
 
     private sealed record UpsertCall(int UserId, int TaskId, DateTime Date, string Type, decimal Hours);
@@ -428,8 +444,47 @@ public sealed class UgeseddelModelTests
 
         public VwTaskWithInfo? GetByTaskId(int taskId) => _tasks.FirstOrDefault(task => task.TaskId == taskId);
 
+        public List<Project> GetProjects() => _tasks
+            .GroupBy(task => new { task.ProjectId, task.ProjectTitle })
+            .Select(group => new Project
+            {
+                ProjectId = group.Key.ProjectId,
+                ProjectTitle = group.Key.ProjectTitle,
+                Customer = new Customer { Name = "Test customer" }
+            })
+            .ToList();
+
         public List<VwTaskWithInfo> SearchAvailableForWeek(string? search, DateTime weekStart, DateTime weekEnd) =>
             _tasks.Where(task => task.TaskStartDate.Date <= weekEnd.Date &&
                 (task.TaskEndDate is null || task.TaskEndDate.Value.Date >= weekStart.Date)).ToList();
+    }
+
+    private sealed class FakeProjectRepo : IProjectRepo
+    {
+        private readonly List<Project> _projects;
+
+        public FakeProjectRepo(List<Project> projects)
+        {
+            _projects = projects;
+        }
+
+        public List<Project> GetAll() => _projects;
+        public Project GetById(int id) => _projects.First(project => project.ProjectId == id);
+        public Project Add(Project entity) { _projects.Add(entity); return entity; }
+        public Project Update(Project entity, int id) => entity;
+        public Project Delete(int id) => _projects.First(project => project.ProjectId == id);
+        public List<Project> GetProjectsByCustomerId(int customerId) => [];
+        public Project? AddUserToProject(int projectId, int userId) => _projects.FirstOrDefault(project => project.ProjectId == projectId);
+    }
+
+    private sealed class FakeUserRepo : IRepo<User>
+    {
+        private readonly List<User> _users = [];
+
+        public List<User> GetAll() => _users;
+        public User GetById(int id) => _users.First(user => user.UserId == id);
+        public User Add(User entity) { _users.Add(entity); return entity; }
+        public User Update(User entity, int id) => entity;
+        public User Delete(int id) => _users.First(user => user.UserId == id);
     }
 }

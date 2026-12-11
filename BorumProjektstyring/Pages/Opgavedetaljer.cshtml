@@ -77,8 +77,8 @@ for at returnere task'en på brugergrænsefladen"*@
                             </div>
                         </div>
 
-                        <!-- EDIT TASK FORM: Appears when ShowUpdateForm is true and allows the user to update task data. -->
-                        @if (Model.ShowUpdateForm)
+                        <!-- EDIT TASK FORM: Appears when ShowUpdateTaskForm is true and allows the user to update task data. -->
+                        @if (Model.ShowUpdateTaskForm)
                         {
                             <section class="task-panel update-task-panel" aria-labelledby="updateTaskHeading">
                                 <div class="task-panel-inner">
@@ -193,8 +193,48 @@ for at returnere task'en på brugergrænsefladen"*@
 
                             <span class="notes-type">Opgavetype: @Model.Type</span>
 
-                            <button class="outline-button">+ Tilføj note</button></div><div class="notes-body">
-                                
+                            <a class="button button-dark note-create-button"
+                               asp-page="/Opgavedetaljer"
+                               asp-route-taskId="@Model.TaskId"
+                               asp-route-showCreateNoteForm="true">
+                                + Tilføj ny note
+                            </a>
+                            </div>
+
+                            @if (Model.ShowCreateNoteForm)
+                            {
+                                <form method="post" asp-page-handler="CreateNote" class="note-create-form">
+                                    <input type="hidden" asp-for="TaskId" />
+
+                                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                                    <div class="form-group">
+                                        <label asp-for="NoteTitle"></label>
+                                        <input asp-for="NoteTitle" class="form-control" />
+                                        <span asp-validation-for="NoteTitle" class="text-danger"></span>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label asp-for="NoteDescription"></label>
+                                        <textarea asp-for="NoteDescription" class="form-control" rows="4"></textarea>
+                                        <span asp-validation-for="NoteDescription" class="text-danger"></span>
+                                    </div>
+
+                                    <div class="form-actions">
+                                        <button type="submit" class="dark-button save-button">
+                                            Gem note
+                                        </button>
+
+                                        <a class="outline-button cancel-button"
+                                           asp-page="/Opgavedetaljer"
+                                           asp-route-taskId="@Model.TaskId">
+                                            Annullér
+                                        </a>
+                                    </div>
+                                </form>
+                            }
+
+                            <div class="notes-body">
                                 @if(Model.Notes.Count==0)
                                 {
                                     <p> Der er endnu ingen noter til opgaven.</p>
@@ -203,9 +243,26 @@ for at returnere task'en på brugergrænsefladen"*@
                                 {
                                     @foreach (var note in Model.Notes)
                                     {
-                                        <article class="notes">
-                                        <strong>@note.Title</strong>
-                                        <p>@note.Description</p>
+                                        <article class="note-row">
+                                            <div class="note-content">
+                                                <strong>@note.Title</strong>
+                                                <p>@note.Description</p>
+                                                <p>@note.OwnerUser</p>
+                                            </div>
+
+                                            <div class="note-actions">
+                                                <form method="post" asp-page-handler="UpdateNote">
+                                                    <input type="hidden" name="TaskId" value="@Model.TaskId" />
+                                                    <input type="hidden" name="NoteId" value="@note.NoteId" />
+                                                    <button type="submit" class="outline-button">Redigér</button>
+                                                </form>
+
+                                                <form method="post" asp-page-handler="DeleteNote">
+                                                    <input type="hidden" name="TaskId" value="@Model.TaskId" />
+                                                    <input type="hidden" name="NoteId" value="@note.NoteId" />
+                                                    <button type="submit" class="outline-button">Slet</button>
+                                                </form>
+                                            </div>
                                         </article>
                                     }
                                 }

@@ -99,4 +99,13 @@ public class AbsenceRepo : IAbsenceRepo
         _context.SaveChanges();
         return absence;
     }
+
+    public List<Absence> GetAbsencesByProjectId(int projectId)
+    {
+        return _context.Absences
+            .Where(a => a.User.Tasks.Any(t => t.ProjectId == projectId))
+            .ToList();
+    }
+
+
 }

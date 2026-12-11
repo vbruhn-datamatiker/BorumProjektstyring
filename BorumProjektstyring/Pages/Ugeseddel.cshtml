@@ -27,65 +27,103 @@
         <a asp-page="/Ugeseddel" asp-route-year="@ISOWeek.GetYear(Model.WeekStart.AddDays(7))" asp-route-week="@ISOWeek.GetWeekOfYear(Model.WeekStart.AddDays(7))">Næste uge</a>
     </div>
 
-    @* Select a project before displaying its tasks to keep the picker compact. *@
-    @if (Model.SelectedProjectId is null)
-    {
-        <form method="get" class="task-search">
-            <input type="hidden" name="year" value="@Model.Year" />
-            <input type="hidden" name="week" value="@Model.Week" />
-            <label for="projectSearch">Find projekt</label>
-            <input id="projectSearch" name="ProjectSearch" value="@Model.ProjectSearch" autocomplete="off" />
-            <button type="submit">Søg</button>
-        </form>
+    <div class="filter-field">
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <form method="get" class="d-flex gap-2 align-items-end">
+                    <input type="hidden" name="year" value="@Model.Year" />
+                    <input type="hidden" name="week" value="@Model.Week" />
+                    <input type="hidden" asp-for="SelectedProjectId" />
 
-        @if (Model.ProjectResults.Count > 0)
-        {
-            <div class="task-search-results project-search-results" role="listbox" aria-label="Projekter med opgaver i den valgte uge">
-                @foreach (var project in Model.ProjectResults)
-                {
-                    <a asp-page="/Ugeseddel"
-                       asp-route-year="@Model.Year"
-                       asp-route-week="@Model.Week"
-                       asp-route-projectSearch="@Model.ProjectSearch"
-                       asp-route-selectedProjectId="@project.ProjectId">
-                        @project.ProjectTitle (@project.TaskCount opgaver)
-                    </a>
-                }
-            </div>
-        }
-    }
-    else
-    {
-        <div class="task-search-results" role="listbox" aria-label="Opgaver i det valgte projekt">
-            <div>
-                <strong>Opgaver i @Model.SelectedProjectTitle</strong>
-                <a asp-page="/Ugeseddel"
-                   asp-route-year="@Model.Year"
-                   asp-route-week="@Model.Week">
-                    Vælg et andet projekt
-                </a>
+                    <div class="flex-grow-1">
+                        <label asp-for="ProjectSearch" class="form-label">Søg kunde eller projekt ID</label>
+                        <input asp-for="ProjectSearch" class="form-control" placeholder="Indtast søgeord..." />
+                    </div>
+
+                    <button type="submit" class="button button-light">Søg</button>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.ProjectSearch))
+                    {
+                        <a asp-page="/Ugeseddel"
+                           asp-route-year="@Model.Year"
+                           asp-route-week="@Model.Week"
+                           asp-route-selectedProjectId="@Model.SelectedProjectId"
+                           class="btn btn-outline-secondary">Nulstil</a>
+                    }
+                </form>
             </div>
 
-            @foreach (var task in Model.ProjectTasks)
-            {
-                <form method="post" asp-page-handler="AddTask" class="task-search-result">
+            <div class="col-md-4">
+                <form method="get" class="d-flex gap-2 align-items-end">
+                    <input type="hidden" name="year" value="@Model.Year" />
+                    <input type="hidden" name="week" value="@Model.Week" />
+                    <input type="hidden" asp-for="ProjectSearch" />
+
+                    <div class="flex-grow-1">
+                        <label asp-for="SelectedProjectId" class="form-label">Vælg projekt (@Model.ProjectOptions.Count fundet)</label>
+                        <select asp-for="SelectedProjectId" asp-items="Model.ProjectOptions" class="form-select">
+                            @if (Model.ProjectOptions.Any())
+                            {
+                                <option value="">Vælg projekt...</option>
+                            }
+                            else
+                            {
+                                <option value="">Ingen projekter matchede søgningen</option>
+                            }
+                        </select>
+                    </div>
+
+                    <button type="submit" class="button button-light" disabled="@(!Model.ProjectOptions.Any())">
+                        Skift projekt
+                    </button>
+
+                    @if (Model.SelectedProjectId.HasValue)
+                    {
+                        <a asp-page="/Ugeseddel"
+                           asp-route-year="@Model.Year"
+                           asp-route-week="@Model.Week"
+                           asp-route-projectSearch="@Model.ProjectSearch"
+                           class="btn btn-outline-secondary">Nulstil</a>
+                    }
+                </form>
+            </div>
+
+            <div class="col-md-4">
+                <form method="post" asp-page-handler="AddTask" class="d-flex gap-2 align-items-end">
                     <input type="hidden" name="year" value="@Model.Year" />
                     <input type="hidden" name="week" value="@Model.Week" />
                     <input type="hidden" name="projectSearch" value="@Model.ProjectSearch" />
                     <input type="hidden" name="selectedProjectId" value="@Model.SelectedProjectId" />
-                    <input type="hidden" name="taskId" value="@task.TaskId" />
-                    <button type="submit">
-                        @task.ProjectTitle - @task.TaskType (@task.LocationAddress)
+
+                    <div class="flex-grow-1">
+                        <label for="taskId" class="form-label">Vælg opgave (@Model.TaskOptions.Count fundet)</label>
+                        <select id="taskId" name="taskId" class="form-select" disabled="@(!Model.SelectedProjectId.HasValue || !Model.TaskOptions.Any())">
+                            @if (!Model.SelectedProjectId.HasValue)
+                            {
+                                <option value="">Vælg først et projekt...</option>
+                            }
+                            else if (!Model.TaskOptions.Any())
+                            {
+                                <option value="">Ingen opgaver i valgt projekt i den valgte uge</option>
+                            }
+                            else
+                            {
+                                <option value="">Vælg opgave...</option>
+                                @foreach (var taskOption in Model.TaskOptions)
+                                {
+                                    <option value="@taskOption.Value">@taskOption.Text</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <button type="submit" class="button button-light" disabled="@(!Model.SelectedProjectId.HasValue || !Model.TaskOptions.Any())">
+                        Tilføj opgave
                     </button>
                 </form>
-            }
-
-            @if (Model.ProjectTasks.Count == 0)
-            {
-                <p>Der er ingen tilgængelige opgaver i projektet i den valgte uge.</p>
-            }
+            </div>
         </div>
-    }
+    </div>
 
     <form method="post" asp-page-handler="Save">
         <input type="hidden" name="year" value="@Model.Year" />
