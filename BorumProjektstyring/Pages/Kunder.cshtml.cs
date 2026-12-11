@@ -255,7 +255,7 @@ namespace BorumProjektstyring.Pages
         // DeleteCustomer() - soft delete
         public IActionResult OnPostDeleteCustomer(int customerId)
         {
-            if (_customerRepo.Delete(customerId) == null)
+            if (_customerRepo.SoftDelete(customerId) == null)
             {
                 return NotFound(); // Fejlkode 404, hvis kunden ikke eksisterer
             }

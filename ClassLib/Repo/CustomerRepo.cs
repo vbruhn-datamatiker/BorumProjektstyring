@@ -7,7 +7,7 @@ using System.Text;
 
 namespace ClassLib.Repo
 {
-    public class CustomerRepo : IRepo<Customer>
+    public class CustomerRepo : ICustomerRepo
     {
         private BorumBygDBContext _context;
 
@@ -26,13 +26,13 @@ namespace ClassLib.Repo
 
         }
 
-        // Soft delete: The row stays in the database, it is only marked as deleted
+        // Permanent delete
         public Customer Delete(int id)
         {
             var customer = GetById(id);
             if (customer != null)
             {
-                customer.IsNotActive = true;
+                _context.Customers.Remove(customer);
                 _context.SaveChanges();
             }
             return customer;
@@ -99,6 +99,15 @@ namespace ClassLib.Repo
             return customer;
         }
 
-
+        public Customer SoftDelete(int id)
+        {
+            var customer = GetById(id);
+            if (customer != null)
+            {
+                customer.IsNotActive = true;
+                _context.SaveChanges();
+            }
+            return customer;
+        }
     }
 }
