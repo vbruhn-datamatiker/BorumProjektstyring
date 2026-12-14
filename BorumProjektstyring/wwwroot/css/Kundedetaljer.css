@@ -9,12 +9,12 @@
     font-size: var(--font-size-body);
 }
 
-    .customer-page a {
+    .customer-page a:not(.button) {
         color: inherit;
         text-decoration: none;
     }
 
-        .customer-page a:hover {
+        .customer-page a:not(.button):hover {
             text-decoration: underline;
         }
 

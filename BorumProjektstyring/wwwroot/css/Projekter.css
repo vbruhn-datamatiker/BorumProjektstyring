@@ -6,12 +6,12 @@
   font-size: var(--font-size-body);
 }
 
-.project-page a {
+.project-page a:not(.button) {
   color: inherit;
   text-decoration: none;
 }
 
-.project-page a:hover {
+.project-page a:not(.button):hover {
   text-decoration: underline;
 }
 

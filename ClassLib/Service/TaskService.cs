@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using ClassLib.Interface;
 
 namespace ClassLib.Service
 {
@@ -13,7 +14,7 @@ namespace ClassLib.Service
     {
         //TODO skal min GetByProjectId fra TaskRepo herind?
 
-        private TaskRepo _taskRepo;
+        private ITaskRepo _taskRepo;
 
         private readonly VwTaskWithInfoRepo _view;//DENS REPO, ikke klassen selv!
 
@@ -23,7 +24,7 @@ namespace ClassLib.Service
             _view = new VwTaskWithInfoRepo();
         }
 
-        public TaskRepo TaskRepo { get; set; }
+        public ITaskRepo TaskRepo { get; set; }
 
         public VwTaskWithInfoRepo View { get; set; }
 
