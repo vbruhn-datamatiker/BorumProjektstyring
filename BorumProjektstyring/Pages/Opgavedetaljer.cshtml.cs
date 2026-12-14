@@ -17,21 +17,21 @@ namespace BorumProjektstyring.Pages
 
         //TODO Refaktorer til at bruge IRepo<Task> fremfor TaskRepo.
 
-        private readonly VwTaskWithInfoRepo _viewRepo;
+        private readonly ITaskWithInfoRepo _viewRepo;
                
-        private readonly TaskRepo _taskRepo;
+        private readonly ITaskRepo _taskRepo;
 
-        private readonly StatusRepo _statusRepo;
+        private readonly IStatusRepo _statusRepo;
 
-        private readonly ProjectRepo _projectRepo;
+        private readonly IProjectRepo _projectRepo;
 
-        private readonly NoteRepo _noteRepo;
+        private readonly INoteRepo _noteRepo;
 
         /// <summary>
         /// Initialiserer (opretter) siden og modtager de repositories, der bruges til at hente og ændre
         /// opgaver, projekter, statusser og noter.
         /// </summary>
-        public Opgavedetaljer(VwTaskWithInfoRepo viewRepo, TaskRepo taskRepo, StatusRepo statusRepo, ProjectRepo projectRepo, NoteRepo noteRepo)
+        public Opgavedetaljer(ITaskWithInfoRepo viewRepo, ITaskRepo taskRepo, IStatusRepo statusRepo, IProjectRepo projectRepo, INoteRepo noteRepo)
         {
             _viewRepo = viewRepo;
             _taskRepo = taskRepo;

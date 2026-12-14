@@ -9,7 +9,7 @@ namespace ClassLib.Service;
 
 public class AdminService
 {
-    private readonly UserRepo _userRepo;
+    private readonly IUserRepo _userRepo;
     private readonly IUserAuthRepo _authRepo;
     private readonly PasswordHasher<UserAuthentication> _hasher = new();
 

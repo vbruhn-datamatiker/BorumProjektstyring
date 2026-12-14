@@ -1,4 +1,5 @@
 using BorumProjektstyring.Pages.Inputs;
+using ClassLib.Interface;
 using ClassLib.Model;
 using ClassLib.Repo;
 using Microsoft.AspNetCore.Mvc;
@@ -17,16 +18,16 @@ namespace BorumProjektstyring.Pages
         //TODO skal jeg have lavet en TaskService til alle mine ekstra metoder?
         //TODO eller skal TaskRepo, ProjectRepo etc. laves om til ITaskRepo, IProjectRepo osv., som implementerer IRepo<Task>, etc.?
 
-        private readonly TaskRepo _taskRepo;
-        private readonly ProjectRepo _projectRepo;
-        private readonly CustomerRepo _customerRepo;
-        private readonly StatusRepo _statusRepo;
+        private readonly ITaskRepo _taskRepo;
+        private readonly IProjectRepo _projectRepo;
+        private readonly ICustomerRepo _customerRepo;
+        private readonly IStatusRepo _statusRepo;
 
-        private readonly UserRepo _userRepo;
+        private readonly IUserRepo _userRepo;
 
-        private readonly NoteRepo _noteRepo;
+        private readonly INoteRepo _noteRepo;
 
-        public ProjektdetaljerModel(TaskRepo taskRepo, ProjectRepo projectRepo, CustomerRepo customerRepo, StatusRepo statusRepo, UserRepo userRepo, NoteRepo noteRepo)
+        public ProjektdetaljerModel(ITaskRepo taskRepo, IProjectRepo projectRepo, ICustomerRepo customerRepo, IStatusRepo statusRepo, IUserRepo userRepo, INoteRepo noteRepo)
         {
             _taskRepo = taskRepo;
             _projectRepo = projectRepo;

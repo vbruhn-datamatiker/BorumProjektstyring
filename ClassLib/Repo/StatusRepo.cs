@@ -6,7 +6,7 @@ using System.Text;
 
 namespace ClassLib.Repo
 {
-    public class StatusRepo : IRepo<Status>
+    public class StatusRepo : IStatusRepo
     {
         private BorumBygDBContext _context;
 

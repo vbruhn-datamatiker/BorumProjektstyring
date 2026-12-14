@@ -4,6 +4,8 @@
     ViewData["Title"] = "Projekt";
 }
 
+<link rel="stylesheet" href="~/css/Projekter.css" asp-append-version="true" />
+
 
 <div class="project-page">
     <main class="project-content">
@@ -289,7 +291,7 @@
                                             
                                                 @if (project.Notes?.Any() == true)
                                                 {
-                                                <img src="~/images/chat.png" alt="noter" width="20" height="20" style="vertical-align: middle; margin-left: .35rem;" />
+                                                <img src="~/images/Note_icon.svg" alt="noter" height="20" style="vertical-align: middle; margin-left: .35rem;" />
                                                 }
                                             
 

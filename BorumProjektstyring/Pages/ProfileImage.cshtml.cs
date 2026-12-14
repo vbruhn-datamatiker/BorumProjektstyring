@@ -11,11 +11,12 @@ namespace BorumProjektstyring.Pages;
 [Authorize]
 public sealed class ProfileImageModel : PageModel
 {
-    private readonly UserRepo _userRepo = new();
+    private readonly IUserRepo _userRepo;
     private readonly IProfileImageStorage _profileImageStorage;
 
-    public ProfileImageModel(IProfileImageStorage profileImageStorage)
+    public ProfileImageModel(IUserRepo userRepo, IProfileImageStorage profileImageStorage)
     {
+        _userRepo = userRepo;
         _profileImageStorage = profileImageStorage;
     }
 

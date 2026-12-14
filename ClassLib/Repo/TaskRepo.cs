@@ -11,7 +11,7 @@ using Microsoft.Graph.Models;
 
 namespace ClassLib.Repo
 {
-    public class TaskRepo : IRepo<TaskModel>
+    public class TaskRepo : ITaskRepo
     {
 
         private BorumBygDBContext _dbContext;
