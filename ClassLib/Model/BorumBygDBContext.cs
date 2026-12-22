@@ -45,6 +45,8 @@ public partial class BorumBygDBContext : DbContext
     public virtual DbSet<VwProjectOverview> VwProjectOverviews { get; set; }
 
     public virtual DbSet<VwTaskWithInfo> VwTaskWithInfos { get; set; }
+
+    public virtual DbSet<VwTimeLogWithTaskAndNote> VwTimeLogWithTaskAndNotes { get; set; }
     internal string SetDefaultConnectionString()
     {
         var connectionString = new Microsoft.Extensions.Configuration.ConfigurationBuilder()
@@ -352,6 +354,25 @@ public partial class BorumBygDBContext : DbContext
             entity.Property(e => e.TaskEndDate).HasColumnType("datetime");
             entity.Property(e => e.TaskStartDate).HasColumnType("datetime");
             entity.Property(e => e.TaskType).HasMaxLength(100);
+        });
+
+        modelBuilder.Entity<VwTimeLogWithTaskAndNote>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("vw_TimeLogWithTaskAndNote");
+
+            entity.Property(e => e.Date).HasColumnType("datetime");
+            entity.Property(e => e.Hours).HasColumnType("decimal(5, 2)");
+            entity.Property(e => e.LocationAddress).HasMaxLength(255);
+            entity.Property(e => e.PostalCode).HasMaxLength(20);
+            entity.Property(e => e.ProjectTitle)
+                .IsRequired()
+                .HasMaxLength(150);
+            entity.Property(e => e.TaskType).HasMaxLength(100);
+            entity.Property(e => e.TimeLogType)
+                .IsRequired()
+                .HasMaxLength(100);
         });
 
         OnModelCreatingPartial(modelBuilder);

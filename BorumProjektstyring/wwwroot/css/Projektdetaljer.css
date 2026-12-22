@@ -56,11 +56,12 @@ h1 {
 
 .button {
     display: inline-block;
-    border-radius: 3px;
+    border-radius: var(--radius-md);
     padding: 8px 14px;
     font-size: .8rem;
     text-decoration: none;
     cursor: pointer;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .button:disabled {
@@ -85,6 +86,7 @@ h1 {
 .tasks-panel,
 .task-sidebar {
     border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
     background: #fff;
 }
 

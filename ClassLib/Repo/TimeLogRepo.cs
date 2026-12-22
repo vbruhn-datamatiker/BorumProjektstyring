@@ -72,7 +72,13 @@ namespace ClassLib.Repo
                 t.Date == day &&
                 t.Type == type);
         }
-
+        public List<VwTimeLogWithTaskAndNote> GetViewForUserAndDateRange(int userId, DateTime from, DateTime toExclusive)
+        {
+            return _context.VwTimeLogWithTaskAndNotes
+                .Where(t => t.UserId == userId && t.Date >= from
+                && t.Date < toExclusive)
+                .ToList();
+        }
         // Upsert method: If a TimeLog entry exists for the given userId, taskId, date, and type, it updates the hours.
         // If it doesn't exist, it creates a new TimeLog entry with the provided details.
         public TimeLog Upsert(int userId, int taskId, DateTime date, string type, decimal hours)

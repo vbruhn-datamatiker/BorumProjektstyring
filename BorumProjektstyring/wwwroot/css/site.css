@@ -5,16 +5,21 @@
   --color-surface: #fff;
   --color-surface-muted: #f7fbf8;
   --color-surface-hover: #f0fff6;
+  --color-surface-soft: #fbfefc;
   --color-text: #245c3b;
   --color-muted-text: #5d806b;
   --color-primary: #388554;
   --color-primary-hover: #2d6d45;
+  --color-danger: #c98789;
+  --color-danger-hover: #b9787a;
   --color-dark-surface: #388554;
   --color-dark-surface-hover: #2d6d45;
   --color-focus: #388554;
-  --shadow-sm: 0 1px 2px rgb(36 92 59 / 5%);
-  --radius-sm: .25rem;
-  --radius-md: .375rem;
+  --shadow-sm: 0 2px 6px rgb(36 92 59 / 8%);
+  --shadow-md: 0 8px 20px rgb(36 92 59 / 10%);
+  --radius-sm: .5rem;
+  --radius-md: .75rem;
+  --radius-lg: 1rem;
   --space-sm: .5rem;
   --space-md: 1rem;
   --space-lg: 1.5rem;
@@ -28,6 +33,7 @@
   --font-size-heading: 1.5rem;
   --font-size-display: 1.75rem;
   --control-height: 2.25rem;
+  --transition-fast: 140ms ease;
   --font-family: "avenir-lt-pro", "Avenir Next", Avenir, sans-serif;
 }
 
@@ -80,6 +86,34 @@ body {
   margin-bottom: 60px;
 }
 
+.panel,
+.task-panel,
+.project-panel,
+.card,
+.table,
+.table-responsive,
+.timesheet-table-wrapper {
+  border-radius: var(--radius-lg);
+}
+
+.form-control,
+.form-select,
+input,
+textarea,
+select {
+  border-radius: var(--radius-md);
+  border-color: var(--color-border-muted);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+
+.form-control:hover,
+.form-select:hover,
+input:hover,
+textarea:hover,
+select:hover {
+  border-color: var(--color-border);
+}
+
 .sidebar-logo {
   display: block;
   width: 150px;
@@ -114,16 +148,19 @@ h1, h2, h3, h4, h5, h6 {
     white-space: nowrap;
     text-decoration: none;
     cursor: pointer;
+    transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
 }
 
 .button-light {
     color: var(--color-text);
-    background: var(--color-surface);
+    background: var(--color-surface-soft);
 }
 
     .button-light:hover {
         color: var(--color-text);
         background: var(--color-surface-hover);
+        border-color: var(--color-border);
+        box-shadow: var(--shadow-sm);
     }
 
 .button-dark {
@@ -136,6 +173,32 @@ h1, h2, h3, h4, h5, h6 {
 .button-dark:hover {
      color: #fff;
      background: var(--color-dark-surface-hover);
+}
+
+.button-danger,
+.btn-danger,
+.btn.btn-danger {
+    color: #fff !important;
+    background: var(--color-danger) !important;
+    border-color: var(--color-danger) !important;
+}
+
+.button-danger:hover,
+.button-danger:focus,
+.btn-danger:hover,
+.btn-danger:focus,
+.btn.btn-danger:hover,
+.btn.btn-danger:focus {
+    color: #fff !important;
+    background: var(--color-danger-hover) !important;
+    border-color: var(--color-danger-hover) !important;
+    box-shadow: var(--shadow-sm);
+}
+
+.button-danger:disabled,
+.btn-danger:disabled,
+.btn.btn-danger:disabled {
+    opacity: .8;
 }
 
 .button-dark-green {

@@ -215,6 +215,10 @@ e.g /customerDetailsPage/abc gives a
                                asp-route-assigneeFilter="@Model.AssigneeFilter"
                                asp-route-customerFilter="@Model.CustomerFilter"
                                asp-route-showEditForm="true">Rediger projekt</a>
+                            <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Customer.CustomerId">
+                                <input type="hidden" name="ProjectId" value="@Model.SelectedProject.ProjectId" />
+                                <button class="button button-danger" type="submit">Slet</button>
+                            </form>
                         </div>
                     </div>
                     <div class="project-title-block">
@@ -239,9 +243,30 @@ e.g /customerDetailsPage/abc gives a
                 {
                     @* Show the selected project's notes and provide a no-script create form. *@
                     <div class="project-note-actions">
-                        @* Native details keeps note actions hidden until the user opens Se noter; no script is needed. *@
-                        <details class="project-notes" open="@(Model.ShowNotes ? "open" : null)">
-                            <summary class="button button-light">Se noter</summary>
+                        <div class="project-note-left-actions">
+                            <a class="button button-light"
+                               asp-page="/Kundedetaljer"
+                               asp-route-id="@Model.Customer.CustomerId"
+                               asp-route-selectedProjectId="@Model.SelectedProject.ProjectId"
+                               asp-route-typeFilter="@Model.TypeFilter"
+                               asp-route-assigneeFilter="@Model.AssigneeFilter"
+                               asp-route-customerFilter="@Model.CustomerFilter"
+                               asp-route-showNotes="@(!Model.ShowNotes)">@(Model.ShowNotes ? "Skjul noter" : "Se noter")</a>
+                            <a class="button button-light"
+                               asp-page="/Kundedetaljer"
+                               asp-route-id="@Model.Customer.CustomerId"
+                               asp-route-selectedProjectId="@Model.SelectedProject.ProjectId"
+                               asp-route-typeFilter="@Model.TypeFilter"
+                               asp-route-assigneeFilter="@Model.AssigneeFilter"
+                               asp-route-customerFilter="@Model.CustomerFilter"
+                               asp-route-showNotes="true"
+                               asp-route-showCreateNoteForm="true">＋ Opret note</a>
+                        </div>
+                    </div>
+
+                    @if (Model.ShowNotes)
+                    {
+                        <div class="project-notes">
                             @if (Model.SelectedProjectNotes.Count == 0)
                             {
                                 <p>Der er ingen noter til dette projekt.</p>
@@ -251,19 +276,21 @@ e.g /customerDetailsPage/abc gives a
                                 @foreach (var note in Model.SelectedProjectNotes)
                                 {
                                     <article class="note-item">
-                                        <div>
+                                        <div class="note-content">
                                             <h3>@note.Title</h3>
-                                            @* Native details opens the edit form without JavaScript; only the title and description are editable. *@
-                                            <div class="note-description-actions">
+                                            <div class="note-description-row">
                                                 <p>@note.Description</p>
-                                                <details>
-                                                    <summary class="button button-light">Rediger Note</summary>
+                                                <details class="note-edit-details">
+                                                    <summary class="button button-light">Rediger note</summary>
                                                     <form method="post"
                                                           asp-page-handler="UpdateNote"
                                                           asp-route-id="@Model.Customer.CustomerId"
-                                                          class="project-form">
+                                                          class="project-note-form">
                                                         <input type="hidden" name="selectedProjectId" value="@Model.SelectedProject.ProjectId" />
                                                         <input type="hidden" name="noteId" value="@note.NoteId" />
+                                                        <input type="hidden" name="typeFilter" value="@Model.TypeFilter" />
+                                                        <input type="hidden" name="assigneeFilter" value="@Model.AssigneeFilter" />
+                                                        <input type="hidden" name="customerFilter" value="@Model.CustomerFilter" />
                                                         <div asp-validation-summary="All" class="text-danger"></div>
                                                         <div class="project-form-field">
                                                             <label for="NoteTitle-@note.NoteId">Titel</label>
@@ -279,13 +306,13 @@ e.g /customerDetailsPage/abc gives a
                                                 <form method="post"
                                                       asp-page-handler="DeleteNote"
                                                       asp-route-id="@Model.Customer.CustomerId"
-                                                      class="delete-note-form">
+                                                      class="note-delete-form">
                                                     <input type="hidden" name="selectedProjectId" value="@Model.SelectedProject.ProjectId" />
                                                     <input type="hidden" name="noteId" value="@note.NoteId" />
                                                     <input type="hidden" name="typeFilter" value="@Model.TypeFilter" />
                                                     <input type="hidden" name="assigneeFilter" value="@Model.AssigneeFilter" />
                                                     <input type="hidden" name="customerFilter" value="@Model.CustomerFilter" />
-                                                    <button class="button button-light" type="submit">Slet note</button>
+                                                    <button class="button button-danger" type="submit">Slet note</button>
                                                 </form>
                                             </div>
                                         </div>
@@ -295,16 +322,9 @@ e.g /customerDetailsPage/abc gives a
                                     </article>
                                 }
                             }
-                        </details>
-                        <a class="button button-light"
-                           asp-page="/Kundedetaljer"
-                           asp-route-id="@Model.Customer.CustomerId"
-                           asp-route-selectedProjectId="@Model.SelectedProject.ProjectId"
-                           asp-route-typeFilter="@Model.TypeFilter"
-                           asp-route-assigneeFilter="@Model.AssigneeFilter"
-                           asp-route-customerFilter="@Model.CustomerFilter"
-                           asp-route-showCreateNoteForm="true">＋ Opret note</a>
-                    </div>
+                        </div>
+
+                    }
                     @* Button for Saving a Note to a project*@
                     @if (Model.ShowCreateNoteForm)
                     {
@@ -343,22 +363,6 @@ e.g /customerDetailsPage/abc gives a
                         </form>
                     }
                 }
-
-                <div class="details-actions">
-                    @if (Model.SelectedProject is not null)
-                    {
-                        <a class="button button-light"
-                           asp-page="/Kundedetaljer"
-                           asp-route-selectedProjectId="@Model.SelectedProject.ProjectId"
-                           asp-route-showEditForm="true">Rediger</a>
-                        @* Notes: ProjectId identifies the selected project; the route id keeps the customer context. *@
-                        <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Customer.CustomerId">
-                            <input type="hidden" name="ProjectId" value="@Model.SelectedProject.ProjectId" />
-                            <button class="button button-light" type="submit">Slet Projekt</button>
-                        </form>
-                    }
-                </div>
-
 
             </aside>
 

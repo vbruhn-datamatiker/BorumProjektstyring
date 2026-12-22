@@ -67,6 +67,7 @@ namespace BorumProjektstyring.Pages
 
         public IActionResult OnGet()
         {
+            
             // The user ID comes from the signed-in identity, not from a hidden
             // form field. This is the ownership check for the profile page.
             var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);

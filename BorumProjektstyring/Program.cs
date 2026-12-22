@@ -132,6 +132,7 @@ namespace BorumProjektstyring
                 await next();
             });
 
+            // Serve the taskdetails.css file from the Pages folder. This is not needed and should be removed if the file is moved to wwwroot.
             app.MapGet("/taskdetails.css", (IWebHostEnvironment environment) =>
             {
                 var stylesheetPath = Path.Combine(
@@ -142,6 +143,7 @@ namespace BorumProjektstyring
                 return TypedResults.PhysicalFile(stylesheetPath, "text/css");
             });
 
+            // Serve the Projektdetaljer.css file from the Pages folder. This is not needed and should be removed if the file is moved to wwwroot.
             app.MapGet("/Projektdetaljer.css", (IWebHostEnvironment environment) =>
             {
                 var stylesheetPath = Path.Combine(

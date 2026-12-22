@@ -72,7 +72,7 @@ for at returnere task'en på brugergrænsefladen"*@
                                 <!-- DELETE TASK FORM: Posts the selected task ID to the DeleteTask handler. -->
                                 <form method="post" asp-page-handler="DeleteTask">
                                     <input type="hidden" asp-for="TaskInput.TaskId" />
-                                     <button type="submit" class="button button-light">Slet</button>
+                                     <button type="submit" class="button button-danger">Slet</button>
                                 </form>
                             </div>
                         </div>
@@ -192,11 +192,8 @@ for at returnere task'en på brugergrænsefladen"*@
 
                             <!-- NOTES SECTION: Displays notes connected to the task and controls for viewing or adding notes. -->
 
-                            <div class="notes"><div class="notes-header"><strong>Noter til opgaven</strong
+                            <div class="notes"><div class="notes-header"><strong>Noter til opgaven: @Model.TaskInput.Address</strong>
 
-                            ><button class="notes-select">Vis: @Model.TaskInput.TaskProject?.ProjectTitle </button>
-
-                            <span class="notes-type">Opgavetype: @Model.TaskInput.Type</span>
 
                             <a class="button button-dark note-create-button"
                                asp-page="/Opgavedetaljer"
@@ -284,7 +281,7 @@ for at returnere task'en på brugergrænsefladen"*@
                                                 }
 
                                                  <form method="post" asp-page-handler="DeleteNote" asp-route-taskId="@Model.TaskInput.TaskId" asp-route-noteId="@note.NoteId">
-                                                    <button type="submit" class="outline-button">Slet</button>
+                                                    <button type="submit" class="button button-danger">Slet</button>
                                                 </form>
                                             </div>
                                         </article>

@@ -4,9 +4,11 @@
     ViewData["Title"] = "Admin";
 }
 
-<div class="customer-page">
-    <main class="customer-content">
-        <section class="customer-heading">
+<link rel="stylesheet" href="~/css/Admin.css" asp-append-version="true" />
+
+<div class="admin-page">
+    <main class="admin-content">
+        <section class="admin-heading">
             <h1>Brugere</h1>
             @* Create user *@
             <a class="button button-dark" href="@Url.Page("/Admin", new { showCreateSection = true })">＋ Opret bruger</a>
@@ -88,36 +90,32 @@
             </section>
         }
 
-        <div class="table-scroll">
-            <table class="tasks-table">
-                <thead>
-                    <tr><th>Navn</th><th>E-mail</th><th>Telefon</th><th>Rolle</th><th></th></tr>
-                </thead>
-                <tbody>
-                    @foreach (var u in Model.Users)
-                    {
-                        <tr>
-                            <td>@u.Name</td>
-                            <td>@u.Email</td>
-                            <td>@u.Phone</td>
-                            <td>@u.UserAuthentication?.Role</td>
-                            <td>
-                                <a class="button button-light" href="@Url.Page("/Admin", new { updateId = u.UserId })">Rediger</a>
-                                <form method="post" asp-page-handler="DeactivateUser" asp-route-userId="@u.UserId" style="display:inline"
-                                      onsubmit="return confirm('Deaktiver @u.Name?');">
-                                    <button type="submit" class="button button-light">Deaktiver</button>
-                                </form>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+        <div class="admin-user-list">
+            @foreach (var u in Model.Users)
+            {
+                <section class="admin-user-card">
+                    <div class="admin-user-primary">
+                        <strong>@u.Name <span>·</span> @u.UserAuthentication?.Role</strong>
+                    </div>
+                    <div class="admin-user-contact">
+                        <span>@u.Email</span>
+                        <span>@u.Phone</span>
+                    </div>
+                    <div class="admin-user-actions">
+                        <a class="button button-dark-green" href="@Url.Page("/Admin", new { updateId = u.UserId })">Rediger</a>
+                        <form method="post" asp-page-handler="DeactivateUser" asp-route-userId="@u.UserId"
+                              onsubmit="return confirm('Deaktiver @u.Name?');">
+                            <button type="submit" class="button button-danger">Deaktiver</button>
+                        </form>
+                    </div>
+                </section>
+            }
         </div>
 
         @* ---=== ARCHIVE: inactive users, only shown with ?showArchive=true ===--- *@
         @if (Model.ShowArchive)
         {
-            <section class="panel">
+            <section class="panel admin-archive-panel">
                 <h2>Arkiv – inaktive brugere</h2>
 
                 @if (!Model.InactiveUsers.Any())
@@ -126,28 +124,24 @@
                 }
                 else
                 {
-                    <div class="table-scroll">
-                        <table class="tasks-table">
-                            <thead>
-                                <tr><th>Navn</th><th>E-mail</th><th>Telefon</th><th>Rolle</th><th></th></tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var u in Model.InactiveUsers)
-                                {
-                                    <tr>
-                                        <td>@u.Name</td>
-                                        <td>@u.Email</td>
-                                        <td>@u.Phone</td>
-                                        <td>@u.UserAuthentication?.Role</td>
-                                        <td>
-                                            <form method="post" asp-page-handler="RestoreUser" asp-route-userId="@u.UserId" style="display:inline">
-                                                <button type="submit" class="button button-light">Genaktiver</button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
+                    <div class="admin-user-list admin-user-list-archived">
+                        @foreach (var u in Model.InactiveUsers)
+                        {
+                            <section class="admin-user-card">
+                                <div class="admin-user-primary">
+                                    <strong>@u.Name <span>·</span> @u.UserAuthentication?.Role</strong>
+                                </div>
+                                <div class="admin-user-contact">
+                                    <span>@u.Email</span>
+                                    <span>@u.Phone</span>
+                                </div>
+                                <div class="admin-user-actions">
+                                    <form method="post" asp-page-handler="RestoreUser" asp-route-userId="@u.UserId">
+                                        <button type="submit" class="button button-light">Genaktiver</button>
+                                    </form>
+                                </div>
+                            </section>
+                        }
                     </div>
                 }
             </section>

@@ -230,7 +230,7 @@
                         <a class="button button-dark-green customer-button" href="@Url.Page("/Kundedetaljer", new { id = c.CustomerId })">Se kunde</a>
                         <form method="post" asp-page-handler="DeleteCustomer" asp-route-customerId="@c.CustomerId"
                               onsubmit="return confirm('Slet kunden @c.Name?');">
-                            <button type="submit" class="button button-light customer-button">Slet</button>
+                            <button type="submit" class="button button-danger customer-button">Slet</button>
                         </form>
                     </div>
 

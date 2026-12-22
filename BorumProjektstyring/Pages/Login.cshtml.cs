@@ -59,10 +59,12 @@ namespace BorumProjektstyring.Pages
                 new(ClaimTypes.Role, role),
                 new("MustChangePassword", userAuth.MustChangePassword ? "true" : "false")
             };
+            // Create a claims identity with the claims and the authentication scheme
             var claimsIdentity = new ClaimsIdentity(
                 claims,
                 CookieAuthenticationDefaults.AuthenticationScheme);
 
+            // Sign in the user with the claims identity
             await HttpContext.SignInAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 new ClaimsPrincipal(claimsIdentity));
