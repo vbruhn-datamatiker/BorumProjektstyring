@@ -68,19 +68,10 @@ namespace ClassLib.Service
 
         public List<TimeLog> GetFilteredAndSortedTimeLogsForUser(int userId, string? overTimeFilter, string? sortOrder)
         {
-            var allProjectIds = (_projectRepo.GetAll() ?? new List<Project>())
-                .Select(p => p.ProjectId)
-                .Distinct()
-                .ToList();
+            var rawTimeLogs = (_timeLogRepo.GetTimeLogsByUserId(userId) ?? new List<TimeLog>())
+                .Where(t => t.Hours > 0);
 
-            var userTimeLogs = allProjectIds
-                .SelectMany(projectId => _timeLogRepo.GetTimeLogsByProjectId(projectId) ?? new List<TimeLog>())
-                .Where(t => t.UserId == userId && t.Hours > 0)
-                .GroupBy(t => t.LogId)
-                .Select(g => g.First())
-                .ToList();
-
-            return ApplyTimeLogFiltersAndSorting(userTimeLogs, overTimeFilter, sortOrder);
+            return ApplyTimeLogFiltersAndSorting(rawTimeLogs, overTimeFilter, sortOrder);
         }
 
         private List<TimeLog> ApplyTimeLogFiltersAndSorting(IEnumerable<TimeLog> rawTimeLogs, string? overTimeFilter, string? sortOrder)

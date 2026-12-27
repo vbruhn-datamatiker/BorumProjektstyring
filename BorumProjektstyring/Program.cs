@@ -23,6 +23,7 @@ namespace BorumProjektstyring
                 builder.Configuration.GetSection("ProfileImageStorage"));
             builder.Services.AddScoped<IProfileImageStorage, LocalProfileImageStorage>();
             builder.Services.AddScoped<ProfileImageValidator>();
+            builder.Services.AddScoped<UgeseddelValidator>();
             builder.Services.AddScoped<VwTaskWithInfoRepo>();
             builder.Services.AddScoped<TaskRepo>();
             builder.Services.AddScoped<ITaskWithInfoRepo, VwTaskWithInfoRepo>();
@@ -48,6 +49,7 @@ namespace BorumProjektstyring
             builder.Services.AddScoped<UserService>();
             builder.Services.AddScoped<AdminService>();
             builder.Services.AddScoped<TimeLogFilter>();
+            builder.Services.AddScoped<UgeseddelService>();
 
 
             builder.Services.Configure<CookiePolicyOptions>(options =>

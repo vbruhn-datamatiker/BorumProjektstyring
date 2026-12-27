@@ -58,5 +58,37 @@ namespace BorumProjektstyring.Pages.Inputs
         [RegularExpression(@"^[1-9][0-9]{3}$", ErrorMessage = "Postnummer skal bestå af præcis 4 tal og må ikke starte med 0.")]
         [Display(Name = "Postnummer")]
         public string PostalCode { get; set; } = string.Empty;
+
+        public string? GoogleMapsUrl =>
+            BuildGoogleMapsQuery() is { } query
+                ? $"https://www.google.com/maps/search/?api=1&query={Uri.EscapeDataString(query)}"
+                : null;
+
+        public string? GoogleMapsEmbedUrl =>
+            BuildGoogleMapsQuery() is { } query
+                ? $"https://www.google.com/maps?q={Uri.EscapeDataString(query)}&hl=da&output=embed"
+                : null;
+
+        private string? BuildGoogleMapsQuery()
+        {
+            var parts = new string?[] { Address, PostalCode }
+                .Where(part => !string.IsNullOrWhiteSpace(part))
+                .Select(part => part!.Trim())
+                .ToList();
+
+            if (parts.Count == 0)
+            {
+                return null;
+            }
+
+            if (!parts.Any(part =>
+                part.Contains("Danmark", StringComparison.OrdinalIgnoreCase) ||
+                part.Contains("Denmark", StringComparison.OrdinalIgnoreCase)))
+            {
+                parts.Add("Danmark");
+            }
+
+            return string.Join(", ", parts);
+        }
     }
 }

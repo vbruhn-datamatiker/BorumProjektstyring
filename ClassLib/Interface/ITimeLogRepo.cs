@@ -19,6 +19,8 @@ namespace ClassLib.Interface
 
         ClassLib.Model.Task GetTaskByTimeLogId(int timeLogId);
 
+        List<TimeLog> GetTimeLogsByUserId(int userId);
+
     }
 
 }

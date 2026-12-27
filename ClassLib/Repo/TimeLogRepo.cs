@@ -2,6 +2,7 @@
 using ClassLib.Model;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Graph.Models;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -110,9 +111,12 @@ namespace ClassLib.Repo
 
             timeLog.Validate();
 
+            // if the timeLog is new, we add it to the context which will insert it into the database; otherwise, we just save the changes.
             if (isNew)
+            {
                 _context.TimeLogs.Add(timeLog);
-
+            }
+               
             _context.SaveChanges();
             return timeLog;
         }
@@ -148,6 +152,16 @@ namespace ClassLib.Repo
                 throw new InvalidOperationException("Tidsregistrering ikke fundet.");
             }
             return timeLog.Task;
+        }
+
+        public List<TimeLog> GetTimeLogsByUserId(int userId)
+        {
+            return _context.TimeLogs
+                .Include(t => t.User)
+                .Include(t => t.Task)
+                .ThenInclude(task => task.Location)
+                .Where(t => t.UserId == userId)
+                .ToList();
         }
     }
 }

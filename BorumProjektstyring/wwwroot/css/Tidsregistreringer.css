@@ -65,6 +65,7 @@ h1 {
 }
 
 .project-header h1 {
+    padding-left: 17px;
     font-weight: 700;
 }
 

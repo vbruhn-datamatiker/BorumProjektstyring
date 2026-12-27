@@ -134,11 +134,11 @@ for at returnere task'en på brugergrænsefladen"*@
                                             <br />
 
                                         <div class="form-actions">
-                                            <button type="submit" class="dark-button save-button">
+                                            <button type="submit" class="button button-dark save-button">
                                                 Gem ændringer
                                             </button>
 
-                                            <a class="outline-button cancel-button"
+                                            <a class="button button-light cancel-button"
                                                asp-page="/Opgavedetaljer"
                                                asp-route-taskId="@Model.TaskInput.TaskId">
                                                 Annullér
@@ -180,10 +180,41 @@ for at returnere task'en på brugergrænsefladen"*@
 
 
 
-                            <!-- LOCATION SECTION: Displays the location ID, address, postal code, and map placeholder. -->
-                            <div class="location"><h3>Lokation</h3>
-                                <span class="detail-label">Lokations-id: #@Model.TaskInput.LocationId </span><p> Adresse: @Model.TaskInput.Address <br> Postnummer: @Model.TaskInput.PostalCode </p>
-                                 <button class="button button-light">Google Maps</button><div class="map-placeholder">▧</div></div>
+                            <!-- LOCATION SECTION: Displays the location ID, address, postal code, and map preview. -->
+                            <div class="location">
+                                <h3>Lokation</h3>
+                                <div class="location-layout">
+                                    <div class="location-info">
+                                        <span class="detail-label">Lokations-id: #@Model.TaskInput.LocationId </span>
+                                        <p> Adresse: @Model.TaskInput.Address <br> Postnummer: @Model.TaskInput.PostalCode </p>
+                                        @if (!string.IsNullOrEmpty(Model.TaskInput.GoogleMapsUrl))
+                                        {
+                                            <a class="button button-light"
+                                               href="@Model.TaskInput.GoogleMapsUrl"
+                                               target="_blank"
+                                               rel="noopener noreferrer">
+                                                Google Maps
+                                            </a>
+                                        }
+                                    </div>
+
+                                    @if (!string.IsNullOrEmpty(Model.TaskInput.GoogleMapsEmbedUrl))
+                                    {
+                                        <div class="map-preview">
+                                            <iframe src="@Model.TaskInput.GoogleMapsEmbedUrl"
+                                                    title="Kort over @Model.TaskInput.Address, @Model.TaskInput.PostalCode"
+                                                    loading="lazy"
+                                                    referrerpolicy="no-referrer-when-downgrade"
+                                                    allowfullscreen>
+                                            </iframe>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="map-placeholder">Ingen adresse</div>
+                                    }
+                                </div>
+                            </div>
 
 
 
@@ -221,11 +252,11 @@ for at returnere task'en på brugergrænsefladen"*@
                                     </div>
 
                                     <div class="form-actions">
-                                        <button type="submit" class="dark-button save-button">
+                                        <button type="submit" class="button button-dark save-button">
                                             Gem note
                                         </button>
 
-                                        <a class="outline-button cancel-button"
+                                        <a class="button button-light cancel-button"
                                            asp-page="/Opgavedetaljer"
                                            asp-route-taskId="@Model.TaskInput.TaskId">
                                             Annullér
@@ -251,7 +282,7 @@ for at returnere task'en på brugergrænsefladen"*@
                                             </div>
 
                                             <div class="note-actions">
-                                                <a class="outline-button"
+                                                <a class="button button-light"
                                                    asp-page="/Opgavedetaljer"
                                                    asp-route-taskId="@Model.TaskInput.TaskId"
                                                    asp-route-noteId="@note.NoteId"
@@ -276,7 +307,7 @@ for at returnere task'en på brugergrænsefladen"*@
                                                             <span asp-validation-for="NoteInput.Description" class="text-danger"></span>
                                                         </div>
 
-                                                        <button type="submit" class="outline-button">Gem note</button>
+                                                        <button type="submit" class="button button-dark">Gem note</button>
                                                     </form>
                                                 }
 
@@ -288,6 +319,8 @@ for at returnere task'en på brugergrænsefladen"*@
                                     }
                                 }
                             </div>
+                        </div>
+                    </div>
                     </section>
 
                     
