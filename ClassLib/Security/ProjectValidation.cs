@@ -17,6 +17,8 @@ public partial class Project
         // Project type is required before a project can be saved.
         if (string.IsNullOrWhiteSpace(Type))
             throw new ArgumentException("Projekttype skal udfyldes.", nameof(Type));
+        if (Type.Length > 100)
+            throw new ArgumentException("Projekttype må ikke fylde mere end 100 tegn.", nameof(Type));
 
         // A project description is required and is limited to 1000 characters.
         if (string.IsNullOrWhiteSpace(History))
