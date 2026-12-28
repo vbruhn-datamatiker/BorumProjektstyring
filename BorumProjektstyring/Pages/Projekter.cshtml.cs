@@ -174,6 +174,9 @@ public class ProjekterModel : PageModel
 
         try
         {
+            // Validate the submitted project before calling the repository.
+            newProject.Validate();
+
             _projectRepo.Add(newProject);
             return RedirectToPage("/Projekter");
         }
@@ -232,6 +235,9 @@ public class ProjekterModel : PageModel
 
         try
         {
+            // Validate the update candidate before it is sent to the repository.
+            updatedProject.Validate();
+
             var result = _projectRepo.Update(updatedProject, projektInput.ProjectId);
             if (result == null)
             {

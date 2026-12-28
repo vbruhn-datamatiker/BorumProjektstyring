@@ -57,7 +57,8 @@ namespace ClassLib.Repo
 
         public Project Update(Project entity, int id)
         {
-            // Reuse the same Project validation rules for updates as for creation.
+            // Validate the submitted entity before mutating the tracked database entity.
+            // This prevents an invalid update from changing the entity in the DbContext.
             entity.Validate();
 
             var project = _context.Projects.Find(id);
