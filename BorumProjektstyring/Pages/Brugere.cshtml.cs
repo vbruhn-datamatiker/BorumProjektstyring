@@ -1,4 +1,5 @@
 using ClassLib.Model;
+using ClassLib.Interface;
 using ClassLib.Repo;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Mvc;
@@ -11,7 +12,7 @@ namespace BorumProjektstyring.Pages
 {
     public class BrugereModel : PageModel
     {
-        private readonly UserRepo _userRepo;
+        private readonly IUserRepo _userRepo;
 
         // List for customers
         public List<User> Users { get; private set; } = new List<User>();
@@ -26,9 +27,9 @@ namespace BorumProjektstyring.Pages
         public User? SelectedUser { get; private set; }
 
 
-        public BrugereModel(UserRepo userRepo)
+        public BrugereModel(IUserRepo userRepo)
         {
-            _userRepo = userRepo; // injected, registered in Program.cs (AddScoped<UserRepo>)
+            _userRepo = userRepo;
         }
 
         // OnGet

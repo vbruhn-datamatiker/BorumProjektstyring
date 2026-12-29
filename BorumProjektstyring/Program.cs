@@ -26,9 +26,14 @@ namespace BorumProjektstyring
             builder.Services.AddScoped<VwTaskWithInfoRepo>();
             builder.Services.AddScoped<TaskRepo>();
             builder.Services.AddScoped<ITaskWithInfoRepo, VwTaskWithInfoRepo>();
+            builder.Services.AddScoped<ITaskRepo, TaskRepo>();
             builder.Services.AddScoped<ITimeLogRepo, TimeLogRepo>();
             builder.Services.AddScoped<IAbsenceRepo, AbsenceRepo>();
             builder.Services.AddScoped<IProjectRepo, ProjectRepo>();
+            builder.Services.AddScoped<ICustomerRepo, CustomerRepo>();
+            builder.Services.AddScoped<IUserRepo, UserRepo>();
+            builder.Services.AddScoped<INoteRepo, NoteRepo>();
+            builder.Services.AddScoped<IStatusRepo, StatusRepo>();
 
             builder.Services.AddDbContext<BorumBygDBContext>();
             builder.Services.AddScoped<CustomerRepo>();

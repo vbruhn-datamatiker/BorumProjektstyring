@@ -8,7 +8,7 @@ using Microsoft.Graph;
 
 namespace ClassLib.Repo
 {
-    public class UserRepo : IRepo<User>
+    public class UserRepo : IUserRepo
     {
         private BorumBygDBContext _context;
 

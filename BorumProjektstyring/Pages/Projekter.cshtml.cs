@@ -1,4 +1,5 @@
 using ClassLib.Model;
+using ClassLib.Interface;
 using ClassLib.Repo;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -13,12 +14,12 @@ namespace BorumProjektstyring.Pages;
 public class ProjekterModel : PageModel
 {
 
-    private readonly ProjectRepo _projectRepo;
-    private readonly UserRepo _userRepo;
-    private readonly StatusRepo _statusRepo;
-    private readonly NoteRepo _noteRepo;
+    private readonly IProjectRepo _projectRepo;
+    private readonly IUserRepo _userRepo;
+    private readonly IStatusRepo _statusRepo;
+    private readonly INoteRepo _noteRepo;
 
-    public ProjekterModel(ProjectRepo projectRepo, UserRepo userRepo, StatusRepo statusRepo, NoteRepo noteRepo)
+    public ProjekterModel(IProjectRepo projectRepo, IUserRepo userRepo, IStatusRepo statusRepo, INoteRepo noteRepo)
     {
         _projectRepo = projectRepo;
         _userRepo = userRepo;

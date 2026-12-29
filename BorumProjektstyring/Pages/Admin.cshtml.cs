@@ -1,4 +1,5 @@
 using ClassLib.Model;
+using ClassLib.Interface;
 using ClassLib.Repo;
 using ClassLib.Service;
 using Microsoft.AspNetCore.Authorization;
@@ -14,9 +15,9 @@ namespace BorumProjektstyring.Pages
     public class AdminModel : PageModel
     {
         private readonly AdminService _adminService;
-        private readonly UserRepo _userRepo;
+        private readonly IUserRepo _userRepo;
 
-        public AdminModel(AdminService adminService, UserRepo userRepo)
+        public AdminModel(AdminService adminService, IUserRepo userRepo)
         {
             _adminService = adminService;
             _userRepo = userRepo;

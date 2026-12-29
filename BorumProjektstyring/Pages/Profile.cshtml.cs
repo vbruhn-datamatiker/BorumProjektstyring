@@ -15,19 +15,20 @@ namespace BorumProjektstyring.Pages
     {
 
         private readonly UserService _userService;
-        private readonly UserRepo _userRepo;
+        private readonly IUserRepo _userRepo;
         private readonly IProfileImageStorage _profileImageStorage;
         private readonly ProfileImageValidator _profileImageValidator;
 
         public ProfileModel(
             IUserAuthRepo repo,
+            IUserRepo userRepo,
             IProfileImageStorage profileImageStorage,
             ProfileImageValidator profileImageValidator)
         {
             // These services are injected so the page model coordinates the
             // workflow without containing file-system or image-format logic.
             _userService = new UserService(repo);
-            _userRepo = new UserRepo();
+            _userRepo = userRepo;
             _profileImageStorage = profileImageStorage;
             _profileImageValidator = profileImageValidator;
         }

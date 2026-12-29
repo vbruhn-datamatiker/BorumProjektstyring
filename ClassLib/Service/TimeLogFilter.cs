@@ -13,14 +13,11 @@ namespace ClassLib.Service
 
         private readonly IProjectRepo _projectRepo;
         private readonly ITimeLogRepo _timeLogRepo;
-        private readonly IRepo<User> _userRepo;
+        private readonly IUserRepo _userRepo;
 
-        public TimeLogFilter()
-            : this(new ProjectRepo(), new TimeLogRepo(), new UserRepo())
-        {
-        }
 
-        public TimeLogFilter(IProjectRepo projectRepo, ITimeLogRepo timeLogRepo, IRepo<User> userRepo)
+
+        public TimeLogFilter(IProjectRepo projectRepo, ITimeLogRepo timeLogRepo, IUserRepo userRepo)
         {
             _projectRepo = projectRepo;
             _timeLogRepo = timeLogRepo;

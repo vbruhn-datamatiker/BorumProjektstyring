@@ -1,4 +1,5 @@
 using ClassLib.Model;
+using ClassLib.Interface;
 using ClassLib.Repo;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Mvc;
@@ -11,7 +12,12 @@ namespace BorumProjektstyring.Pages
 {
     public class KunderModel : PageModel
     {
-        private readonly CustomerRepo _customerRepo = new CustomerRepo();
+        private readonly ICustomerRepo _customerRepo;
+
+        public KunderModel(ICustomerRepo customerRepo)
+        {
+            _customerRepo = customerRepo;
+        }
 
         // List for customers
         public List<Customer> Customers { get; private set; } = new List<Customer>();

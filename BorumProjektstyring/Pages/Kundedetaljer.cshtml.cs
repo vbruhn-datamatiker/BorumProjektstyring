@@ -1,4 +1,5 @@
 using BorumProjektstyring.Pages.Inputs;
+using ClassLib.Interface;
 using ClassLib.Model;
 using ClassLib.Repo;
 using Microsoft.AspNetCore.Mvc;
@@ -12,14 +13,14 @@ namespace BorumProjektstyring.Pages
     // Notes are loaded for the selected project and managed through the note repository.
     public class CustomerDetailsPageModel : PageModel
     {
-        private readonly CustomerRepo _customerRepo = new CustomerRepo();
-        private readonly ProjectRepo _projectRepo = new ProjectRepo();
-        private readonly StatusRepo _statusRepo = new StatusRepo();
-        private readonly UserRepo _userRepo = new UserRepo();
+        private readonly ICustomerRepo _customerRepo;
+        private readonly IProjectRepo _projectRepo;
+        private readonly IStatusRepo _statusRepo;
+        private readonly IUserRepo _userRepo;
 
-        private readonly NoteRepo _noteRepo = new NoteRepo();
+        private readonly INoteRepo _noteRepo;
 
-        public CustomerDetailsPageModel(CustomerRepo customerRepo, ProjectRepo projectRepo, StatusRepo statusRepo, UserRepo userRepo, NoteRepo noteRepo)
+        public CustomerDetailsPageModel(ICustomerRepo customerRepo, IProjectRepo projectRepo, IStatusRepo statusRepo, IUserRepo userRepo, INoteRepo noteRepo)
         {
             _customerRepo = customerRepo;
             _projectRepo = projectRepo;
@@ -80,8 +81,8 @@ namespace BorumProjektstyring.Pages
             Projects = AllProjects
                 .OrderBy(project => project.ProjectTitle)
                 .ToList();
-            Statuses = new StatusRepo().GetAll();
-            Users = new UserRepo().GetAll();
+            Statuses = _statusRepo.GetAll();
+            Users = _userRepo.GetAll();
             ShowCreateForm = true;
 
             ModelState.Clear();

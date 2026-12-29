@@ -7,6 +7,8 @@ e.g /customerDetailsPage/abc gives a
     ViewData["Title"] = Model.Customer.Name;
 }
 
+<link rel="stylesheet" href="~/css/Kundedetaljer.css" asp-append-version="true" />
+
 @*TODO: Missing the form which display notes*@
 
 <div class="customer-page">
@@ -466,7 +468,7 @@ e.g /customerDetailsPage/abc gives a
 
                                             @if (project.Notes?.Any() == true)
                                             {
-                                                <img src="~/images/chat.png" alt="noter" width="20" height="20" style="vertical-align: middle; margin-left: .35rem;" />
+                                                <img src="~/images/Note_icon.svg" alt="noter" height="20" style="vertical-align: middle; margin-left: .35rem;" />
                                             }
 
                                         </td>
