@@ -38,7 +38,7 @@ namespace BorumProjektstyring.Pages
 
         //TODO skal alle setter være private set?
 
-        [BindProperty(SupportsGet = true)] //binder TaskId via URL'en.
+        [BindProperty(SupportsGet = true)] //binder ProjectId via URL'en.
         public int ProjectId { get; set; }
 
         [BindProperty(SupportsGet = true)]
