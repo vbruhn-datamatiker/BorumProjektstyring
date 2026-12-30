@@ -3,12 +3,21 @@ for at returnere task'en på brugergrænsefladen"*@
 
 @page "{taskId:int}"
 @model BorumProjektstyring.Pages.Opgavedetaljer
+@using System.Globalization
 @{
     ViewData["Title"] = "Opgavedetaljer";
+    var currentYear = ISOWeek.GetYear(DateTime.Today);
+    var currentWeek = ISOWeek.GetWeekOfYear(DateTime.Today);
+    var taskProject = Model.TaskInput.TaskProject;
+    var taskCustomer = taskProject?.Customer;
+    var taskBreadcrumbLabel = string.IsNullOrWhiteSpace(Model.TaskInput.Type)
+        ? $"Opgave #{Model.TaskInput.TaskId}"
+        : $"Opgave #{Model.TaskInput.TaskId} - {Model.TaskInput.Type}";
 }
 
-<!-- PAGE STYLING: Loads the stylesheet used to style the task details page. -->
-<link rel="stylesheet" href="~/css/opgavedetaljer.css" asp-append-version="true" />
+@section Styles {
+    <link rel="stylesheet" href="~/css/opgavedetaljer.css" asp-append-version="true" />
+}
 
 
 
@@ -18,14 +27,33 @@ for at returnere task'en på brugergrænsefladen"*@
         <!-- MAIN TASK CONTENT: Contains the selected task, its actions, detailed information, location, and notes. -->
         <main class="task-main">
 
-            
+            <nav class="page-breadcrumb" aria-label="Brødkrummer">
+                <a asp-page="/Kunder">Kunder</a>
+                @if (taskCustomer is not null)
+                {
+                    <span class="breadcrumb-separator" aria-hidden="true">/</span>
+                    <a asp-page="/Kundedetaljer" asp-route-id="@taskCustomer.CustomerId">@taskCustomer.Name</a>
+                }
+                @if (taskProject is not null)
+                {
+                    <span class="breadcrumb-separator" aria-hidden="true">/</span>
+                    <a asp-page="/Projektdetaljer" asp-route-projectId="@taskProject.ProjectId">@taskProject.ProjectTitle</a>
+                }
+                <span class="breadcrumb-separator" aria-hidden="true">/</span>
+                <span aria-current="page">@taskBreadcrumbLabel</span>
+            </nav>
 
             <!-- TASK HEADING: Displays the task number, a short description, and the time-registration button. -->
 
             <div class="task-heading">
                 <div><h1>Opgave #@Model.TaskInput.TaskId</h1><p>Se detaljer om den valgte opgave og dets projekt,
                     opgavens timeregisteringer samt noter tilknyttet denne opgave.</p></div>
-                <button class="dark-button">+ Registrer timer</button>
+                <form method="post" asp-page="/Ugeseddel" asp-page-handler="AddTask">
+                    <input type="hidden" name="taskId" value="@Model.TaskInput.TaskId" />
+                    <input type="hidden" name="year" value="@currentYear" />
+                    <input type="hidden" name="week" value="@currentWeek" />
+                    <button type="submit" class="button button-dark">+ Registrer timer</button>
+                </form>
             </div>
 
             @*//TODO Tidsregistrering mangler at blive implementeret ordentligt*@

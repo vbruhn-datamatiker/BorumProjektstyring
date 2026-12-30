@@ -4,10 +4,18 @@
     ViewData["Title"] = "Admin";
 }
 
-<link rel="stylesheet" href="~/css/Admin.css" asp-append-version="true" />
+@section Styles {
+    <link rel="stylesheet" href="~/css/Admin.css" asp-append-version="true" />
+}
 
 <div class="admin-page">
     <main class="admin-content">
+        <nav class="page-breadcrumb" aria-label="Brødkrummer">
+            <a asp-page="/Kunder">Arbejdsrum</a>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            <span aria-current="page">Brugere</span>
+        </nav>
+
         <section class="admin-heading">
             <h1>Brugere</h1>
             @* Create user *@
@@ -102,7 +110,7 @@
                         <span>@u.Phone</span>
                     </div>
                     <div class="admin-user-actions">
-                        <a class="button button-dark-green" href="@Url.Page("/Admin", new { updateId = u.UserId })">Rediger</a>
+                        <a class="button button-dark" href="@Url.Page("/Admin", new { updateId = u.UserId })">Rediger</a>
                         <form method="post" asp-page-handler="DeactivateUser" asp-route-userId="@u.UserId"
                               onsubmit="return confirm('Deaktiver @u.Name?');">
                             <button type="submit" class="button button-danger">Deaktiver</button>

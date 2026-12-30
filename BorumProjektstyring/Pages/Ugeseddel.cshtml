@@ -4,155 +4,186 @@
 @using System.Globalization
 @{
     ViewData["Title"] = "Ugeseddel";
+    var weekTotalHours = Model.Tasks.Sum(task => task.WeeklyTotal);
+    var prevWeekDate = Model.WeekStart.AddDays(-7);
+    var nextWeekDate = Model.WeekStart.AddDays(7);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/ugeseddel.css" asp-append-version="true" />
 }
 
 <div class="timesheet-page">
-    <div class="timesheet-breadcrumb" aria-label="Brødkrummer">
-        <span>Arbejdsrum</span>
-        <span aria-hidden="true">/</span>
-        <span>Tidsregistreringer</span>
-    </div>
+    <nav class="page-breadcrumb" aria-label="Brødkrummer">
+        <a asp-page="/Kunder">Arbejdsrum</a>
+        <span class="breadcrumb-separator" aria-hidden="true">/</span>
+        <span aria-current="page">Ugeseddel</span>
+    </nav>
 
     <header class="timesheet-header">
         <div>
             <h1 class="page-heading-title">
                 <span>Ugeseddel</span>
             </h1>
-            <p>Registrer timer efter projekt og opgave.</p>
-            <p class="timesheet-input-legend">
-                <span class="legend-regular">Øverste felt</span> Almindelige timer 
-                <span class="legend-separator">·</span> 
-<span class="legend-extra">Nederste felt</span> Ekstraarbejde</p>
+            <p class="timesheet-subtitle">Registrer timer efter projekt og opgave.</p>
+            <div class="timesheet-input-legend" aria-label="Forklaring af timefelter">
+                <span class="legend-pill legend-pill-regular">
+                    <span class="legend-dot" aria-hidden="true"></span>
+                    <strong>Alm.</strong> Almindelige timer
+                </span>
+                <span class="legend-pill legend-pill-extra">
+                    <span class="legend-dot" aria-hidden="true"></span>
+                    <strong>Ekstra</strong> Ekstraarbejde (kræver note)
+                </span>
+            </div>
         </div>
     </header>
 
     @if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
     {
-        <div class="alert alert-success" role="status">@Model.SuccessMessage</div>
+        <div class="timesheet-alert timesheet-alert-success" role="status">@Model.SuccessMessage</div>
     }
 
-    <div class="timesheet-week-navigation" aria-label="Vælg uge">
-        <a asp-page="/Ugeseddel" asp-route-year="@ISOWeek.GetYear(Model.WeekStart.AddDays(-7))" asp-route-week="@ISOWeek.GetWeekOfYear(Model.WeekStart.AddDays(-7))">Forrige uge</a>
+    <nav class="timesheet-week-navigation" aria-label="Vælg uge">
+        <a asp-page="/Ugeseddel"
+           asp-route-year="@ISOWeek.GetYear(prevWeekDate)"
+           asp-route-week="@ISOWeek.GetWeekOfYear(prevWeekDate)"
+           asp-route-projectSearch="@Model.ProjectSearch"
+           asp-route-selectedProjectId="@Model.SelectedProjectId">Forrige uge</a>
         <strong>Uge @Model.Week <small>@Model.Year</small></strong>
-        <a asp-page="/Ugeseddel" asp-route-year="@ISOWeek.GetYear(Model.WeekStart.AddDays(7))" asp-route-week="@ISOWeek.GetWeekOfYear(Model.WeekStart.AddDays(7))">Næste uge</a>
-    </div>
+        <a asp-page="/Ugeseddel"
+           asp-route-year="@ISOWeek.GetYear(nextWeekDate)"
+           asp-route-week="@ISOWeek.GetWeekOfYear(nextWeekDate)"
+           asp-route-projectSearch="@Model.ProjectSearch"
+           asp-route-selectedProjectId="@Model.SelectedProjectId">Næste uge</a>
+    </nav>
 
-    <div class="filter-field">
-        <div class="row g-3 mb-4">
-            <div class="col-md-4">
-                <form method="get" class="d-flex gap-2 align-items-end">
-                    <input type="hidden" name="year" value="@Model.Year" />
-                    <input type="hidden" name="week" value="@Model.Week" />
-                    <input type="hidden" asp-for="SelectedProjectId" />
+    <section class="panel timesheet-toolbar-panel" aria-label="Filtrer projekter og tilføj opgave">
+        <div class="toolbar-steps">
+            <form method="get" class="toolbar-step">
+                <input type="hidden" name="year" value="@Model.Year" />
+                <input type="hidden" name="week" value="@Model.Week" />
+                <input type="hidden" asp-for="SelectedProjectId" />
 
-                    <div class="flex-grow-1">
-                        <label asp-for="ProjectSearch" class="form-label">Søg kunde eller projekt ID</label>
-                        <input asp-for="ProjectSearch" class="form-control" placeholder="Indtast søgeord..." />
-                    </div>
-
+                <label asp-for="ProjectSearch" class="form-label">
+                    <span class="step-badge" aria-hidden="true">1</span>
+                    Søg kunde eller projekt-ID
+                </label>
+                <div class="toolbar-control-group">
+                    <input asp-for="ProjectSearch" class="form-control" placeholder="Indtast søgeord..." />
                     <button type="submit" class="button button-light">Søg</button>
-
                     @if (!string.IsNullOrWhiteSpace(Model.ProjectSearch))
                     {
                         <a asp-page="/Ugeseddel"
                            asp-route-year="@Model.Year"
                            asp-route-week="@Model.Week"
                            asp-route-selectedProjectId="@Model.SelectedProjectId"
-                           class="btn btn-outline-secondary">Nulstil</a>
+                           class="button button-light">Nulstil</a>
                     }
-                </form>
-            </div>
+                </div>
+            </form>
 
-            <div class="col-md-4">
-                <form method="get" class="d-flex gap-2 align-items-end">
-                    <input type="hidden" name="year" value="@Model.Year" />
-                    <input type="hidden" name="week" value="@Model.Week" />
-                    <input type="hidden" asp-for="ProjectSearch" />
+            <form method="get" class="toolbar-step">
+                <input type="hidden" name="year" value="@Model.Year" />
+                <input type="hidden" name="week" value="@Model.Week" />
+                <input type="hidden" asp-for="ProjectSearch" />
 
-                    <div class="flex-grow-1">
-                        <label asp-for="SelectedProjectId" class="form-label">Vælg projekt (@Model.ProjectOptions.Count fundet)</label>
-                        <select asp-for="SelectedProjectId" asp-items="Model.ProjectOptions" class="form-select">
-                            @if (Model.ProjectOptions.Any())
-                            {
-                                <option value="">Vælg projekt...</option>
-                            }
-                            else
-                            {
-                                <option value="">Ingen projekter matchede søgningen</option>
-                            }
-                        </select>
-                    </div>
-
+                <label asp-for="SelectedProjectId" class="form-label">
+                    <span class="step-badge" aria-hidden="true">2</span>
+                    Vælg projekt <span class="option-count">(@Model.ProjectOptions.Count fundet)</span>
+                </label>
+                <div class="toolbar-control-group">
+                    <select asp-for="SelectedProjectId"
+                            asp-items="Model.ProjectOptions"
+                            class="form-select"
+                            disabled="@(!Model.ProjectOptions.Any())">
+                        @if (Model.ProjectOptions.Any())
+                        {
+                            <option value="">Vælg projekt...</option>
+                        }
+                        else
+                        {
+                            <option value="">Ingen projekter matchede søgningen</option>
+                        }
+                    </select>
                     <button type="submit" class="button button-light" disabled="@(!Model.ProjectOptions.Any())">
                         Skift projekt
                     </button>
-
                     @if (Model.SelectedProjectId.HasValue)
                     {
                         <a asp-page="/Ugeseddel"
                            asp-route-year="@Model.Year"
                            asp-route-week="@Model.Week"
                            asp-route-projectSearch="@Model.ProjectSearch"
-                           class="btn btn-outline-secondary">Nulstil</a>
+                           class="button button-light">Nulstil</a>
                     }
-                </form>
-            </div>
+                </div>
+            </form>
 
-            <div class="col-md-4">
-                <form method="post" asp-page-handler="AddTask" class="d-flex gap-2 align-items-end">
-                    <input type="hidden" name="year" value="@Model.Year" />
-                    <input type="hidden" name="week" value="@Model.Week" />
-                    <input type="hidden" name="projectSearch" value="@Model.ProjectSearch" />
-                    <input type="hidden" name="selectedProjectId" value="@Model.SelectedProjectId" />
+            <form method="post" asp-page-handler="AddTask" class="toolbar-step">
+                <input type="hidden" name="year" value="@Model.Year" />
+                <input type="hidden" name="week" value="@Model.Week" />
+                <input type="hidden" name="projectSearch" value="@Model.ProjectSearch" />
+                <input type="hidden" name="selectedProjectId" value="@Model.SelectedProjectId" />
 
-                    <div class="flex-grow-1">
-                        <label for="taskId" class="form-label">Vælg opgave (@Model.TaskOptions.Count fundet)</label>
-                        <select id="taskId" name="taskId" class="form-select" disabled="@(!Model.SelectedProjectId.HasValue || !Model.TaskOptions.Any())">
-                            @if (!Model.SelectedProjectId.HasValue)
+                <label for="taskId" class="form-label">
+                    <span class="step-badge" aria-hidden="true">3</span>
+                    Tilføj opgave <span class="option-count">(@Model.TaskOptions.Count fundet)</span>
+                </label>
+                <div class="toolbar-control-group">
+                    <select id="taskId" name="taskId" class="form-select" disabled="@(!Model.SelectedProjectId.HasValue || !Model.TaskOptions.Any())">
+                        @if (!Model.SelectedProjectId.HasValue)
+                        {
+                            <option value="">Vælg først et projekt...</option>
+                        }
+                        else if (!Model.TaskOptions.Any())
+                        {
+                            <option value="">Ingen opgaver i valgt projekt i ugen</option>
+                        }
+                        else
+                        {
+                            <option value="">Vælg opgave...</option>
+                            @foreach (var taskOption in Model.TaskOptions)
                             {
-                                <option value="">Vælg først et projekt...</option>
+                                <option value="@taskOption.Value">@taskOption.Text</option>
                             }
-                            else if (!Model.TaskOptions.Any())
-                            {
-                                <option value="">Ingen opgaver i valgt projekt i den valgte uge</option>
-                            }
-                            else
-                            {
-                                <option value="">Vælg opgave...</option>
-                                @foreach (var taskOption in Model.TaskOptions)
-                                {
-                                    <option value="@taskOption.Value">@taskOption.Text</option>
-                                }
-                            }
-                        </select>
-                    </div>
-
-                    <button type="submit" class="button button-light" disabled="@(!Model.SelectedProjectId.HasValue || !Model.TaskOptions.Any())">
+                        }
+                    </select>
+                    <button type="submit" class="button button-primary" disabled="@(!Model.SelectedProjectId.HasValue || !Model.TaskOptions.Any())">
                         Tilføj opgave
                     </button>
-                </form>
-            </div>
+                </div>
+            </form>
         </div>
-    </div>
+    </section>
 
     <form method="post" asp-page-handler="Save">
         <input type="hidden" name="year" value="@Model.Year" />
         <input type="hidden" name="week" value="@Model.Week" />
         <input type="hidden" name="projectSearch" value="@Model.ProjectSearch" />
         <input type="hidden" name="selectedProjectId" value="@Model.SelectedProjectId" />
-        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div asp-validation-summary="ModelOnly" class="timesheet-alert timesheet-alert-danger" role="alert"></div>
 
         <div class="timesheet-table-wrapper">
             <table class="timesheet-table">
-                <caption>Uge @Model.Week <small>@Model.Year</small></caption>
+                <caption>
+                    <span>Uge @Model.Week <small>@Model.Year</small></span>
+                    <span class="caption-meta">@Model.Tasks.Count @(Model.Tasks.Count == 1 ? "opgave" : "opgaver")</span>
+                </caption>
                 <thead>
                     <tr class="day-heading">
-                        <th scope="col" class="task-column"></th>
+                        <th scope="col" class="task-column">Projekt &amp; opgave</th>
                         @foreach (var date in Model.WeekDates)
                         {
-                            <th scope="col" class="@(date.Date == DateTime.Today ? "current-day" : string.Empty)">
-                                <span>@date.ToString("ddd", Model.DanishCulture)</span>
+                            var isToday = date.Date == DateTime.Today;
+                            <th scope="col" class="@(isToday ? "current-day" : string.Empty)">
+                                <span class="day-name">@date.ToString("ddd", Model.DanishCulture)</span>
                                 <small>@date.ToString("dd. MMM", Model.DanishCulture)</small>
+                                @if (isToday)
+                                {
+                                    <span class="today-badge">I dag</span>
+                                }
                             </th>
                         }
                         <th scope="col" class="total-column">Ugetotal</th>
@@ -162,20 +193,40 @@
                         @foreach (var date in Model.WeekDates)
                         {
                             var dailyTotal = Model.Tasks.Sum(task => task.Days.First(day => day.Date == date).Total);
-                            <td class="@(date.Date == DateTime.Today ? "current-day" : string.Empty)">@dailyTotal.ToString("0.00", Model.DanishCulture)</td>
+                            <td class="@(date.Date == DateTime.Today ? "current-day" : string.Empty)">
+                                @dailyTotal.ToString("0.00", Model.DanishCulture)
+                            </td>
                         }
-                        <td class="total-column">@Model.Tasks.Sum(task => task.WeeklyTotal).ToString("0.00", Model.DanishCulture)</td>
+                        <td class="total-column">@weekTotalHours.ToString("0.00", Model.DanishCulture)</td>
                     </tr>
                 </thead>
                 <tbody>
+                    @if (Model.Tasks.Count == 0)
+                    {
+                        <tr class="empty-tasks-row">
+                            <td colspan="9">
+                                Ingen opgaver tilføjet i uge @Model.Week endnu. Vælg et projekt ovenfor for at tilføje en opgave.
+                            </td>
+                        </tr>
+                    }
+
                     @for (var taskIndex = 0; taskIndex < Model.Tasks.Count; taskIndex++)
                     {
                         var task = Model.Tasks[taskIndex];
+                        var fullTitle = string.IsNullOrWhiteSpace(task.LocationAddress)
+                            ? $"{task.ProjectTitle} - {task.TaskDescription}"
+                            : $"{task.ProjectTitle} - {task.TaskDescription} - {task.LocationAddress}";
+
                         <tr class="task-row">
-                            <th scope="row">
-                                
-                                <p class="task-nav-title"><span class="star" aria-hidden="true">☆</span> @task.ProjectTitle - @task.TaskDescription - @task.LocationAddress</p>
+                            <th scope="row" class="task-cell" title="@fullTitle">
+                                <div class="task-title-stack">
+                                    <span class="task-project-title">@task.ProjectTitle</span>
+                                    <span class="task-meta">
+                                        @task.TaskDescription@if (!string.IsNullOrWhiteSpace(task.LocationAddress)) {<text> &middot; @task.LocationAddress</text>}
+                                    </span>
+                                </div>
                             </th>
+
                             @for (var dayIndex = 0; dayIndex < task.Days.Count; dayIndex++)
                             {
                                 var day = task.Days[dayIndex];
@@ -183,50 +234,121 @@
                                 var extraIndex = regularIndex + 1;
                                 var noteIndex = taskIndex * 7 + dayIndex;
                                 var note = Model.TaskNotes[noteIndex];
-                                <td class="@(day.Date.Date == DateTime.Today ? "current-day" : string.Empty)">
+
+                                var hasRegularError = ViewData.ModelState.TryGetValue($"Entries[{regularIndex}].Hours", out var regState) && regState.Errors.Count > 0;
+                                var hasExtraError = ViewData.ModelState.TryGetValue($"Entries[{extraIndex}].Hours", out var extState) && extState.Errors.Count > 0;
+                                var hasNoteError = ViewData.ModelState.TryGetValue($"TaskNotes[{noteIndex}].Description", out var noteState) && noteState.Errors.Count > 0;
+
+                                var hasNoteText = !string.IsNullOrWhiteSpace(note.Description);
+                                var isMissingRequiredNote = day.ExtraHours > 0 && !hasNoteText;
+                                var isForbiddenNote = day.ExtraHours == 0 && hasNoteText;
+                                var startOpen = isMissingRequiredNote || isForbiddenNote || hasNoteError;
+
+                                var noteLabel = isMissingRequiredNote
+                                    ? "Påkrævet note"
+                                    : isForbiddenNote || hasNoteError
+                                        ? "Note fejl"
+                                        : hasNoteText
+                                            ? "✓ Note"
+                                            : "Note";
+
+                                <td class="@(day.Date.Date == DateTime.Today ? "current-day" : string.Empty) @(hasNoteError || hasRegularError || hasExtraError ? "has-cell-error" : string.Empty)">
                                     <div class="hours-inputs">
                                         <input type="hidden" name="Entries[@regularIndex].TaskId" value="@task.TaskId" />
                                         <input type="hidden" name="Entries[@regularIndex].Date" value="@day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
                                         <input type="hidden" name="Entries[@regularIndex].Type" value="@UgeseddelModel.RegularType" />
-                                        <input aria-label="@day.Date.ToString("dddd", Model.DanishCulture), almindelige timer" type="number" name="Entries[@regularIndex].Hours" value="@day.RegularHours.ToString("0.##", CultureInfo.InvariantCulture)" min="0" max="24" step="0.25" />
+                                        <label class="hour-field hour-field-regular @(day.RegularHours > 0 ? "is-nonzero" : string.Empty) @(hasRegularError ? "has-error" : string.Empty)">
+                                            <span class="hour-prefix" aria-hidden="true">Alm.</span>
+                                            <input class="hour-input"
+                                                   aria-label="@day.Date.ToString("dddd", Model.DanishCulture), almindelige timer"
+                                                   type="number"
+                                                   name="Entries[@regularIndex].Hours"
+                                                   value="@day.RegularHours.ToString("0.##", CultureInfo.InvariantCulture)"
+                                                   min="0"
+                                                   max="24"
+                                                   step="0.25" />
+                                        </label>
+
                                         <input type="hidden" name="Entries[@extraIndex].TaskId" value="@task.TaskId" />
                                         <input type="hidden" name="Entries[@extraIndex].Date" value="@day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
                                         <input type="hidden" name="Entries[@extraIndex].Type" value="@UgeseddelModel.ExtraType" />
-                                        <input aria-label="@day.Date.ToString("dddd", Model.DanishCulture), ekstraarbejde" type="number" name="Entries[@extraIndex].Hours" value="@day.ExtraHours.ToString("0.##", CultureInfo.InvariantCulture)" min="0" max="24" step="0.25" />
+                                        <label class="hour-field hour-field-extra @(day.ExtraHours > 0 ? "is-nonzero" : string.Empty) @(hasExtraError ? "has-error" : string.Empty)">
+                                            <span class="hour-prefix" aria-hidden="true">Ekstra</span>
+                                            <input class="hour-input"
+                                                   aria-label="@day.Date.ToString("dddd", Model.DanishCulture), ekstraarbejde"
+                                                   type="number"
+                                                   name="Entries[@extraIndex].Hours"
+                                                   value="@day.ExtraHours.ToString("0.##", CultureInfo.InvariantCulture)"
+                                                   min="0"
+                                                   max="24"
+                                                   step="0.25" />
+                                        </label>
+
                                         <input type="hidden" name="TaskNotes[@noteIndex].TaskId" value="@note.TaskId" />
                                         <input type="hidden" name="TaskNotes[@noteIndex].Date" value="@note.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
-                                        <label class="visually-hidden" for="task-note-@taskIndex-@dayIndex">
-                                            Note til ekstraarbejde på @day.Date.ToString("dddd", Model.DanishCulture), @task.TaskDescription
-                                        </label>
-                                        <textarea id="task-note-@taskIndex-@dayIndex"
-                                                  name="TaskNotes[@noteIndex].Description"
-                                                  rows="3"
-                                                  maxlength="2000"
-                                                  placeholder="udfyld ved ekstra arbejde">@note.Description</textarea>
+
+                                        <details class="extra-note-details" open="@(startOpen ? "open" : null)">
+                                            <summary class="note-toggle-btn @(isMissingRequiredNote ? "is-required" : isForbiddenNote || hasNoteError ? "is-warning" : hasNoteText ? "is-filled" : string.Empty)"
+                                                     title="@(hasNoteText ? note.Description : "Tilføj note ved ekstraarbejde")">
+                                                @noteLabel
+                                            </summary>
+                                            <div class="extra-note-drawer">
+                                                <label class="visually-hidden" for="task-note-@taskIndex-@dayIndex">
+                                                    Note til ekstraarbejde på @day.Date.ToString("dddd", Model.DanishCulture), @task.TaskDescription
+                                                </label>
+                                                <textarea id="task-note-@taskIndex-@dayIndex"
+                                                          class="extra-note-textarea @(hasNoteError ? "has-error" : string.Empty)"
+                                                          name="TaskNotes[@noteIndex].Description"
+                                                          rows="2"
+                                                          maxlength="2000"
+                                                          placeholder="Udfyld ved ekstraarbejde...">@note.Description</textarea>
+                                            </div>
+                                        </details>
                                     </div>
                                 </td>
                             }
+
                             <td class="total-column">@task.WeeklyTotal.ToString("0.00", Model.DanishCulture)</td>
                         </tr>
                     }
+
                     <tr class="absence-row">
-                        <th scope="row">Fravær</th>
+                        <th scope="row" class="task-cell">
+                            <div class="task-title-stack">
+                                <span class="task-project-title">Fravær</span>
+                                <span class="task-meta">Sygdom eller ferie</span>
+                            </div>
+                        </th>
                         @for (var absenceIndex = 0; absenceIndex < Model.Absences.Count; absenceIndex++)
                         {
                             var absence = Model.Absences[absenceIndex];
-                            <td class="@(absence.Date.Date == DateTime.Today ? "current-day" : string.Empty)">
+                            var hasAbsenceType = !string.IsNullOrWhiteSpace(absence.Type);
+                            var hasAbsenceNote = !string.IsNullOrWhiteSpace(absence.Description);
+                            var hasAbsenceError = ViewData.ModelState.TryGetValue($"Absences[{absenceIndex}].Type", out var absState) && absState.Errors.Count > 0;
+                            var openAbsenceNote = hasAbsenceType || hasAbsenceNote || hasAbsenceError;
+
+                            <td class="@(absence.Date.Date == DateTime.Today ? "current-day" : string.Empty) @(hasAbsenceError ? "has-cell-error" : string.Empty)">
                                 <input type="hidden"
                                        name="Absences[@absenceIndex].Date"
                                        value="@absence.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
                                 <select name="Absences[@absenceIndex].Type"
+                                        class="absence-select @(hasAbsenceType ? "is-active" : string.Empty)"
                                         aria-label="Fravær @absence.Date.ToString("dddd", Model.DanishCulture)">
                                     <option value="">Ingen</option>
                                     <option value="@AbsenceTypes.Sickness" selected="@(absence.Type == AbsenceTypes.Sickness ? "selected" : null)">Sygdom</option>
                                     <option value="@AbsenceTypes.Vacation" selected="@(absence.Type == AbsenceTypes.Vacation ? "selected" : null)">Ferie</option>
                                 </select>
-                                <textarea name="Absences[@absenceIndex].Description"
-                                          rows="3"
-                                          aria-label="Bemærkning til fravær @absence.Date.ToString("dddd", Model.DanishCulture)">@absence.Description</textarea>
+                                <details class="extra-note-details absence-note-details" open="@(openAbsenceNote ? "open" : null)">
+                                    <summary class="note-toggle-btn @(hasAbsenceNote ? "is-filled" : string.Empty)">
+                                        @(hasAbsenceNote ? "✓ Note" : "Bemærkning")
+                                    </summary>
+                                    <div class="extra-note-drawer">
+                                        <textarea name="Absences[@absenceIndex].Description"
+                                                  rows="2"
+                                                  placeholder="Bemærkning..."
+                                                  aria-label="Bemærkning til fravær @absence.Date.ToString("dddd", Model.DanishCulture)">@absence.Description</textarea>
+                                    </div>
+                                </details>
                             </td>
                         }
                         <td class="total-column"></td>
@@ -235,6 +357,14 @@
             </table>
         </div>
 
-        <button type="submit">Gem uge</button>
+        <div class="timesheet-save-bar">
+            <div class="save-bar-summary">
+                <span class="save-bar-week">Uge @Model.Week &middot; @Model.Year</span>
+                <span class="save-bar-total tabular-nums">Total: <strong>@weekTotalHours.ToString("0.00", Model.DanishCulture)</strong> timer</span>
+            </div>
+            <div class="save-bar-actions">
+                <button type="submit" class="button button-dark">Gem uge</button>
+            </div>
+        </div>
     </form>
 </div>

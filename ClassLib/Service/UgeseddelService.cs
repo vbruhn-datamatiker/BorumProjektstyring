@@ -49,11 +49,27 @@ public sealed class UgeseddelService
             return false;
         }
 
-        // Add zero-hour entries for the selected task for each day of the week, both regular and extra hours.
+        // Using existingKeys to track which task/date/type combinations already exist in the database for the user and week.
+        // This prevents overwriting existing logged hours when adding a new task to the week.
+        // Used when clicking the button in OpgaveDetaljer to add a task to the week, ensuring that existing hours from that task are not overwritten by zero-hour entries.
+        var existingKeys = _timeLogRepo
+            .GetForUserAndDateRange(userId, week.WeekStart, week.WeekEnd.AddDays(1))
+            .Where(log => log.TaskId == selectedTaskId)
+            .Select(log => CreateHoursKey(log.TaskId, log.Date.Date, log.Type))
+            .ToHashSet();
+
+        // Add zero-hour entries only for missing days/types so existing logged hours are not overwritten.
         foreach (var date in week.WeekDates)
         {
-            _timeLogRepo.Upsert(userId, selectedTaskId, date, TimeLog.RegularType, 0m);
-            _timeLogRepo.Upsert(userId, selectedTaskId, date, TimeLog.ExtraType, 0m);
+            if (!existingKeys.Contains(CreateHoursKey(selectedTaskId, date.Date, TimeLog.RegularType)))
+            {
+                _timeLogRepo.Upsert(userId, selectedTaskId, date, TimeLog.RegularType, 0m);
+            }
+
+            if (!existingKeys.Contains(CreateHoursKey(selectedTaskId, date.Date, TimeLog.ExtraType)))
+            {
+                _timeLogRepo.Upsert(userId, selectedTaskId, date, TimeLog.ExtraType, 0m);
+            }
         }
 
         return true;

@@ -3,6 +3,12 @@
 @{
     ViewData["Title"] = "Privacy Policy";
 }
+<nav class="page-breadcrumb" aria-label="Brødkrummer">
+    <a asp-page="/Kunder">Arbejdsrum</a>
+    <span class="breadcrumb-separator" aria-hidden="true">/</span>
+    <span aria-current="page">@ViewData["Title"]</span>
+</nav>
+
 <h1>@ViewData["Title"]</h1>
 
 <p>Use this page to detail your site's privacy policy.</p>

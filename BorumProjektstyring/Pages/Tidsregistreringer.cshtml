@@ -4,11 +4,19 @@
     ViewData["Title"] = "Tidsregistreringer";
 }
 
-<link rel="stylesheet" href="~/css/Tidsregistreringer.css" asp-append-version="true" />
+@section Styles {
+    <link rel="stylesheet" href="~/css/Tidsregistreringer.css" asp-append-version="true" />
+}
 
 
 
-        <!-- ================================================================
+<nav class="page-breadcrumb" aria-label="Brødkrummer">
+    <a asp-page="/Kunder">Arbejdsrum</a>
+    <span class="breadcrumb-separator" aria-hidden="true">/</span>
+    <span aria-current="page">Tidsregistreringer</span>
+</nav>
+
+<!-- ================================================================
      FILTER AND PROJECT SUMMARY
      This is the top section of the page, containing the search/filter forms and the project summary cards.
     
@@ -229,7 +237,8 @@
             <section class="tasks-panel" aria-labelledby="tasks-heading">
                 <div class="section-heading">
                     <div>
-                        <p class="eyebrow">@(Model.IsUserFilterActive ? $"Projekter ({Model.TimeLogs.Select(t => t.Task?.ProjectId).Where(id => id.HasValue).Distinct().Count()})" : $"Opgaver ({Model.TotalTasks})")</p>
+                        <!-- Should this be in cs? -->
+                        <p class="eyebrow">@(Model.IsUserFilterActive ? $"Projekter ({Model.TotalProjectsForUser})" : $"Opgaver ({Model.TotalTasks})")</p>
                         <h2 id="tasks-heading">Tidsregistreringer (@Model.TotalTimeLogs)</h2>
                     </div>
                     <a asp-page="./Tidsregistreringer"
@@ -258,7 +267,7 @@
                 <!-- Overtime Filter Buttons (Pure Razor Tag Helpers) -->
                 <div class="mb-3 d-flex gap-2 align-items-center">
                     <!-- Overtime Filter Label -->
-                    <div class="btn-group overtime-filter-group" role="group">
+                    <div class="overtime-filter-group" role="group">
                         <a asp-page="./Tidsregistreringer"
                            asp-route-ProjectId="@Model.ProjectId"
                            asp-route-SearchTerm="@Model.SearchTerm"
@@ -266,7 +275,7 @@
                            asp-route-UserSearchTerm="@Model.UserSearchTerm"
                            asp-route-SortOrder="@Model.SortOrder"
                            asp-route-OvertimeFilter="all"
-                           class="btn @(currentFilter == "all" ? "button button-dark" : "button button-light")">
+                           class="@(currentFilter == "all" ? "button button-dark" : "button button-light")">
                             Alle
                         </a>
                         <!-- Exstra Time Filter Buttons -->
@@ -277,7 +286,7 @@
                            asp-route-UserSearchTerm="@Model.UserSearchTerm"
                            asp-route-SortOrder="@Model.SortOrder"
                            asp-route-OvertimeFilter="Ekstra"
-                           class="btn @(currentFilter == "Ekstra" ? "button button-dark" : "button button-light")">
+                           class="@(currentFilter == "Ekstra" ? "button button-dark" : "button button-light")">
                             Kun Ekstra tid
                         </a>
                         <!-- Regular Time Filter Button -->
@@ -288,7 +297,7 @@
                            asp-route-UserSearchTerm="@Model.UserSearchTerm"
                            asp-route-SortOrder="@Model.SortOrder"
                            asp-route-OvertimeFilter="Regulært"
-                           class="btn @(currentFilter == "Regulært" ? "button button-dark" : "button button-light")">
+                           class="@(currentFilter == "Regulært" ? "button button-dark" : "button button-light")">
                             Regulært tid
                         </a>
                     </div>
@@ -390,6 +399,8 @@
     }
 </div>
 
+
+<!-- Simple script for staying at the same scroll when clicking on a button -->
 @section Scripts {
     <script>
         (() => {

@@ -4,10 +4,18 @@
     ViewData["Title"] = "Brugere";
 }
 
-<link rel="stylesheet" href="~/css/Brugere.css" asp-append-version="true" />
+@section Styles {
+    <link rel="stylesheet" href="~/css/Brugere.css" asp-append-version="true" />
+}
 
 <div class="brugere-page">
     <main class="brugere-content">
+        <nav class="page-breadcrumb" aria-label="Brødkrummer">
+            <a asp-page="/Kunder">Arbejdsrum</a>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            <span aria-current="page">Brugere</span>
+        </nav>
+
         <section class="brugere-heading">
             <h1>Alle brugere</h1>
         </section>
@@ -54,7 +62,7 @@
 
                 @* LINK BUTTON to UserDetailsPage*@
                 @* LINK BUTTON - opens the details section for this user *@
-                <a class="button button-dark-green customer-button"
+                <a class="button button-dark customer-button"
                    href="@Url.Page("/Brugere", new { detailsId = c.UserId, search = Model.Search, sortDirection = Model.SortDirection })">Se bruger</a>
             </section>
         }

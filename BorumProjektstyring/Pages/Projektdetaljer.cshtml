@@ -5,7 +5,9 @@
 }
 
 
-<link rel="stylesheet" href="~/css/Projektdetaljer.css" asp-append-version="true" />
+@section Styles {
+    <link rel="stylesheet" href="~/css/Projektdetaljer.css" asp-append-version="true" />
+}
 
 <!-- ================================================================
      PROJECT DETAILS PAGE
@@ -16,15 +18,22 @@
 <div class="project-details-page">
     @if (Model.ProjectToView is not null)
     {
+        <nav class="page-breadcrumb" aria-label="Brødkrummer">
+            <a asp-page="/Kunder">Kunder</a>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            @if (Model.CustomerId > 0)
+            {
+                <a asp-page="/Kundedetaljer" asp-route-id="@Model.CustomerId">@Model.CustomerName</a>
+                <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            }
+            <span aria-current="page">@Model.ProjectToView.ProjectTitle</span>
+        </nav>
+
         <!-- =========================
              PROJECT HEADER
              ========================= -->
         <header class="project-header">
             <div>
-                <p class="breadcrumb-label">
-                    Kunder / @Model.CustomerName
-                </p>
-
                 <h1>@Model.ProjectToView.ProjectTitle</h1>
             </div>
 
@@ -36,7 +45,7 @@
                     Rediger projekt
                 </a>
 
-                <a class="button button-dark-green"
+                <a class="button button-dark"
                    asp-page="/Projektdetaljer"
                    asp-route-projectId="@Model.ProjectToView.ProjectId"
                    asp-route-showCreateTaskForm="true">
@@ -49,85 +58,98 @@
         <!-- Til brug ve ShowUpdateProjectForm - når vi trykker på "Rediger projekt"-knappen -->
     @if (Model.ShowUpdateProjectForm)
     {
-        <form method="post"
-              asp-page-handler="UpdateProject"
-              class="project-update-form">
+        <section class="panel form-card" aria-labelledby="updateProjectHeading">
+            <form method="post"
+                  asp-page-handler="UpdateProject"
+                  class="project-update-form">
 
-            <input type="hidden" asp-for="ProjectId" />
-            <input type="hidden" asp-for="ProjektInput.ProjectId" />
-            <input type="hidden" asp-for="ProjektInput.CustomerId" />
-            <input type="hidden" asp-for="ProjektInput.OwnerUserId" />
+                <input type="hidden" asp-for="ProjectId" />
+                <input type="hidden" asp-for="ProjektInput.ProjectId" />
+                <input type="hidden" asp-for="ProjektInput.CustomerId" />
+                <input type="hidden" asp-for="ProjektInput.OwnerUserId" />
 
-            <div asp-validation-summary="ModelOnly"
-                 class="text-danger"></div>
+                <div class="modal-header">
+                    <div>
+                        <p class="eyebrow">Projekt</p>
+                        <h2 class="modal-title" id="updateProjectHeading">Rediger projekt</h2>
+                    </div>
+                </div>
 
-            <div class="form-group">
-                <label asp-for="ProjektInput.ProjectTitle"></label>
-                <input asp-for="ProjektInput.ProjectTitle"
-                       class="form-control" />
-                <span asp-validation-for="ProjektInput.ProjectTitle"
-                      class="text-danger"></span>
-            </div>
+                <div class="project-form">
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger"></div>
 
-            <div class="form-group">
-                <label asp-for="ProjektInput.Type"></label>
-                <input asp-for="ProjektInput.Type"
-                       class="form-control" />
-                <span asp-validation-for="ProjektInput.Type"
-                      class="text-danger"></span>
-            </div>
+                    <div class="project-form-field">
+                        <label asp-for="ProjektInput.ProjectTitle"></label>
+                        <input asp-for="ProjektInput.ProjectTitle"
+                               class="form-control" />
+                        <span asp-validation-for="ProjektInput.ProjectTitle"
+                              class="text-danger"></span>
+                    </div>
 
-            <div class="form-group">
-                <label asp-for="ProjektInput.StatusId"></label>
-                <select asp-for="ProjektInput.StatusId"
-                        class="form-control">
+                    <div class="project-form-row">
+                        <div class="project-form-field">
+                            <label asp-for="ProjektInput.Type"></label>
+                            <input asp-for="ProjektInput.Type"
+                                   class="form-control" />
+                            <span asp-validation-for="ProjektInput.Type"
+                                  class="text-danger"></span>
+                        </div>
 
-                    <option value="0">Vælg status</option>
+                        <div class="project-form-field">
+                            <label asp-for="ProjektInput.StatusId"></label>
+                            <select asp-for="ProjektInput.StatusId"
+                                    class="form-select">
 
-                    @foreach (var status in Model.TaskStatusOptions)
-                    {
-                        <option value="@status.StatusId">
-                            @status.StatusName
-                        </option>
-                    }
-                </select>
+                                <option value="0">Vælg status</option>
 
-                <span asp-validation-for="ProjektInput.StatusId"
-                      class="text-danger"></span>
-            </div>
+                                @foreach (var status in Model.TaskStatusOptions)
+                                {
+                                    <option value="@status.StatusId">
+                                        @status.StatusName
+                                    </option>
+                                }
+                            </select>
 
-            <div class="form-group">
-                <label asp-for="ProjektInput.StartDate"></label>
-                <input asp-for="ProjektInput.StartDate"
-                       type="date"
-                       class="form-control" />
+                            <span asp-validation-for="ProjektInput.StatusId"
+                                  class="text-danger"></span>
+                        </div>
 
-                <span asp-validation-for="ProjektInput.StartDate"
-                      class="text-danger"></span>
-            </div>
+                        <div class="project-form-field">
+                            <label asp-for="ProjektInput.StartDate"></label>
+                            <input asp-for="ProjektInput.StartDate"
+                                   type="date"
+                                   class="form-control" />
 
-            <div class="form-group">
-                <label asp-for="ProjektInput.History"></label>
-                <textarea asp-for="ProjektInput.History"
-                          class="form-control"></textarea>
+                            <span asp-validation-for="ProjektInput.StartDate"
+                                  class="text-danger"></span>
+                        </div>
+                    </div>
 
-                <span asp-validation-for="ProjektInput.History"
-                      class="text-danger"></span>
-            </div>
+                    <div class="project-form-field">
+                        <label asp-for="ProjektInput.History"></label>
+                        <textarea asp-for="ProjektInput.History"
+                                  class="form-control"
+                                  rows="3"></textarea>
 
-            <br />
+                        <span asp-validation-for="ProjektInput.History"
+                              class="text-danger"></span>
+                    </div>
+                </div>
 
-            <button type="submit"
-                    class="button button-dark-green">
-                Gem ændringer
-            </button>
-
-            <a class="button button-secondary"
-               asp-page="/Projektdetaljer"
-               asp-route-projectId="@Model.ProjectToView.ProjectId">
-                Annullér
-            </a>
-        </form>
+                <div class="modal-footer">
+                    <a class="button button-secondary"
+                       asp-page="/Projektdetaljer"
+                       asp-route-projectId="@Model.ProjectToView.ProjectId">
+                        Annullér
+                    </a>
+                    <button type="submit"
+                            class="button button-dark">
+                        Gem ændringer
+                    </button>
+                </div>
+            </form>
+        </section>
     }
 
 
@@ -135,65 +157,81 @@
 
         @if (Model.ShowCreateTaskForm)
         {
-            <form method="post" asp-page-handler="CreateTask" class="task-create-form">
-                <input type="hidden" asp-for="ProjectId" />
+            <section class="panel form-card" aria-labelledby="createTaskHeading">
+                <form method="post" asp-page-handler="CreateTask" class="task-create-form">
+                    <input type="hidden" asp-for="ProjectId" />
 
-                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <div class="modal-header">
+                        <div>
+                            <p class="eyebrow">Opgaver</p>
+                            <h2 class="modal-title" id="createTaskHeading">Opret ny opgave</h2>
+                        </div>
+                    </div>
 
-                <div class="form-group">
-                    <label asp-for="TaskInput.Type"></label>
-                    <input asp-for="TaskInput.Type" class="form-control" />
-                    <span asp-validation-for="TaskInput.Type" class="text-danger"></span>
-                </div>
+                    <div class="project-form">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
-                <div class="form-group">
-                    <label asp-for="TaskInput.DepartmentId"></label>
-                    <input asp-for="TaskInput.DepartmentId" class="form-control" type="number" min="1" />
-                    <span asp-validation-for="TaskInput.DepartmentId" class="text-danger"></span>
-                </div>
+                        <div class="project-form-row">
+                            <div class="project-form-field">
+                                <label asp-for="TaskInput.Type"></label>
+                                <input asp-for="TaskInput.Type" class="form-control" />
+                                <span asp-validation-for="TaskInput.Type" class="text-danger"></span>
+                            </div>
 
-                <div class="form-group">
-                    <label asp-for="TaskInput.StatusId"></label>
-                    <select asp-for="TaskInput.StatusId" class="form-control">
-                        <option value="0">Vælg status</option>
-                        @foreach (var status in Model.TaskStatusOptions)
-                        {
-                            <option value="@status.StatusId">@status.StatusName</option>
-                        }
-                    </select>
-                    <span asp-validation-for="TaskInput.StatusId" class="text-danger"></span>
-                </div>
+                            <div class="project-form-field">
+                                <label asp-for="TaskInput.DepartmentId"></label>
+                                <input asp-for="TaskInput.DepartmentId" class="form-control" type="number" min="1" />
+                                <span asp-validation-for="TaskInput.DepartmentId" class="text-danger"></span>
+                            </div>
+                        </div>
 
-                <div class="form-group">
-                    <label asp-for="TaskInput.StartDate"></label>
-                    <input asp-for="TaskInput.StartDate" class="form-control" type="date" lang="da-DK" />
-                    <span asp-validation-for="TaskInput.StartDate" class="text-danger"></span>
-                </div>
+                        <div class="project-form-row">
+                            <div class="project-form-field">
+                                <label asp-for="TaskInput.StatusId"></label>
+                                <select asp-for="TaskInput.StatusId" class="form-select">
+                                    <option value="0">Vælg status</option>
+                                    @foreach (var status in Model.TaskStatusOptions)
+                                    {
+                                        <option value="@status.StatusId">@status.StatusName</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="TaskInput.StatusId" class="text-danger"></span>
+                            </div>
 
-                <div class="form-group">
-                    <label asp-for="TaskInput.Address"></label>
-                    <input asp-for="TaskInput.Address" class="form-control" />
-                    <span asp-validation-for="TaskInput.Address" class="text-danger"></span>
-                </div>
+                            <div class="project-form-field">
+                                <label asp-for="TaskInput.StartDate"></label>
+                                <input asp-for="TaskInput.StartDate" class="form-control" type="date" lang="da-DK" />
+                                <span asp-validation-for="TaskInput.StartDate" class="text-danger"></span>
+                            </div>
+                        </div>
 
-                <div class="form-group">
-                    <label asp-for="TaskInput.PostalCode"></label>
-                    <input asp-for="TaskInput.PostalCode" class="form-control" inputmode="numeric" />
-                    <span asp-validation-for="TaskInput.PostalCode" class="text-danger"></span>
-                </div>
+                        <div class="project-form-row">
+                            <div class="project-form-field">
+                                <label asp-for="TaskInput.Address"></label>
+                                <input asp-for="TaskInput.Address" class="form-control" />
+                                <span asp-validation-for="TaskInput.Address" class="text-danger"></span>
+                            </div>
 
-                <br />
+                            <div class="project-form-field">
+                                <label asp-for="TaskInput.PostalCode"></label>
+                                <input asp-for="TaskInput.PostalCode" class="form-control" inputmode="numeric" />
+                                <span asp-validation-for="TaskInput.PostalCode" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
 
-                <button type="submit" class="button button-dark-green">
-                    Gem opgave
-                </button>
-
-                <a class="button button-secondary"
-                   asp-page="/Projektdetaljer"
-                   asp-route-projectId="@Model.ProjectToView.ProjectId">
-                    Annullér
-                </a>
-            </form>
+                    <div class="modal-footer">
+                        <a class="button button-secondary"
+                           asp-page="/Projektdetaljer"
+                           asp-route-projectId="@Model.ProjectToView.ProjectId">
+                            Annullér
+                        </a>
+                        <button type="submit" class="button button-dark">
+                            Gem opgave
+                        </button>
+                    </div>
+                </form>
+            </section>
         }
 
 
@@ -201,7 +239,7 @@
              PROJECT INFORMATION
              ========================= -->
 
-             //TODO sæt en Projectownername herinde også for at få US på plads!
+        @* TODO: sæt en Projectownername herinde også for at få US på plads! *@
 
         <section class="project-summary" aria-labelledby="project-information-heading">
             <h2 id="project-information-heading" class="visually-hidden">
@@ -258,7 +296,7 @@
             @if (Model.Customer is not null)
             {
                 <!-- Link to the existing customer details Razor Page. -->
-                <a class="button button-secondary customer-details-button"
+                <a class="button button-dark customer-details-button"
                    asp-page="/Kundedetaljer"
                    asp-route-id="@Model.Customer.CustomerId">
                     Se kunde
@@ -278,8 +316,8 @@
             <section class="tasks-panel" aria-labelledby="tasks-heading">
                 <div class="section-heading">
                     <div>
-                        <p class="eyebrow">Opgaver (@Model.AllTasks.Count)</p>
-                        <h2 id="tasks-heading"> Opgaver (@Model.AllTasks.Count)</h2>
+                        <p class="eyebrow">Projektets opgaver</p>
+                        <h2 id="tasks-heading">Opgaver (@Model.AllTasks.Count)</h2>
                     </div>
                     <span class="task-list-help">Klik på en opgave for at se detaljer</span>
                 </div>
@@ -400,7 +438,7 @@
                     </dl>
 
                     <!-- Requested button beside/after the creator information. -->
-                    <a class="button button-secondary view-task-button"
+                    <a class="button button-dark view-task-button"
                        asp-page="/Opgavedetaljer"
                        asp-route-taskId="@Model.TaskInput.TaskId">
                         Vis opgave

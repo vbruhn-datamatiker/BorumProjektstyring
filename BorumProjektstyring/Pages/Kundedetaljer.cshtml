@@ -7,7 +7,9 @@ e.g /customerDetailsPage/abc gives a
     ViewData["Title"] = Model.Customer.Name;
 }
 
-<link rel="stylesheet" href="~/css/Kundedetaljer.css" asp-append-version="true" />
+@section Styles {
+    <link rel="stylesheet" href="~/css/Kundedetaljer.css" asp-append-version="true" />
+}
 
 @*TODO: Missing the form which display notes*@
 
@@ -15,6 +17,12 @@ e.g /customerDetailsPage/abc gives a
     @*---=== PAGE CONTENT ===--- Shows the customer details *@
 
     <main class="project-content">
+        <nav class="page-breadcrumb" aria-label="Brødkrummer">
+            <a asp-page="/Kunder">Kunder</a>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            <span aria-current="page">@Model.Customer.Name</span>
+        </nav>
+
         @* New shared page-heading layout adapted from Projekter.cshtml. *@
         <section class="project-heading">
             <div>
@@ -204,7 +212,7 @@ e.g /customerDetailsPage/abc gives a
                             <h2 id="customer-details-heading">Projektoplysninger</h2>
                         </div>
                         <div class="details-actions">
-                            <a class="button button-dark-green"
+                            <a class="button button-dark"
                                asp-page="/Projektdetaljer"
                                asp-route-projectId="@Model.SelectedProject.ProjectId">Se projektdetaljer</a>
                             <a class="button button-light"
@@ -472,7 +480,7 @@ e.g /customerDetailsPage/abc gives a
 
                                             @if (project.Notes?.Any() == true)
                                             {
-                                                <img src="~/images/Note_icon.svg" alt="noter" height="20" style="vertical-align: middle; margin-left: .35rem;" />
+                                                <img src="~/images/Note_icon.svg" alt="noter" class="note-indicator-icon" />
                                             }
 
                                         </td>
