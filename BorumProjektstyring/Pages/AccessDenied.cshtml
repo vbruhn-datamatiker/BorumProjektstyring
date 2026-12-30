@@ -1,0 +1,70 @@
+@page
+@model BorumProjektstyring.Pages.AccessDeniedModel
+@{
+    ViewData["Title"] = "Ingen adgang";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/AccessDenied.css" asp-append-version="true" />
+}
+
+<div class="access-denied-page">
+    <nav class="page-breadcrumb" aria-label="Brødkrummer">
+        <a asp-page="@Model.PrimaryDestinationPage">Arbejdsrum</a>
+        <span class="breadcrumb-separator" aria-hidden="true">/</span>
+        <span aria-current="page">Ingen adgang</span>
+    </nav>
+
+    <section class="access-denied-container" aria-labelledby="access-denied-heading">
+        <div class="access-denied-banner" role="alert">
+            <div class="access-denied-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+            </div>
+
+            <div class="access-denied-body">
+                <h1 id="access-denied-heading">
+                    @if (!string.IsNullOrEmpty(Model.AttemptedPageLabel))
+                    {
+                        @:Du har ikke adgang til @Model.AttemptedPageLabel
+                    }
+                    else
+                    {
+                        @:Du har ikke adgang til denne side eller handling
+                    }
+                </h1>
+
+                <p>
+                    @if (!string.IsNullOrEmpty(Model.AttemptedPath))
+                    {
+                        @:Siden <code class="access-denied-path">@Model.AttemptedPath</code> kræver rollen <strong>@Model.RequiredRoleLabel</strong>.
+                    }
+                    else
+                    {
+                        @:Denne del af systemet kræver rollen <strong>@Model.RequiredRoleLabel</strong>.
+                    }
+                    Din nuværende rolle er <strong>@Model.CurrentRole</strong>.
+                </p>
+            </div>
+        </div>
+
+        <div class="access-denied-actions">
+            <a class="button button-dark" asp-page="@Model.PrimaryDestinationPage">
+                @Model.PrimaryDestinationLabel
+            </a>
+
+            <button type="button"
+                    class="button button-light"
+                    onclick="window.history.length > 1 ? window.history.back() : window.location.href='@Url.Page(Model.PrimaryDestinationPage)'">
+                <span aria-hidden="true">←</span> Gå tilbage
+            </button>
+
+            <span class="access-denied-support">
+                Spørgsmål? Kontakt <a href="mailto:?subject=Adgang%20til%20BorumProjektstyring">IT-support</a> (+45 11 22 33 44)
+            </span>
+        </div>
+    </section>
+</div>
+

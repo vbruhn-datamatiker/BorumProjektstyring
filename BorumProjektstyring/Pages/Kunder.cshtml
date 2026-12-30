@@ -4,28 +4,41 @@
     ViewData["Title"] = "Kunder";
 }
 
-<link rel="stylesheet" href="~/css/Kunder.css" asp-append-version="true" />
+@section Styles {
+    <link rel="stylesheet" href="~/css/Kunder.css" asp-append-version="true" />
+}
 
-<div class="customer-page">
+<div id="customer-top" class="customer-page">
     <main class="customer-content">
+        <nav class="page-breadcrumb" aria-label="Brødkrummer">
+            <a asp-page="/Kunder">Arbejdsrum</a>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            <span aria-current="page">Kunder</span>
+        </nav>
+
         <section class="customer-heading">
             <h1 class="page-heading-title">
-                <img src="~/images/kunde_icon.svg" alt="" aria-hidden="true" class="page-heading-icon" style="width: 2rem; height: 2rem; flex: 0 0 2rem;" />
+                <img src="~/images/kunde_icon.svg" alt="" aria-hidden="true" class="page-heading-icon" />
                 <span>Alle Kunder</span>
             </h1>
 
-            @* ---=== Create customer "button" ===--- *@
-            <a class="button button-dark" href="@Url.Page("/Kunder", new { showCreateModal = true })">
-                <span aria-hidden="true">＋</span> Opret ny kunde
-            </a>
+            <div class="customer-heading-actions">
+                @* ---=== Show archive - inactive customers "button" ===--- *@
+                <a class="button button-light"
+                   asp-page="/Kunder"
+                   asp-route-showArchive="true"
+                   asp-fragment="customer-archive">
+                    Vis arkiv
+                </a>
 
-            @* ---=== Show archive - inactive customers "button" ===--- *@
-            <a class="button button-light" href="@Url.Page("/Kunder", new { showArchive = !Model.ShowArchive })">
-                @(Model.ShowArchive ? "Skjul arkiv" : "Vis arkiv")
-            </a>
+                @* Update Customer button *@
+                <a class="button button-light" href="@Url.Page("/Kunder", new { showUpdateModal = true })">✎ Rediger kunde</a>
 
-            @* Update Customer button *@
-            <a class="button button-light" href="@Url.Page("/Kunder", new { showUpdateModal = true })">✎ Rediger kunde</a>
+                @* ---=== Create customer "button" ===--- *@
+                <a class="button button-dark" href="@Url.Page("/Kunder", new { showCreateModal = true })">
+                    <span aria-hidden="true">＋</span> Opret ny kunde
+                </a>
+            </div>
         </section>
 
         @* POSSIBLE TO DO: CHANGE PATTERN IDENTICAL TO ADMIN, SO CREATE AND UPDATE SHARE FORMS (and make Edit button appear on each customer instead of dropdown ")*@
@@ -227,7 +240,7 @@
                     
                     @* LINK BUTTON to CustomerDetailsPage*@
                     <div class="customer-actions">
-                        <a class="button button-dark-green customer-button" href="@Url.Page("/Kundedetaljer", new { id = c.CustomerId })">Se kunde</a>
+                        <a class="button button-dark customer-button" href="@Url.Page("/Kundedetaljer", new { id = c.CustomerId })">Se kunde</a>
                         <form method="post" asp-page-handler="DeleteCustomer" asp-route-customerId="@c.CustomerId"
                               onsubmit="return confirm('Slet kunden @c.Name?');">
                             <button type="submit" class="button button-danger customer-button">Slet</button>
@@ -241,8 +254,16 @@
         @* ---=== ARCHIVE: inactive customers, only shown with ?showArchive=true ===--- *@
         @if (Model.ShowArchive)
         {
-            <section class="panel">
-                <h2>Arkiv – inaktive kunder</h2>
+            <section id="customer-archive" class="panel customer-archive">
+                <div class="customer-archive-header">
+                    <h2>Arkiv – inaktive kunder</h2>
+                    <a class="button button-light"
+                       asp-page="/Kunder"
+                       asp-route-showArchive="false"
+                       asp-fragment="customer-top">
+                        Skjul arkiv
+                    </a>
+                </div>
 
                 @if (!Model.InactiveCustomers.Any())
                 {
@@ -260,7 +281,7 @@
                             <span>@c.Email</span>
                             <span>@c.Phone</span>
                         </div>
-                        <form method="post" asp-page-handler="RestoreCustomer" asp-route-customerId="@c.CustomerId" style="display:inline">
+                        <form method="post" asp-page-handler="RestoreCustomer" asp-route-customerId="@c.CustomerId">
                             <button type="submit" class="button button-light customer-button">Genaktiver</button>
                         </form>
                     </section>

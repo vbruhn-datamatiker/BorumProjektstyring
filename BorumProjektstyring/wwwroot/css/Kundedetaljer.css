@@ -1,219 +1,29 @@
-﻿/* CSS for CustomerPage view */
+﻿/* Page-specific styles for Kundedetaljer.cshtml.
+   Shared panel, table, form-card, and master-detail styles live in site.css. */
 
-/* --- copied from ProjectPage.cshtml.css --- */
 .customer-page {
     min-height: 100%;
-    margin: 0;
-    color: #3f3f3f;
-    background: #fff;
+    color: var(--color-text);
+    background: var(--color-background);
     font-size: var(--font-size-body);
 }
 
-    .customer-page a:not(.button) {
-        color: inherit;
-        text-decoration: none;
-    }
-
-        .customer-page a:not(.button):hover {
-            text-decoration: underline;
-        }
-
-.search-input {
-    width: min(250px, 28vw);
-    height: 30px;
-    padding: .35rem .55rem;
-    border: 1px solid #d5d5d5;
-    border-radius: var(--radius-md);
-    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-    font-size: var(--font-size-caption);
+.customer-page a:not(.button) {
+    color: inherit;
+    text-decoration: none;
 }
 
-.avatar-small {
-    width: 20px;
-    height: 20px;
-    font-size: .8rem;
+.customer-page a:not(.button):hover {
+    text-decoration: underline;
 }
 
-.customer-summary {
-    display: grid;
-    grid-template-columns: 1.15fr 1.05fr 1fr auto;
-    align-items: center;
-    gap: 1rem;
-    min-height: 48px;
-    margin-bottom: .5rem;
-    padding: .55rem .75rem;
-    background: #f7f7f7;
-    border: 1px solid #d8d8d8;
-    border-radius: var(--radius-md);
-    transition: background-color var(--transition-fast), border-color var(--transition-fast);
-    font-size: var(--font-size-label);
-}
-
-.customer-primary, .customer-contact {
-    display: grid;
-    gap: .45rem;
-}
-
-    .customer-primary strong span {
-        color: #888;
-    }
-
-    .customer-contact a, .customer-website {
-        color: #555;
-    }
-
-.customer-button {
-    min-width: 95px;
-}
-
-/* --- generated css. new for the customer list --- */
-.customer-content {
-    padding: 1.1rem 1.35rem 1.35rem;
-}
-
-.customer-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: .85rem;
-}
-
-    .customer-heading h1 {
-        margin: 0;
-        font-size: 1.55rem;
-        font-weight: 650;
-        letter-spacing: -.025em;
-    }
-
-.heading-side {
-    display: grid;
-    justify-items: end;
-    gap: .6rem;
-}
-
-.coordinator {
-    display: flex;
-    align-items: center;
-    gap: .4rem;
-    font-size: var(--font-size-caption);
-}
-
-.filter-box {
-    display: grid;
-    grid-template-columns: 1fr auto auto;
-    gap: .9rem 4rem;
-    margin-bottom: .75rem;
-    padding: .7rem .75rem;
-    border: 1px solid #d8d8d8;
-    border-radius: var(--radius-md);
-}
-
-.filter-field {
-    display: grid;
-    gap: .25rem;
-}
-
-    .filter-field label {
-        color: #777;
-        font-size: var(--font-size-caption);
-    }
-
-    .filter-field select {
-        padding: 0;
-        border: 0;
-        background: transparent;
-        font-size: var(--font-size-label);
-    }
-
-.filter-footer {
-    grid-column: 1 / -1;
-    display: flex;
-    justify-content: space-between;
-    color: #777;
-    font-size: var(--font-size-caption);
-}
-
-.link-button {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: #333;
-    font-size: var(--font-size-caption);
-    cursor: pointer;
-}
-
-.customer-form {
-    display: grid;
-    gap: .7rem;
-}
-
-    .customer-form label {
-        display: grid;
-        gap: .25rem;
-        font-size: var(--font-size-label);
-    }
-
-@media (max-width: 780px) {
-    .customer-summary, .filter-box {
-        grid-template-columns: 1fr;
-    }
-}
-
-/* Layout additions adapted from Projekter.cshtml.css. */
-.project-content {
-    padding: 1.1rem 1.35rem 1.35rem;
-}
-
-.project-heading {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: .85rem;
-}
-
-    .project-heading h1 {
-        margin: 0 0 .25rem;
-        font-size: 1.55rem;
-        font-weight: 650;
-        letter-spacing: -.025em;
-    }
-
-.project-workspace {
-    display: grid;
-    grid-template-columns: minmax(0, 1.85fr) minmax(230px, .8fr);
-    align-items: stretch;
-    gap: 1rem;
-}
-
-.project-main-column {
-    display: grid;
+.customer-page .project-main-column {
     order: 1;
-    align-content: start;
-    gap: .55rem;
-    min-width: 0;
 }
 
-.panel {
-    min-width: 0;
-    background: #fff;
-    border: 1px solid #d5d5d5;
-    border-radius: var(--radius-lg);
+.customer-details {
+    order: 2;
 }
-
-.tasks-panel {
-    overflow: hidden;
-}
-
-.tasks-toolbar {
-    padding: .65rem .7rem .55rem;
-}
-
-    .tasks-toolbar h2 {
-        margin: 0 0 .55rem;
-        font-size: .78rem;
-        font-weight: 650;
-    }
 
 .customer-search {
     display: flex;
@@ -223,251 +33,36 @@
     margin-bottom: .75rem;
 }
 
-    .customer-search select {
-        min-height: 30px;
-        padding: .35rem 1.5rem .35rem .55rem;
-        color: #333;
-        background-color: #fff;
-        border: 1px solid #d5d5d5;
-        border-radius: var(--radius-md);
-        transition: border-color var(--transition-fast), background-color var(--transition-fast);
-        font: inherit;
-        font-size: var(--font-size-label);
-    }
-
-.table-scroll {
-    overflow-x: auto;
-}
-
-.tasks-table {
-    width: 100%;
-    border-collapse: collapse;
+.customer-search select {
+    min-height: var(--control-height);
+    padding: .3rem 1.4rem .3rem .55rem;
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font: inherit;
     font-size: var(--font-size-label);
 }
-
-    .tasks-table th,
-    .tasks-table td {
-        padding: .48rem .6rem;
-        border-bottom: 1px solid #dedede;
-        text-align: left;
-        vertical-align: top;
-    }
-
-    .tasks-table th {
-        color: #666;
-        background: #f0f0f0;
-        font-size: var(--font-size-caption);
-        font-weight: 500;
-        white-space: nowrap;
-    }
-
-    .tasks-table tbody tr:last-child td {
-        border-bottom: 0;
-    }
 
 .customer-projects-table {
     min-width: 620px;
 }
 
-.customer-projects-table tbody tr.selected-row {
-    background: #e8e8e8;
-}
-
-.project-select-button {
-    padding: 0;
-    color: inherit;
-    background: transparent;
-    border: 0;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-}
-
-.project-select-button:focus-visible {
-    outline: 2px solid #6b8fcf;
-    outline-offset: 2px;
-}
-
-.customer-details {
-    display: flex;
-    order: 2;
-    flex-direction: column;
-    padding: .75rem;
-}
-
-.details-heading {
-    display: flex;
-    justify-content: space-between;
-    gap: .6rem;
-    padding-bottom: .55rem;
-    border-bottom: 1px solid #ddd;
-}
-
-.eyebrow {
-    margin: 0 0 .4rem;
-    color: #888;
-    font-size: var(--font-size-caption);
-    text-transform: uppercase;
-}
-
-.details-heading h2 {
-    margin: 0 0 .25rem;
-    font-size: 1rem;
-    font-weight: 650;
-}
-
-.details-actions {
-    display: grid;
-    align-content: start;
-    gap: .3rem;
-}
-
-.details-actions .button {
-    min-height: 25px;
-    padding: .2rem .55rem;
-}
-
-.details-actions form {
-    margin: 0;
-}
-
-.details-actions form .button {
-    width: 100%;
-}
-
-.project-facts {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: .75rem .5rem;
-    margin: 0;
-    padding: .7rem 0;
-}
-
-    .project-facts dt {
-        margin-bottom: .15rem;
-        color: #888;
-        font-size: var(--font-size-caption);
-    }
-
-    .project-facts dd {
-        margin: 0;
-        font-size: var(--font-size-label);
-    }
-
-.project-title-block {
-    padding: .7rem 0 .55rem;
-}
-
-    .project-title-block h3 {
-        margin: 0 0 .25rem;
-        font-size: .9rem;
-        font-weight: 650;
-    }
-
-.project-detail-type {
-    margin: 0;
-    font-size: var(--font-size-label);
-}
-
-.project-history-details {
-    padding: .65rem 0;
-    border-top: 1px solid #ddd;
-}
-
-.project-history-details h3 {
-    margin: 0 0 .35rem;
-    font-size: var(--font-size-label);
-    font-weight: 650;
-}
-
-.project-history-details p {
-    margin: 0;
-    font-size: var(--font-size-caption);
-    line-height: 1.55;
-    white-space: pre-wrap;
-}
-
-.project-note-actions {
-    display: flex;
-    align-items: flex-start;
-    justify-content: flex-start;
-    gap: .4rem;
-    padding-top: .5rem;
-}
-
-.project-note-left-actions {
-    display: flex;
-    align-items: flex-start;
-    gap: .4rem;
-    flex-wrap: wrap;
-}
-
-.note-item {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: .6rem 0;
-    border-top: 1px solid var(--color-border);
-}
-
-.note-item h3 {
-    margin: 0 0 .35rem;
-    font-size: var(--font-size-label);
-    font-weight: 650;
-}
-
-.note-item p {
-    margin: 0;
-    color: #666;
-    font-size: var(--font-size-caption);
-}
-
-.note-content {
-    flex: 1;
-    min-width: 0;
-}
-
-.note-description-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: .45rem;
-}
-
-.note-description-row p {
-    flex: 0 0 100%;
-    min-width: 0;
-}
-
-.note-delete-form {
-    flex: 0 0 auto;
-    margin: 0;
-}
-
-.note-delete-form .button,
-.note-edit-details summary {
-    padding: .2rem .45rem;
-    font-size: .6rem;
-}
-
-.note-edit-details {
-    flex: 0 0 auto;
-}
-
-.note-edit-details summary {
-    cursor: pointer;
-}
-
-.note-item .coordinator {
-    justify-content: flex-end;
-    color: #666;
-    white-space: nowrap;
-    text-align: right;
+.customer-projects-table td {
+    vertical-align: top;
 }
 
 .customer-facts {
     grid-template-columns: 1fr;
+}
+
+.customer-facts .fact-wide {
+    grid-column: auto;
+}
+
+.customer-facts a {
+    color: var(--color-primary);
+    overflow-wrap: anywhere;
 }
 
 .customer-edit-form {
@@ -487,164 +82,3 @@
     justify-content: flex-end;
     gap: .45rem;
 }
-
-    .customer-facts .fact-wide {
-        grid-column: auto;
-    }
-
-    .customer-facts a {
-        color: inherit;
-        overflow-wrap: anywhere;
-    }
-
-.project-modal .modal-header,
-.project-modal .modal-footer {
-    padding: .9rem 1rem;
-    border-color: #e2e2e2;
-}
-
-.project-modal .modal-header .eyebrow {
-    margin-bottom: .25rem;
-}
-
-.project-modal .modal-title {
-    margin: 0;
-    font-size: 1.05rem;
-    font-weight: 650;
-}
-
-.project-form {
-    display: grid;
-    gap: .8rem;
-    padding: 1rem;
-}
-
-.project-form-field {
-    display: grid;
-    gap: .3rem;
-}
-
-    .project-form-field label {
-        color: #555;
-        font-size: var(--font-size-label);
-        font-weight: 550;
-    }
-
-    .project-form-field .form-control {
-        min-height: 34px;
-        border-color: #ccc;
-        border-radius: var(--radius-md);
-        font-size: var(--font-size-label);
-    }
-
-    .project-form-field textarea.form-control {
-        min-height: 76px;
-    }
-
-.project-form-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: .75rem;
-}
-
-.project-modal .modal-footer {
-    gap: .45rem;
-}
-
-@media (max-width: 1050px) {
-    .project-workspace {
-        grid-template-columns: minmax(0, 1fr) minmax(220px, .62fr);
-    }
-}
-
-@media (max-width: 780px) {
-    .customer-page {
-        margin: -1rem;
-    }
-
-    .project-heading {
-        flex-direction: column;
-    }
-
-    .project-content {
-        padding: 1rem;
-    }
-
-    .project-workspace {
-        grid-template-columns: 1fr;
-    }
-
-    .customer-details {
-        min-height: 0;
-    }
-}
-
-@media (max-width: 520px) {
-    .project-form-row {
-        grid-template-columns: 1fr;
-    }
-}
-
-.customer-page {
-    color: var(--color-text);
-    background: var(--color-surface);
-}
-
-.customer-page .filter-box,
-.customer-page .project-modal .modal-header,
-.customer-page .project-modal .modal-footer,
-.customer-page .details-heading,
-.customer-page .project-history-details {
-    border-color: var(--color-border);
-}
-
-.customer-page .customer-primary strong span,
-.customer-page .filter-field label,
-.customer-page .filter-footer,
-.customer-page .eyebrow,
-.customer-page .project-facts dt,
-.customer-page .project-form-field label {
-    color: var(--color-muted-text);
-}
-
-.customer-page .search-input,
-.customer-page .customer-summary,
-.customer-page .panel,
-.customer-page .customer-search select,
-.customer-page .project-modal .modal-content,
-.customer-page .project-form-field .form-control {
-    border-color: var(--color-border);
-}
-
-.customer-page .customer-summary,
-.customer-page .tasks-table th,
-.customer-page .customer-projects-table tbody tr.selected-row {
-    background: var(--color-surface-hover);
-}
-
-.customer-page .avatar,
-.customer-page .avatar-small {
-    color: var(--color-primary);
-    background: var(--color-background);
-    border-color: var(--color-border);
-}
-
-.customer-page .tasks-table th {
-    color: var(--color-text);
-}
-
-.customer-page .tasks-table th,
-.customer-page .tasks-table td {
-    border-bottom-color: var(--color-border);
-}
-
-.customer-page .project-select-button:focus-visible {
-    outline-color: var(--color-primary);
-}
-
-.customer-page .customer-contact a,
-.customer-page .customer-website,
-.customer-page .customer-facts a {
-    color: var(--color-primary);
-}
-

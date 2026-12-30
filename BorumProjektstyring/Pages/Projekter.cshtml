@@ -4,21 +4,22 @@
     ViewData["Title"] = "Projekt";
 }
 
-<link rel="stylesheet" href="~/css/Projekter.css" asp-append-version="true" />
-
-@* <div class="timesheet-page">
-    <div class="timesheet-breadcrumb" aria-label="Brødkrummer">
-        <span>Arbejdsrum</span>
-        <span aria-hidden="true">/</span>
-        <span></span>
-    </div> *@
+@section Styles {
+    <link rel="stylesheet" href="~/css/Projekter.css" asp-append-version="true" />
+}
 
 <div class="project-page">
     <main class="project-content">
+        <nav class="page-breadcrumb" aria-label="Brødkrummer">
+            <a asp-page="/Kunder">Arbejdsrum</a>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            <span aria-current="page">Projekter</span>
+        </nav>
+
         <section class="project-heading">
             <div>
                 <h1 class="page-heading-title">
-                    <img src="~/images/projekt_icon.svg" alt="" aria-hidden="true" class="page-heading-icon" style="width: 2rem; height: 2rem; flex: 0 0 2rem;" />
+                    <img src="~/images/projekt_icon.svg" alt="" aria-hidden="true" class="page-heading-icon" />
                     <span>Alle projekter</span>
                 </h1>
               
@@ -297,7 +298,7 @@
                                             
                                                 @if (project.Notes?.Any() == true)
                                                 {
-                                                <img src="~/images/Note_icon.svg" alt="noter" height="20" style="vertical-align: middle; margin-left: .35rem;" />
+                                                <img src="~/images/Note_icon.svg" alt="noter" class="note-indicator-icon" />
                                                 }
                                             
 
@@ -329,7 +330,7 @@
                     <div class="details-actions">
                         @if (Model.SelectedProject is not null)
                         {
-                            <a class="button button-dark-green"
+                            <a class="button button-dark"
                                asp-page="/Projektdetaljer"
                                asp-route-projectId="@Model.SelectedProject.ProjectId">Se projektdetaljer</a>
                             <a class="button button-light"
@@ -477,14 +478,14 @@
 
                                 @*Cancel creationform of a note*@
                                 <div class="modal-footer">
-                                <a class="button button-light" asp-page="/Projekter"
+                                    <a class="button button-light" asp-page="/Projekter"
                                        asp-route-selectedProjectId="@Model.SelectedProject.ProjectId"
                                        asp-route-typeFilter="@Model.TypeFilter"
                                        asp-route-assigneeFilter="@Model.AssigneeFilter"
                                        asp-route-customerFilter="@Model.CustomerFilter"
                                        asp-route-sortDirection="@Model.SortDirection">Annuller</a>
-                              
-                              </form>
+                                </div>
+                            </form>
                         }
                     </div>
                 }

@@ -64,11 +64,12 @@ namespace BorumProjektstyring.Pages
         public int TotalTimeLogs { get; set; }
         public int TotalUsers { get; set; }
         public int TotalTasks { get; set; }
+        public int TotalProjectsForUser => TimeLogs.Select(t => t.Task?.ProjectId).Where(id => id.HasValue).Distinct().Count();
 
         public decimal RawTotalLoggedHours { get; set; }
         public bool IsUserFilterActive => UserId > 0;
 
-
+    
 
         public IActionResult OnGet()
         {

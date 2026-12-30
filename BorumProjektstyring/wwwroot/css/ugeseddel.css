@@ -1,237 +1,272 @@
+/* Page-specific styles for Ugeseddel.cshtml.
+   Loaded only on Ugeseddel via @section Styles.
+   Shared tokens, form controls, and buttons live in site.css. */
+
 .timesheet-page {
     min-height: 100%;
     max-width: 100%;
     margin: 0;
-    padding: 1.1rem 1.35rem 1.35rem;
-    --timesheet-green: #add6bc;
-    --timesheet-green-light: #edf8f1;
-    --timesheet-green-lighter: #f7fcf9;
-    --timesheet-green-text: #466653;
-    color: var(--timesheet-green-text);
+    --timesheet-border: var(--color-border);
+    --timesheet-border-muted: var(--color-border-muted);
+    --timesheet-header-bg: #edf8f1;
+    --timesheet-stripe-bg: var(--color-surface-muted);
+    --timesheet-extra-bg: #fffaf0;
+    --timesheet-extra-bg-active: #fef3dc;
+    --timesheet-extra-border: #e5c687;
+    --timesheet-extra-border-focus: #b7791f;
+    --timesheet-extra-text: #7c4d0b;
+    color: var(--color-text);
     font-size: var(--font-size-label);
 }
 
-.filter-field {
-    padding: 1.1rem 1.35rem 1.35rem;
-}
-
-.timesheet-page .filter-field {
-    padding: 1.1rem 0 1.35rem;
-}
-
-.filter-field .form-label {
-    color: #586066;
-    font-size: var(--font-size-label);
-}
-
-.filter-field .form-control,
-.filter-field .form-select {
-    border: 1px solid var(--timesheet-green);
-    border-radius: var(--radius-md);
-    font-size: var(--font-size-label);
-}
-
-.filter-field .button {
-    white-space: nowrap;
-}
-
-.timesheet-week-navigation,
-.task-search {
-    display: flex;
-    align-items: center;
-    gap: .75rem;
-    margin-bottom: .75rem;
-}
-
-.timesheet-week-navigation {
-    justify-content: space-between;
-}
-
-.timesheet-week-navigation a {
-    color: #586066;
-    font-size: var(--font-size-label);
-}
-
-.timesheet-week-navigation strong {
-    color: #444;
-    font-size: .82rem;
-}
-
-.timesheet-week-navigation small {
-    color: #999;
-    font-weight: 400;
-}
-
-.task-search label {
-    color: #586066;
-    font-size: var(--font-size-label);
-}
-
-.task-search input {
-    min-width: 16rem;
-    height: 1.8rem;
-    padding: .2rem .4rem;
-    border: 1px solid var(--timesheet-green);
-    border-radius: var(--radius-md);
-    font: inherit;
-}
-
-.task-search button,
-.timesheet-page > form > button,
-.task-search-result button {
-    padding: .35rem .65rem;
-    color: var(--timesheet-green-text);
-    background: var(--timesheet-green-light);
-    border: 1px solid var(--timesheet-green);
-    border-radius: var(--radius-md);
-    font: inherit;
-    transition: background-color var(--transition-fast), border-color var(--transition-fast);
-}
-
-.timesheet-page > form > button {
-    margin-top: .55rem;
-}
-
-.task-search-results {
-    max-height: 12rem;
-    margin-bottom: .9rem;
-    overflow-y: auto;
-    border: 1px solid var(--timesheet-green);
-    border-radius: var(--radius-lg);
-    background: #fff;
-}
-
-.project-search-results > a {
-    display: block;
-    padding: .55rem .65rem;
-    color: var(--timesheet-green-text);
-    border-bottom: 1px solid var(--timesheet-green);
-    text-decoration: none;
-}
-
-.project-search-results > a:last-child {
-    border-bottom: 0;
-}
-
-.project-search-results > a:hover,
-.project-search-results > a:focus {
-    background: var(--timesheet-green-light);
-}
-
-.task-search-result {
-    margin: 0;
-    border-bottom: 1px solid var(--timesheet-green);
-}
-
-.task-search-result:last-child {
-    border-bottom: 0;
-}
-
-.task-search-result button {
-    width: 100%;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: var(--timesheet-green-lighter);
-    text-align: left;
-}
-
-.task-search-result button:hover {
-    background: var(--timesheet-green-light);
-}
-
-.timesheet-breadcrumb {
-    display: flex;
-    gap: .55rem;
-    margin: .15rem 0 1.65rem;
-    color: #777;
-    font-size: var(--font-size-caption);
-}
-
+/* --- Page Header --- */
 .timesheet-header {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 1rem;
-    margin-bottom: .85rem;
+    margin-bottom: 1rem;
 }
 
 .timesheet-header h1 {
-    margin: 0 0 .25rem;
+    margin: 0 0 .2rem;
     color: var(--color-text);
-    font-size: 1.55rem;
-    font-weight: 650;
-    letter-spacing: -.025em;
+    font-size: var(--font-size-heading);
+    font-weight: 700;
+    letter-spacing: -.02em;
 }
 
-.timesheet-header .page-heading-title {
-    display: flex;
-    align-items: center;
-    gap: .55rem;
-}
-
-.timesheet-header p {
+.timesheet-subtitle {
     margin: 0;
     color: var(--color-muted-text);
     font-size: var(--font-size-label);
 }
 
-.timesheet-header .timesheet-input-legend {
+.timesheet-input-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
     margin-top: .55rem;
-    color: var(--color-muted-text);
-    font-size: .7rem;
 }
 
-.legend-regular,
-.legend-extra {
+.legend-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .2rem .55rem;
+    border-radius: 999px;
+    font-size: var(--font-size-caption);
+    color: var(--color-muted-text);
+}
+
+.legend-pill strong {
+    font-weight: 700;
+}
+
+.legend-dot {
+    width: .45rem;
+    height: .45rem;
+    border-radius: 50%;
+}
+
+.legend-pill-regular {
+    background: var(--color-surface-muted);
+    border: 1px solid var(--timesheet-border);
+}
+
+.legend-pill-regular strong {
     color: var(--color-text);
+}
+
+.legend-pill-regular .legend-dot {
+    background: var(--color-primary);
+}
+
+.legend-pill-extra {
+    background: var(--timesheet-extra-bg);
+    border: 1px solid var(--timesheet-extra-border);
+}
+
+.legend-pill-extra strong {
+    color: var(--timesheet-extra-text);
+}
+
+.legend-pill-extra .legend-dot {
+    background: var(--timesheet-extra-border-focus);
+}
+
+/* --- Week Navigation --- */
+.timesheet-week-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-bottom: .85rem;
+}
+
+.timesheet-week-navigation a {
+    color: var(--color-primary);
+    font-size: var(--font-size-label);
     font-weight: 600;
 }
 
-.legend-separator {
-    margin: 0 .35rem;
-    color: var(--color-muted-text);
+.timesheet-week-navigation strong {
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
 }
 
+.timesheet-week-navigation small {
+    color: var(--color-muted-text);
+    font-weight: 400;
+}
+
+/* --- Alerts --- */
+.timesheet-alert {
+    margin-bottom: .9rem;
+    padding: .65rem .9rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-label);
+}
+
+.timesheet-alert-success {
+    color: var(--color-text);
+    background: var(--color-surface-accent-soft);
+    border-color: var(--color-surface-accent);
+}
+
+.timesheet-alert-danger {
+    color: var(--color-danger-text);
+    background: var(--color-danger-surface);
+    border-color: var(--color-danger-border);
+}
+
+.timesheet-alert-danger ul {
+    margin: 0;
+    padding-left: 1.15rem;
+}
+
+.validation-summary-valid {
+    display: none;
+}
+
+/* --- Unified 3-Step Filter & Add-Task Panel --- */
+.timesheet-toolbar-panel {
+    margin-bottom: 1rem;
+    padding: .85rem 1rem;
+}
+
+.toolbar-steps {
+    display: grid;
+    grid-template-columns: minmax(210px, .95fr) minmax(240px, 1.15fr) minmax(240px, 1.15fr);
+    gap: .85rem 1rem;
+    align-items: end;
+}
+
+.toolbar-step {
+    display: grid;
+    gap: .35rem;
+    min-width: 0;
+    margin: 0;
+}
+
+.toolbar-step .form-label {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    margin: 0;
+    color: var(--color-muted-text);
+    font-size: var(--font-size-caption);
+    font-weight: 600;
+}
+
+.step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 50%;
+    color: var(--color-text);
+    background: var(--color-surface-accent-soft);
+    border: 1px solid var(--timesheet-border);
+    font-size: .7rem;
+    font-weight: 700;
+}
+
+.option-count {
+    font-weight: 400;
+}
+
+.toolbar-control-group {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    min-width: 0;
+}
+
+.toolbar-control-group .form-control,
+.toolbar-control-group .form-select {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: var(--control-height);
+    border-color: var(--timesheet-border);
+    font-size: var(--font-size-label);
+}
+
+/* --- Timesheet Table --- */
 .timesheet-table-wrapper {
     overflow-x: auto;
-    border: 1px solid var(--timesheet-green);
+    background: var(--color-surface);
+    border: 1px solid var(--timesheet-border);
     border-radius: var(--radius-lg);
 }
 
 .timesheet-table {
     width: 100%;
-    min-width: 890px;
+    min-width: 980px;
     table-layout: fixed;
-    border-collapse: collapse;
-    background: #fff;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--color-surface);
+    font-variant-numeric: tabular-nums;
 }
 
 .timesheet-table caption {
-    padding: .62rem .8rem;
-    color: var(--timesheet-green-text);
-    background: var(--timesheet-green-light);
-    border-bottom: 1px solid var(--timesheet-green);
-    font-size: .86rem;
-    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .65rem .9rem;
+    color: var(--color-text);
+    background: var(--timesheet-header-bg);
+    border-bottom: 1px solid var(--timesheet-border);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
     text-align: left;
+    caption-side: top;
 }
 
 .timesheet-table caption small {
     margin-left: .2rem;
-    color: #999;
-    font-size: var(--font-size-micro);
-    font-weight: 400;
+    color: var(--color-muted-text);
+    font-size: var(--font-size-caption);
+    font-weight: 500;
+}
+
+.caption-meta {
+    color: var(--color-muted-text);
+    font-size: var(--font-size-caption);
+    font-weight: 500;
 }
 
 .timesheet-table th,
 .timesheet-table td {
-    height: 3.45rem;
-    padding: .25rem .4rem;
-    border-right: 1px solid var(--timesheet-green);
-    border-bottom: 1px solid var(--timesheet-green);
+    padding: .4rem;
+    border-right: 1px solid var(--timesheet-border-muted);
+    border-bottom: 1px solid var(--timesheet-border);
     font-weight: 400;
     text-align: center;
-    vertical-align: middle;
+    vertical-align: top;
 }
 
 .timesheet-table th:last-child,
@@ -239,216 +274,487 @@
     border-right: 0;
 }
 
+.timesheet-table tbody tr:last-child th,
+.timesheet-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* Column widths: 27% task, 7 x 9.2% days (64.4%), 8.6% weekly total */
 .timesheet-table .task-column,
 .timesheet-table tbody th,
 .timesheet-table .daily-total th {
-    width: 49%;
+    width: 27%;
     text-align: left;
 }
 
-.timesheet-table thead th:not(.task-column),
+.timesheet-table thead th:not(.task-column):not(.total-column),
 .timesheet-table td:not(.total-column) {
-    width: 6.1%;
+    width: 9.2%;
 }
 
 .timesheet-table .total-column {
-    width: 7%;
-    color: #555;
-    font-size: var(--font-size-caption);
+    width: 8.6%;
+    color: var(--color-text);
+    font-size: var(--font-size-label);
+    font-weight: 700;
     text-align: center;
+    vertical-align: middle;
 }
 
+/* Sticky first column for horizontal scrolling on narrow viewports */
+.timesheet-table .task-column,
+.timesheet-table .daily-total th,
+.timesheet-table tbody th {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    border-right-color: var(--timesheet-border);
+}
+
+/* Day header & totals */
 .day-heading th {
-    height: 2.4rem;
-    padding: .3rem .2rem;
-    color: var(--timesheet-green-text);
-    background: var(--timesheet-green-light);
+    padding: .45rem .35rem;
+    color: var(--color-text);
+    background: var(--timesheet-header-bg);
     font-size: var(--font-size-caption);
-    font-weight: 600;
+    font-weight: 700;
+    vertical-align: middle;
 }
 
-.day-heading th span,
+.day-heading th.task-column {
+    padding-left: .9rem;
+}
+
+.day-heading th .day-name {
+    display: block;
+    text-transform: capitalize;
+}
+
 .day-heading th small {
     display: block;
+    margin-top: .1rem;
+    color: var(--color-muted-text);
+    font-size: var(--font-size-micro);
+    font-weight: 500;
 }
 
-.day-heading th small {
-    margin-top: .13rem;
-    color: #9a9da0;
-    font-size: var(--font-size-micro);
-    font-weight: 400;
+.day-heading th.current-day {
+    box-shadow: inset 0 3px 0 var(--color-primary);
+}
+
+.today-badge {
+    display: inline-block;
+    margin-top: .2rem;
+    padding: .05rem .35rem;
+    color: var(--color-primary-hover);
+    background: var(--color-surface);
+    border: 1px solid var(--color-surface-accent);
+    border-radius: 999px;
+    font-size: .65rem;
+    font-weight: 700;
 }
 
 .timesheet-table .current-day {
-    background: #dff2e7;
+    background: var(--color-surface-accent-soft);
 }
 
 .daily-total th,
 .daily-total td {
-    height: 1.35rem;
-    padding-top: .1rem;
-    padding-bottom: .1rem;
-    background: var(--timesheet-green-lighter);
-    color: var(--timesheet-green-text);
+    padding: .35rem .4rem;
+    background: var(--timesheet-stripe-bg);
+    color: var(--color-text);
     font-size: var(--font-size-caption);
+    font-weight: 600;
+    vertical-align: middle;
 }
 
 .daily-total th {
-    font-weight: 600;
+    padding-left: .9rem;
 }
 
-.project-row th,
-.project-row td {
-    height: 1.85rem;
-    background: var(--timesheet-green-light);
-    color: var(--timesheet-green-text);
-    font-size: var(--font-size-caption);
-    font-weight: 600;
+.daily-total td.current-day {
+    background: var(--color-surface-accent-soft);
 }
 
-.project-row th {
-    padding-left: .8rem;
+/* Empty tasks state */
+.empty-tasks-row td {
+    padding: 1.5rem 1rem;
+    color: var(--color-muted-text);
+    background: var(--color-surface-soft);
+    font-size: var(--font-size-label);
+    text-align: center;
 }
 
-.expand-icon {
-    display: inline-block;
-    width: 1rem;
-    color: #72787c;
-    font-size: .75rem;
-}
-
+/* Task rows & 2-line wrapped hierarchy */
 .task-row th {
-    overflow: hidden;
-    padding-left: .8rem;
-    color: #545a5e;
-    font-size: var(--font-size-caption);
-    font-weight: 400;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    padding: .55rem .7rem .55rem .9rem;
+    background: var(--color-surface);
+    vertical-align: middle;
 }
 
 .task-row td {
-    padding: .3rem .35rem;
+    padding: .4rem .35rem;
+    background: var(--color-surface);
 }
 
 .task-row:nth-child(even) th,
 .task-row:nth-child(even) td {
-    background: var(--timesheet-green-lighter);
+    background: var(--timesheet-stripe-bg);
 }
 
 .task-row:nth-child(even) td.current-day {
-    background: #dff2e7;
+    background: var(--color-surface-accent-soft);
 }
 
-.absence-row select,
-.absence-row input {
+.task-title-stack {
+    display: grid;
+    gap: .15rem;
+    min-width: 0;
+}
+
+.task-project-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: var(--color-text);
+    font-size: var(--font-size-label);
+    font-weight: 700;
+    line-height: 1.3;
+    word-break: break-word;
+}
+
+.task-meta {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: var(--color-muted-text);
+    font-size: var(--font-size-caption);
+    font-weight: 400;
+    line-height: 1.3;
+    word-break: break-word;
+}
+
+/* --- Hour Inputs (Inline Mini-Labels: Alm. & Ekstra) --- */
+.hours-inputs {
+    display: grid;
+    gap: .3rem;
+}
+
+.hour-field {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--timesheet-border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.hour-field:hover {
+    border-color: var(--color-primary);
+}
+
+.hour-field:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px rgb(56 133 84 / 15%);
+}
+
+.hour-prefix {
+    flex: 0 0 2.8rem;
+    box-sizing: border-box;
+    padding: 0 .3rem;
+    color: var(--color-muted-text);
+    background: var(--color-surface-muted);
+    border-right: 1px solid var(--timesheet-border-muted);
+    font-size: .64rem;
+    font-weight: 700;
+    line-height: 1.55rem;
+    letter-spacing: .01em;
+    text-align: left;
+    user-select: none;
+}
+
+.hour-input {
+    width: 100%;
+    min-width: 0;
+    height: 1.55rem;
+    padding: .1rem .3rem;
+    color: var(--color-muted-text);
+    background: transparent;
+    border: 0 !important;
+    border-radius: 0 !important;
+    font: inherit;
+    font-size: var(--font-size-caption);
+    font-weight: 500;
+    text-align: right;
+    box-shadow: none !important;
+}
+
+.hour-input:focus-visible {
+    outline: 0;
+    box-shadow: none !important;
+}
+
+.hour-field.is-nonzero .hour-input {
+    color: var(--color-text);
+    font-weight: 700;
+}
+
+.hour-field-regular.is-nonzero {
+    background: var(--color-surface);
+    border-color: var(--color-surface-accent);
+}
+
+.hour-field-regular.is-nonzero .hour-prefix {
+    color: var(--color-text);
+    background: var(--color-surface-accent-soft);
+}
+
+/* Extra-work tint & border differentiation */
+.hour-field-extra {
+    background: var(--timesheet-extra-bg);
+    border-color: var(--timesheet-extra-border);
+}
+
+.hour-field-extra:hover,
+.hour-field-extra:focus-within {
+    border-color: var(--timesheet-extra-border-focus);
+}
+
+.hour-field-extra:focus-within {
+    box-shadow: 0 0 0 2px rgb(183 121 31 / 16%);
+}
+
+.hour-field-extra .hour-prefix {
+    color: var(--timesheet-extra-text);
+    background: var(--timesheet-extra-bg-active);
+    border-right-color: var(--timesheet-extra-border);
+}
+
+.hour-field-extra.is-nonzero {
+    background: var(--timesheet-extra-bg-active);
+    border-color: var(--timesheet-extra-border-focus);
+}
+
+.hour-field-extra.is-nonzero .hour-input {
+    color: var(--timesheet-extra-text);
+}
+
+.hour-field.has-error {
+    border-color: var(--color-danger) !important;
+    background: var(--color-danger-surface);
+}
+
+.task-row input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.task-row input[type="number"]::-webkit-outer-spin-button,
+.task-row input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* --- Click-to-Expand Note Disclosure (Pure HTML <details>, No JS) --- */
+.extra-note-details {
+    margin: 0;
+}
+
+.extra-note-details summary {
+    list-style: none;
+}
+
+.extra-note-details summary::-webkit-details-marker {
+    display: none;
+}
+
+.note-toggle-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: .15rem .3rem;
+    color: var(--color-muted-text);
+    background: var(--color-surface-soft);
+    border: 1px dashed var(--timesheet-border);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: .68rem;
+    font-weight: 600;
+    line-height: 1.25;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.note-toggle-btn:hover,
+.extra-note-details[open] > .note-toggle-btn {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+    border-style: solid;
+    border-color: var(--color-primary);
+}
+
+.note-toggle-btn.is-required {
+    color: var(--timesheet-extra-text);
+    background: var(--timesheet-extra-bg-active);
+    border-style: solid;
+    border-color: var(--timesheet-extra-border-focus);
+}
+
+.note-toggle-btn.is-filled {
+    color: var(--color-primary-hover);
+    background: var(--color-surface-accent-soft);
+    border-style: solid;
+    border-color: var(--color-surface-accent);
+}
+
+.note-toggle-btn.is-warning {
+    color: var(--color-danger-text);
+    background: var(--color-danger-surface);
+    border-style: solid;
+    border-color: var(--color-danger-border);
+}
+
+.extra-note-drawer {
+    margin-top: .25rem;
+}
+
+.extra-note-textarea,
+.absence-row textarea {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 2.75rem;
+    padding: .25rem .3rem;
+    box-sizing: border-box;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--timesheet-border);
+    border-radius: var(--radius-sm);
+    font: inherit;
+    font-size: .7rem;
+    line-height: 1.2;
+    resize: vertical;
+}
+
+.extra-note-textarea {
+    border-color: var(--timesheet-extra-border);
+    background: var(--timesheet-extra-bg);
+}
+
+.extra-note-textarea.has-error {
+    border-color: var(--color-danger);
+    background: var(--color-danger-surface);
+}
+
+.extra-note-textarea::placeholder,
+.absence-row textarea::placeholder {
+    color: var(--color-muted-text);
+    opacity: .75;
+}
+
+/* --- Absence Row --- */
+.absence-row th {
+    padding: .55rem .7rem .55rem .9rem;
+    background: var(--color-surface-soft);
+    vertical-align: middle;
+}
+
+.absence-row td {
+    padding: .4rem .35rem;
+    background: var(--color-surface-soft);
+    vertical-align: top;
+}
+
+.absence-row td.current-day {
+    background: var(--color-surface-accent-soft);
+}
+
+.absence-select {
     display: block;
     width: 100%;
     min-width: 0;
     max-width: 100%;
+    height: 1.7rem;
+    padding: .1rem .25rem;
     box-sizing: border-box;
+    font-size: var(--font-size-caption);
+    border-radius: var(--radius-sm);
 }
 
-.absence-row input {
+.absence-select.is-active {
+    font-weight: 600;
+    background-color: var(--color-surface-accent-soft);
+    border-color: var(--color-primary);
+}
+
+.absence-note-details {
     margin-top: .25rem;
 }
 
-.absence-row textarea {
-    margin-top: .25rem;
+.has-cell-error {
+    box-shadow: inset 0 0 0 1px var(--color-danger-border);
 }
 
-.star {
-    display: inline-block;
-    width: 1rem;
-    color: #6e777c;
-    font-size: .9rem;
-    vertical-align: -1px;
-}
-
-.hours-inputs {
-    display: grid;
-    gap: .25rem;
-}
-
-.task-row input {
-    width: 100%;
-    height: 1.2rem;
-    padding: .1rem .25rem;
-    color: #6c7479;
-    background: #fff;
-    border: 1px solid var(--timesheet-green);
-    border-radius: var(--radius-sm);
-    font: inherit;
-    text-align: center;
-}
-
-.task-row textarea,
-.absence-row textarea {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    height: 3.2rem;
-    min-height: 3.2rem;
-    padding: .1rem .25rem;
-    box-sizing: border-box;
-    color: #6c7479;
-    background: #fff;
-    border: 1px solid var(--timesheet-green);
-    border-radius: var(--radius-sm);
-    font: inherit;
-    font-size: var(--font-size-micro);
-    line-height: 1rem;
-}
-
-.task-row textarea::placeholder,
-.absence-row textarea::placeholder {
-    opacity: .3;
-}
-
-.task-row textarea {
-    resize: vertical;
-}
-
-.timesheet-approval {
+/* --- Sticky Bottom Save Bar --- */
+.timesheet-save-bar {
+    position: sticky;
+    bottom: .75rem;
+    z-index: 20;
     display: flex;
-    justify-content: flex-end;
-    margin-top: .75rem;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem 1rem;
+    margin-top: 1rem;
+    padding: .75rem 1rem;
+    background: var(--color-surface);
+    border: 1px solid var(--timesheet-border);
+    border-radius: var(--radius-lg);
 }
 
-.timesheet-approval button {
-    padding: .1rem 0;
-    color: #464b4f;
-    background: transparent;
-    border: 0;
-    font-size: .78rem;
-    text-decoration: underline;
+.save-bar-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .65rem;
+    color: var(--color-muted-text);
+    font-size: var(--font-size-label);
 }
 
-.timesheet-approval button span {
-    margin-left: .25rem;
-    color: #6c7780;
-    font-size: 1.1rem;
-    text-decoration: none;
-    vertical-align: -1px;
+.save-bar-week {
+    color: var(--color-text);
+    font-weight: 700;
+}
+
+.save-bar-total strong {
+    color: var(--color-text);
+}
+
+.save-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+/* --- Responsive --- */
+@media (max-width: 1120px) {
+    .toolbar-steps {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (max-width: 767.98px) {
-    .timesheet-page {
-        margin: -1rem;
-        padding: 1rem;
-    }
-
-    .timesheet-breadcrumb {
-        margin-bottom: 1rem;
-    }
-
     .timesheet-header h1 {
         font-size: 1.35rem;
     }
-}
 
-.task-nav-title {
-    font-size: var(--font-size-label);
-    font-family: var(--font-family);
-    font-weight: bold;
+    .timesheet-save-bar {
+        bottom: .5rem;
+    }
 }
