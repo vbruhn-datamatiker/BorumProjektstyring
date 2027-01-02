@@ -246,15 +246,20 @@ namespace BorumProjektstyring.Pages
 
             try
             {
-
-                projectToUpdate.ProjectTitle = ProjektInput.ProjectTitle;
-                projectToUpdate.Type = ProjektInput.Type;
-                projectToUpdate.StatusId = ProjektInput.StatusId;
-                projectToUpdate.StartDate = ProjektInput.StartDate;
-                projectToUpdate.History = ProjektInput.History;
+                var updatedProject = new Project
+                {
+                    ProjectId = projectToUpdate.ProjectId,
+                    ProjectTitle = ProjektInput.ProjectTitle,
+                    Type = ProjektInput.Type,
+                    StatusId = ProjektInput.StatusId,
+                    StartDate = ProjektInput.StartDate,
+                    History = ProjektInput.History,
+                    CustomerId = projectToUpdate.CustomerId,
+                    OwnerUserId = projectToUpdate.OwnerUserId
+                };
 
                 var result = _projectRepo.Update(
-                    projectToUpdate,
+                    updatedProject,
                     ProjektInput.ProjectId);
 
                 if (result == null)

@@ -18,6 +18,9 @@ namespace ClassLib.Repo
 
         public Project Add(Project entity)
         {
+            // Call the same Project validation rules before creating or saving a project.
+            entity.Validate();
+
             _context.Projects.Add(entity);
             _context.SaveChanges();
             return entity;
@@ -54,6 +57,10 @@ namespace ClassLib.Repo
 
         public Project Update(Project entity, int id)
         {
+            // Validate the submitted entity before mutating the tracked database entity.
+            // This prevents an invalid update from changing the entity in the DbContext.
+            entity.Validate();
+
             var project = _context.Projects.Find(id);
 
             if (project != null)
