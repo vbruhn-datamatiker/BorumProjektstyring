@@ -1,4 +1,7 @@
-﻿@page "{projectId:int}"
+﻿@*@page "{projectId:int} sørger for at binde den specifikke projekts id fra url'en som en query string
+for at returnere/vise projektet med dets info på brugergrænsefladen"*@
+
+@page "{projectId:int}"
 @model BorumProjektstyring.Pages.ProjektdetaljerModel
 @{
     ViewData["Title"] = "Projektdetaljer";
@@ -10,14 +13,23 @@
 }
 
 <!-- ================================================================
-     PROJECT DETAILS PAGE
-     The shared _Layout supplies the left navigation and the topbar.
-     This file contains only the content of the project details page.
+     PROJEKTDETALJER - VIEW-siden
+
+     Global styling, heriblandt visning af navigation, footer, logo mm. kommer fra _Layout.cs, mens farver, visning af 
+     knapper etc. kommer fra site.css-filen
+
      ================================================================ -->
 
 <div class="project-details-page">
-    @if (Model.ProjectToView is not null)
+    @if (Model.ProjectToView is not null) //projektet skal eksistere i databasen, før den kan vises - selvfølgelig!
     {
+
+        <!-- =========================
+             "Brødkrummer" for at vise
+             brugeren, hvor denne 
+             befinder sig i systemet.
+             ========================= -->
+
         <nav class="page-breadcrumb" aria-label="Brødkrummer">
             <a asp-page="/Kunder">Kunder</a>
             <span class="breadcrumb-separator" aria-hidden="true">/</span>
@@ -30,8 +42,18 @@
         </nav>
 
         <!-- =========================
-             PROJECT HEADER
+             Projekt-header til at 
+             vise knapper for:
+             
+             "Redigér projekt"
+             
+             "Opret ny opgave"
+
+             som åbner de pågældende
+             formularer op, når brugeren
+             trykker på en af knapperne.
              ========================= -->
+
         <header class="project-header">
             <div>
                 <h1>@Model.ProjectToView.ProjectTitle</h1>
@@ -103,7 +125,7 @@
 
                                 <option value="0">Vælg status</option>
 
-                                @foreach (var status in Model.TaskStatusOptions)
+                                @foreach (var status in Model.TaskStatusOptions) //Til at få vist de tre udvalgte status'er som dropdown-menu'
                                 {
                                     <option value="@status.StatusId">
                                         @status.StatusName
@@ -236,10 +258,10 @@
 
 
         <!-- =========================
-             PROJECT INFORMATION
+             Vise alle projektinformationer
              ========================= -->
 
-        @* TODO: sæt en Projectownername herinde også for at få US på plads! *@
+      
 
         <section class="project-summary" aria-labelledby="project-information-heading">
             <h2 id="project-information-heading" class="visually-hidden">
@@ -274,7 +296,7 @@
 
         
         <!-- =========================
-             CUSTOMER INFORMATION
+             Vise Kundeinformationer
              ========================= -->
         <section class="customer-card" aria-labelledby="customer-heading">
             <div class="customer-card-main">
@@ -305,13 +327,17 @@
         </section>
 
         <!-- =========================
-             PROJECT CONTENT COLUMNS
-             Left: all tasks for this project.
-             Right: details for the selected task.
+             Projektets opgaver:
+
+             Venstre side viser alle opgaver tilknyttet projektet.
+             Højre viser detaljer om ét udvalgt projekt.
+
              ========================= -->
+
+
         <div class="project-columns">
             <!-- =========================
-                 TASK LIST
+                 OPGAVELISTEN
                  ========================= -->
             <section class="tasks-panel" aria-labelledby="tasks-heading">
                 <div class="section-heading">
@@ -323,7 +349,7 @@
                 </div>
 
                 <div class="task-table" role="table" aria-label="Projektets opgaver">
-                    <!-- Task table headings -->
+                    <!-- Opgavetabellens Kolonnetitler -->
                     <div class="task-row task-row-heading" role="row">
                         <span>Opgave / type</span>
                         <span>Status</span>
@@ -341,9 +367,8 @@
                         @foreach (var task in Model.AllTasks)
                         {
                             <!--
-                                 The task type is its own link to Opgavedetaljer.
-                                 The remaining cells link back to this page with
-                                 TaskId, which fills the right-hand sidebar.
+                                Ved at klikke på opgavetypen, linker vi videre til /Opgavedetaljer-siden.
+                                VEd at klikke på de resterende info i rækken, udfyldes sidebaren med opgavedetaljer. 
                             -->
                             <div class="task-row" role="row">
                                 <span class="task-type-cell">
@@ -373,15 +398,21 @@
                 </div>
             </section>
 
+
+            <!-- MANGLER AT LAVE SEKTION FOR PROJEKTETS NOTER - SE ALLE NOTER, OPRET NY NOTE SAMT OPDATER/SLET NOTE -->
+
+
+
             <!-- =========================
-                 SELECTED TASK SIDEBAR
+                 Sidebar for opgave, brugeren har klikket på
                  ========================= -->
+
             <aside class="task-sidebar" aria-labelledby="selected-task-heading">
                 <p class="eyebrow">VALGT OPGAVE</p>
 
                 @if (Model.TaskId == null)
                 {
-                    <!-- Initial state: no task has been selected yet. -->
+                    <!-- Når ingen opgave endnu er klikket på. -->
                     <h2 id="selected-task-heading">Ingen opgave valgt</h2>
                     <p class="sidebar-placeholder">
                         Vælg en opgave på listen for at se opgavens detaljer.
@@ -389,7 +420,7 @@
                 }
                 else
                 {
-                    <!-- Filled state: shown after a task row has been selected. -->
+                    <!-- Viser opgavedetaljer, efter brugeren har klikket på en opgave -->
                     <div class="selected-task-heading">
                         <div>
                             <h2 id="selected-task-heading">
@@ -399,7 +430,7 @@
                         </div>
                     </div>
 
-                    <!-- Selected task's main information -->
+                    <!-- Den valgte opgaves primære informationer -->
                     <dl class="task-information">
                         <div>
                             <dt>Status</dt>
@@ -437,14 +468,14 @@
                         </div>
                     </dl>
 
-                    <!-- Requested button beside/after the creator information. -->
+                    <!-- Knap for at gå videre til /Opgavedetaljer-siden -->
                     <a class="button button-dark view-task-button"
                        asp-page="/Opgavedetaljer"
                        asp-route-taskId="@Model.TaskInput.TaskId">
                         Vis opgave
                     </a>
 
-                    <!-- Selected task location information -->
+                    <!-- Opgavens lokationsinfo -->
                     <section class="location-section" aria-labelledby="location-heading">
                         <h3 id="location-heading">Lokation</h3>
                         <p>
@@ -459,11 +490,15 @@
                                 : Model.TaskInput.PostalCode)
                         </p>
                     </section>
+
+                    <!-- MANGLER AT LAVE SEKTION TIL NOTER FOR OPGAVEN -->
                 }
             </aside>
         </div>
     }
 </div>
+
+
 
 
 

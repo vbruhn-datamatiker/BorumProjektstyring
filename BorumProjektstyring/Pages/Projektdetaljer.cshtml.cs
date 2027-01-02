@@ -27,8 +27,7 @@ namespace BorumProjektstyring.Pages
         private readonly INoteRepo _noteRepo;
 
 
-        //Konstruktøren for denne Razor Page. 
-        
+        //Konstruktøren for denne Razor Page.         
 
         public ProjektdetaljerModel(ITaskRepo taskRepo, IProjectRepo projectRepo, ICustomerRepo customerRepo, IStatusRepo statusRepo, IUserRepo userRepo, INoteRepo noteRepo)
         {
@@ -40,8 +39,9 @@ namespace BorumProjektstyring.Pages
             _noteRepo = noteRepo;
         }
 
-        //TODO skal alle setter være private set?
-        //TODO Læs op på, hvordan Id'et fra her et projekt bindes via URL'en - også inden i visningsfilen.
+        //Sat private setters på udvalgte properties, som kun må ændres internt her fra klassen - eller som hentes som data fra datasen og vises på siden.
+        //Alle public setters er public, fordi de skal hentes fra URL'en eller sættes via model binding, når brugeren udfylder formularfelter. 
+        
 
         [BindProperty(SupportsGet = true)] //binder ProjectId via URL'en som query string.
         public int ProjectId { get; set; }
@@ -61,34 +61,32 @@ namespace BorumProjektstyring.Pages
         [BindProperty(SupportsGet = true)]
         public int? TaskId { get; set; }
 
-        public Project? ProjectToView { get; private set; } = null;
+        public Project? ProjectToView { get; private set; } = null; 
 
        
         //Til at hente alle opgver tilknyttet projektet
-        public List<TaskModel> AllTasks { get; set; } = new();
+        public List<TaskModel> AllTasks { get; private set; } = new();
 
-        //TODO lav evt. UpdateProjectForm herunder, som også skal være SupportsGet? lig Opgavedetajler.cshtml.cs
-
+        
         //Customer-detaljer til OnGet
         public Customer Customer { get; private set; }
 
-        public int CustomerId { get; set; }
+        public int CustomerId { get; private set; }
 
-        public string CustomerName { get; set; } = string.Empty;
+        public string CustomerName { get; private set; } = string.Empty;
 
-        public string ContactPerson { get; set; } = string.Empty;
+        public string ContactPerson { get; private set; } = string.Empty;
 
-        public string Email { get; set; } = string.Empty;
+        public string Email { get; private set; } = string.Empty;
 
-        public string Phone { get; set; } = string.Empty;
+        public string Phone { get; private set; } = string.Empty;
 
         
-        public List<Status> TaskStatusOptions { get; set; } = new(); 
+        public List<Status> TaskStatusOptions { get; private set; } = new(); 
 
 
-        //Input-klasserne til at anvende properties og få valdieret brugerens inputs:
+        //Input-klasserne til at binde properties og få valdieret brugerens inputs:
 
-        //TODO skal inputklasserne have fjernet [BindProperty] og så få opdateret metodernes parameterliste, så vi tager bl.a. ProjektInput ind via her etc., og så kan vi bruge !ModelState.IsValid fremfor ModelState.Clear();??
         [BindProperty]
         public TaskInput TaskInput { get; set; } = new();
 
@@ -115,7 +113,7 @@ namespace BorumProjektstyring.Pages
 
             if (projectToView == null || ProjectId <= 0)
             {
-                return NotFound();
+                return NotFound(); //Returnerer 404-fejlkode, hvis projektet ikke eksisterer. 
             }
 
             ProjectToView = projectToView;
@@ -124,7 +122,7 @@ namespace BorumProjektstyring.Pages
             ProjektInput.ProjectId = projectToView.ProjectId;
             ProjektInput.ProjectTitle = projectToView.ProjectTitle;
             ProjektInput.Type = projectToView.Type;
-            ProjektInput.StartDate = projectToView.StartDate; //TODO: Hvordan får vi vist det som ("dd/MM/yyyy")?
+            ProjektInput.StartDate = projectToView.StartDate; 
             ProjektInput.History = projectToView.History;
             ProjektInput.CustomerId = projectToView.CustomerId;
             ProjektInput.OwnerUserId = projectToView.OwnerUserId;
@@ -132,8 +130,7 @@ namespace BorumProjektstyring.Pages
             ProjektInput.StatusName = projectToView.Status?.StatusName ?? string.Empty;
 
 
-            //Finder alle info på kunden relateret til projektet enten ved projektets Customer-property eller via Cutomer-repo'ets GetById()-metode:
-
+            //Finder alle info på kunden relateret til projektet enten ved projektets Customer-property eller via Customer-repo'ets GetById()-metode:
 
             Customer = projectToView.Customer ?? _customerRepo.GetById(projectToView.CustomerId);
             
@@ -151,9 +148,9 @@ namespace BorumProjektstyring.Pages
                 Phone = Customer.Phone;
             }
 
-            //Henter alle projekter, som er tilknyttet dette projekt
+            //Henter alle opgaver, som er tilknyttet det valgte projekt:
 
-            AllTasks = _taskRepo.GetByProjectId(ProjektInput.ProjectId); //evt. projectToView.ProjectId ??
+            AllTasks = _taskRepo.GetByProjectId(projectToView.ProjectId); 
 
 
             //Til at få vist alle opgavers status:
@@ -164,22 +161,21 @@ namespace BorumProjektstyring.Pages
 
             //Koden forklaret:
             //sker med if(TaskId is int selectedTaskID, som tjekker, om der eksisterer et gyldigt Task ID i URL'en.
-            //HVis det er tilfældet, hentes den tilhørende opgave fra repo'et, og vi sikrer, den tilhører det rigtige projekt. Derefter kopierer vi dens detaljer over i en input-model, så de kan vises eller redigeres på Razor Pagen
+            //HVis det er tilfældet, hentes den tilhørende opgave fra repo'et, og vi sikrer, den tilhører det rigtige projekt. 
 
             if (TaskId is int selectedTaskId)
             { 
             var selectedTask = _taskRepo.GetById(selectedTaskId);
 
-            //For at få vist alle opgavedetaljerne for den valgte opgave - TaskId identificeret gennem URL:
+            //For at få vist alle opgavedetaljerne for den valgte opgave - TaskId identificeret gennem URL - hvis opgaven ikke eksisterer, returneres NotFound:
             if (selectedTask == null || selectedTask.ProjectId != ProjectId)
                 {
                                 
                     return NotFound();
                 }
 
-            
-
-                //"Kopierer den valgte task (SelectedTask) ind i TaskInput-modellen:
+                //Derefter kopierer vi dens detaljer over i en input-model, så de kan redigeres og valideres på Razor Pagen
+                //Dvs. "kopierer" den valgte task (SelectedTask) ind i TaskInput-modellen:
                 TaskInput.TaskId = selectedTask.TaskId;
                 TaskInput.ProjectId = selectedTask.ProjectId;
                 TaskInput.Type = selectedTask.Type;
@@ -195,8 +191,7 @@ namespace BorumProjektstyring.Pages
                 TaskInput.StatusName = selectedTask.Status?.StatusName ?? string.Empty;
 
             
-                //Til at få vist alle noter tilknyttet projektet
-
+                //Til at få vist alle noter tilknyttet projektet:
                 ProjektInput.Notes = _noteRepo.GetNotesByProjectId(ProjektInput.ProjectId); 
 
               
@@ -216,8 +211,12 @@ namespace BorumProjektstyring.Pages
             }
 
            
-            // This page contains more than one bound input model. Validate only the project model.
+            //Denne side indeholder flere input-klasser. Vi vil dog kun validere formularen, som er tilknyttet Projekt-modellen:
+
+            //Derfor clearer vi først ModelStaten.
             ModelState.Clear();
+
+            //Dernæst validerer vi ud fra ProjektInput og får vist fejlmeddelelser, hvis brugerinputs ikke opfylder vores valideringer og forretningsregler:
 
             if (!TryValidateModel(ProjektInput, nameof(ProjektInput)))
             {
@@ -225,6 +224,7 @@ namespace BorumProjektstyring.Pages
                 return ShowUpdateProjectFormAgain();
             }
 
+            //Tjekker derefter om det projekt, vi ønsker at opdatere, eksisterer:
           
             var projectToUpdate = _projectRepo.GetById(ProjektInput.ProjectId);
 
@@ -233,16 +233,22 @@ namespace BorumProjektstyring.Pages
                 return NotFound();
             }
 
+            //Tjekker om projektets status er givet - og giver fejl, hvis brugeren ikke har valgt en status:
+
             var selectedStatus = _statusRepo.GetById(ProjektInput.StatusId);
 
             if (selectedStatus == null)
             {
                 ModelState.AddModelError("ProjektInput.StatusId", "Den valgte status eksisterer ikke.");
 
-                return ShowUpdateProjectFormAgain(); 
+                return ShowUpdateProjectFormAgain(); //Viser Update-formularen igen ved fejl på valg af status.
 
-                //TODO Kan return Page(); bruges?
+               
             }
+
+            //Try and catch, når brugeren forsøger at opdatere projektet.
+            //
+            //Try: Opdaterer med de nye værdier, brugeren har indtastet i formularen.
 
             try
             {
@@ -267,17 +273,20 @@ namespace BorumProjektstyring.Pages
                     return NotFound();
                 }
 
-                return RedirectToPage("/Projektdetaljer", new { projectId = ProjektInput.ProjectId });
+                return RedirectToPage("/Projektdetaljer", new { projectId = ProjektInput.ProjectId }); //Redirecter tilbage til Projektdetaljersiden med de nye informationer. Sætter ProjectId i url'en til ProjektInput.ProjectId
             }
 
             catch (ArgumentException ex)
             {
+                //Ved fejl fanges exceptions og ModelState får tilføjet ModelError. Fejlmeddelelelserne vises for brugeren på inputfelterne med fejl - eller hvis de ikke er udfyldt overhovedet.
                 ModelState.AddModelError(ex.ParamName ?? string.Empty, ex.Message);
 
-                return ShowUpdateProjectFormAgain();
+                return ShowUpdateProjectFormAgain(); //Ved fejl vises Update-formularen igen med fejlmeddelelserne. 
             }
             catch (DbUpdateException)
             {
+                //Ved fejl på databaseniveau fanges også en exception.
+
                 ModelState.AddModelError(string.Empty, "Projektet kunne ikke opdateres. Kontrollér dine indtastninger, eller kontakt support for hjælp.");
 
                 return ShowUpdateProjectFormAgain();
@@ -286,6 +295,7 @@ namespace BorumProjektstyring.Pages
             
         }
 
+        //Til at få vist Update-formularen igen med fejlmeddelelser, når brugerens indtastninger har været ugyldige
         private IActionResult ShowUpdateProjectFormAgain()
         {
             ShowUpdateProjectForm = true;
@@ -306,7 +316,7 @@ namespace BorumProjektstyring.Pages
                 return NotFound();
             }
 
-            // Required by the page outside the update form
+            // Sørger for at alle andre informationer om projektet og kunden vises igen - eller NotFound returneres.
             ProjectToView = projectToView;
             ProjectId = projectToView.ProjectId;
             ProjektInput.StatusName = projectToView.Status?.StatusName ?? string.Empty;
@@ -324,12 +334,11 @@ namespace BorumProjektstyring.Pages
             Email = Customer.Email;
             Phone = Customer.Phone;
 
-            // Required by the task list and status dropdown
+            // Sørger for at vise alle opgaver igen for dette projekt + statusser
             AllTasks = _taskRepo.GetByProjectId(projectToView.ProjectId);
             TaskStatusOptions = _statusRepo.GetAll();
 
-            // Do not reload ProjektInput here.
-            // It must retain the user's submitted values.
+            // Reloader siden med fejlmeddelelser nu.
 
             return Page();
 
@@ -344,7 +353,10 @@ namespace BorumProjektstyring.Pages
                 return NotFound();
             }
 
+            //Grundet flere formularer på samme side, skal vi først rydde ModelStaten.
             ModelState.Clear();
+
+            //Dernæst validerer vi ud fra TaskInput og får vist fejlmeddelelser, hvis brugerinputs ikke opfylder vores valideringer og forretningsregler:
 
             if (!TryValidateModel(TaskInput, nameof(TaskInput)))
             {
@@ -368,6 +380,7 @@ namespace BorumProjektstyring.Pages
                 return RedirectToPage("/Login");
             }
           
+            //Til at oprette en ny opgave med en ny location mm.
             var taskToCreate = new TaskModel
             {
                 DepartmentId = TaskInput.DepartmentId,
@@ -385,6 +398,8 @@ namespace BorumProjektstyring.Pages
 
             };
 
+            //Try and catch til at forsøge at tilføje opgaven til databasen. Lykkes det, får vi vist /Projektdetaljer-siden igen med den nye opgave tilføjet listen over alle opgaver. 
+
             try
             {
 
@@ -394,6 +409,7 @@ namespace BorumProjektstyring.Pages
 
             }
 
+            
             catch (ArgumentException ex)
             {
 
@@ -411,7 +427,7 @@ namespace BorumProjektstyring.Pages
             catch (DbUpdateException)
             {
 
-                //Ved fejl med databasen, får brugeren også besked på dette.
+                //Ved fejl med databasen, får brugeren også besked om dette.
 
                 ModelState.AddModelError(string.Empty, "Opgaven kunne ikke gemmes i databasen. Prøv igen, eller kontakt support.");
 
@@ -422,7 +438,7 @@ namespace BorumProjektstyring.Pages
 
         }
 
-        //TODO Lav CreateNote, UpdateNote og DeleteNote derefter
+        //TODO MANGLER AT LAVE FORMULARER FOR AT OPRETTE, REDIGERE OG SLETTE NOTER TILKNYTTET DETTE PROJEKT!
 
 
     }

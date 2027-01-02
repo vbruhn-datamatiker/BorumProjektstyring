@@ -15,8 +15,7 @@ namespace BorumProjektstyring.Pages
     public class Opgavedetaljer : PageModel
     {
 
-        //TODO Refaktorer til at bruge IRepo<Task> fremfor TaskRepo.
-
+       
         private readonly ITaskWithInfoRepo _viewRepo;
                
         private readonly ITaskRepo _taskRepo;
