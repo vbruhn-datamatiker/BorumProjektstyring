@@ -1,0 +1,68 @@
+/* Page-specific styles for AccessDenied.cshtml (Layout D: minimal inline state).
+   Uses shared design tokens and button styles from wwwroot/css/site.css. */
+
+.access-denied-container {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 42rem;
+}
+
+.access-denied-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: .85rem;
+    padding: 1rem 1.15rem;
+    background: var(--color-danger-surface);
+    border: 1px solid var(--color-danger-border);
+    border-left: 4px solid var(--color-danger);
+    border-radius: var(--radius-lg);
+}
+
+.access-denied-icon {
+    flex: 0 0 auto;
+    margin-top: .15rem;
+    color: var(--color-danger);
+    line-height: 0;
+}
+
+.access-denied-body {
+    min-width: 0;
+}
+
+.access-denied-body h1 {
+    margin: 0 0 .35rem;
+    color: var(--color-danger-text);
+    font-size: var(--font-size-body);
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.access-denied-body p {
+    margin: 0;
+    color: var(--color-muted-text);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+}
+
+.access-denied-path {
+    padding: .1rem .35rem;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-danger-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-caption);
+}
+
+.access-denied-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .6rem;
+}
+
+.access-denied-support {
+    margin-left: .25rem;
+    color: var(--color-muted-text);
+    font-size: var(--font-size-caption);
+}
+

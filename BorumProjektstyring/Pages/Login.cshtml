@@ -10,6 +10,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Log ind - Borum Byggerådgivning ApS</title>
+    <link rel="stylesheet" href="https://use.typekit.net/ays0etk.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
 </head>
@@ -36,7 +37,7 @@
                     <label for="password">Adgangskode</label>
                     <div class="password-input">
                         <input id="password" asp-for="Password" type="password" placeholder="Indtast din adgangskode" autocomplete="current-password" />
-                        <button type="button" class="password-input_toggle" aria-label="Vis adgangskode">Vis</button>
+                        <button type="button" class="password-input__toggle" aria-label="Vis adgangskode">Vis</button>
                     </div>
                 </div>
                 @* // We do this through browsers already, so we don't need to implement it ourselves. The toggle button is just for show. *@

@@ -1,60 +1,120 @@
+/* ==========================================================================
+   Design Tokens & Global Base
+   Single source of truth for colors, typography, spacing, and shared UI
+   components across BorumProjektstyring.
+   ========================================================================== */
+
 :root {
-  --color-background: #fff;
-  --color-border: #add6bc;
-  --color-border-muted: #e4eee8;
-  --color-surface: #fff;
-  --color-surface-muted: #f7fbf8;
-  --color-surface-hover: #f0fff6;
-  --color-surface-soft: #fbfefc;
-  --color-text: #245c3b;
-  --color-muted-text: #5d806b;
-  --color-primary: #388554;
-  --color-primary-hover: #2d6d45;
-  --color-danger: #c98789;
-  --color-danger-hover: #b9787a;
-  --color-dark-surface: #388554;
-  --color-dark-surface-hover: #2d6d45;
-  --color-focus: #388554;
-  --shadow-sm: 0 2px 6px rgb(36 92 59 / 8%);
-  --shadow-md: 0 8px 20px rgb(36 92 59 / 10%);
-  --radius-sm: .5rem;
-  --radius-md: .75rem;
-  --radius-lg: 1rem;
-  --space-sm: .5rem;
-  --space-md: 1rem;
-  --space-lg: 1.5rem;
-  --font-size-caption: .75rem;
-  --font-size-micro: .6875rem;
-  --font-size-label: .8125rem;
-  --font-size-body: 1rem;
-  --font-size-sm: .875rem;
-  --font-size-button: .75rem;
-  --font-size-heading-sm: 1.125rem;
-  --font-size-heading: 1.5rem;
-  --font-size-display: 1.75rem;
-  --control-height: 2.25rem;
-  --transition-fast: 140ms ease;
-  --font-family: "avenir-lt-pro", "Avenir Next", Avenir, sans-serif;
+    /* Surfaces & borders */
+    --color-background: #fcfffa;
+    --color-surface: #ffffff;
+    --color-surface-soft: #fbfefc;
+    --color-surface-muted: #f7fbf8;
+    --color-surface-hover: #f0fff6;
+    --color-surface-accent: #add6bc;
+    --color-surface-accent-soft: #dff7e9;
+    --color-border: #cde5d6;
+    --color-border-muted: #e8f3ec;
+
+    /* Text & brand accents */
+    --color-heading: #1d452e;
+    --color-text: #1b2e23;
+    --color-muted-text: #52665a;
+    --color-primary: #388554;
+    --color-primary-hover: #2d6d45;
+    --color-brand-dark: #245c3b;
+    --color-dark-surface: var(--color-primary);
+    --color-dark-surface-hover: var(--color-primary-hover);
+    --color-focus: #388554;
+
+    /* Semantic / danger (WCAG AA contrast with white text) */
+    --color-danger: #b84448;
+    --color-danger-hover: #9b3539;
+    --color-danger-surface: #fdf2f2;
+    --color-danger-border: #e5baba;
+    --color-danger-text: #8a1f1f;
+
+    /* Elevation */
+    --shadow-sm: 0 2px 6px rgb(36 92 59 / 8%);
+    --shadow-md: 0 8px 20px rgb(36 92 59 / 10%);
+
+    /* Radii */
+    --radius-sm: .5rem;
+    --radius-md: .75rem;
+    --radius-lg: 1rem;
+
+    /* Spacing & layout */
+    --space-xs: .25rem;
+    --space-sm: .5rem;
+    --space-md: 1rem;
+    --space-lg: 1.5rem;
+    --sidebar-width: 186px;
+    --topbar-height: 3.1rem;
+    --control-height: 2.25rem;
+
+    /* Typography */
+    --font-family: "avenir-lt-pro", "Avenir Next", Avenir, sans-serif;
+    --font-size-micro: .75rem;
+    --font-size-caption: .75rem;
+    --font-size-button: .8125rem;
+    --font-size-label: .8125rem;
+    --font-size-sm: .875rem;
+    --font-size-body: 1rem;
+    --font-size-heading-sm: 1.125rem;
+    --font-size-heading: 1.5rem;
+    --font-size-display: 1.75rem;
+
+    /* Motion */
+    --transition-fast: 140ms ease;
 }
 
 ::selection {
-  color: #245c3b;
-  background: #add6bc;
+    color: var(--color-text);
+    background: var(--color-surface-accent);
 }
 
 ::-moz-selection {
-  color: #245c3b;
-  background: #add6bc;
+    color: var(--color-text);
+    background: var(--color-surface-accent);
 }
 
 html {
-  font-size: 14px;
+    position: relative;
+    min-height: 100%;
+    font-size: 14px;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+    html {
+        font-size: 16px;
+    }
+}
+
+body {
+    margin: 0;
+    color: var(--color-text);
+    background-color: var(--color-background);
+    font-family: var(--font-family);
+    font-size: var(--font-size-body);
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    margin-top: 0;
+    color: var(--color-heading);
+    font-family: var(--font-family);
+    font-weight: 700;
+}
+
+a:not(.button),
+a:not(.button):visited {
+    color: var(--color-primary);
+}
+
+a:not(.button):hover,
+a:not(.button):focus {
+    color: var(--color-primary-hover);
 }
 
 button:focus-visible,
@@ -62,117 +122,141 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
+summary:focus-visible,
 .btn:focus-visible,
 .button:focus-visible,
 .nav-link:focus-visible,
 .form-control:focus-visible,
+.form-select:focus-visible,
 .form-check-input:focus-visible {
-  outline: 0;
-  box-shadow: 0 0 0 2px var(--color-background), 0 0 0 4px var(--color-focus) !important;
+    outline: 0;
+    box-shadow: 0 0 0 2px var(--color-background), 0 0 0 4px var(--color-focus) !important;
 }
 
-html {
-  position: relative;
-  min-height: 100%;
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
 }
 
-body {
-  color: var(--color-text);
-  background-color: var(--color-background);
-  font-family: var(--font-family);
-  font-size: var(--font-size-body);
-  font-weight: 400;
-  line-height: 1.5;
-  margin-bottom: 60px;
-}
-
-.panel,
-.task-panel,
-.project-panel,
-.card,
-.table,
-.table-responsive,
-.timesheet-table-wrapper {
-  border-radius: var(--radius-lg);
-}
+/* ==========================================================================
+   Shared Form Controls
+   ========================================================================== */
 
 .form-control,
 .form-select,
-input,
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
 textarea,
 select {
-  border-radius: var(--radius-md);
-  border-color: var(--color-border-muted);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+    border-radius: var(--radius-md);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
 }
 
 .form-control:hover,
 .form-select:hover,
-input:hover,
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):hover,
 textarea:hover,
 select:hover {
-  border-color: var(--color-border);
+    border-color: var(--color-primary);
 }
 
-.sidebar-logo {
-  display: block;
-  width: 150px;
-  height: auto;
+.form-floating > .form-control-plaintext::placeholder,
+.form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-family);
-  font-weight: 800;
+.form-floating > .form-control-plaintext:focus::placeholder,
+.form-floating > .form-control:focus::placeholder {
+    text-align: start;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+.search-input {
+    width: min(260px, 28vw);
+    min-height: var(--control-height);
+    padding: .35rem .65rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-label);
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.search-message {
+    margin-bottom: .85rem;
+    padding: .65rem .8rem;
+    color: var(--color-danger-text);
+    background: var(--color-danger-surface);
+    border: 1px solid var(--color-danger-border);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-label);
 }
+
+/* ==========================================================================
+   Unified Button System
+   ========================================================================== */
 
 .button {
     display: inline-flex;
     min-height: var(--control-height);
     align-items: center;
     justify-content: center;
-    gap: var(--space-sm);
-    padding: .4rem .75rem;
+    gap: .4rem;
+    padding: .4rem .85rem;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
-    font: inherit;
+    font-family: inherit;
     font-size: var(--font-size-button);
+    font-weight: 500;
+    line-height: 1.2;
     white-space: nowrap;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+    transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.button-light {
+.button:disabled {
+    cursor: not-allowed;
+    opacity: .6;
+}
+
+.button-sm {
+    min-height: 1.75rem;
+    padding: .25rem .55rem;
+    font-size: var(--font-size-caption);
+}
+
+.button-light,
+.button-secondary {
     color: var(--color-text);
     background: var(--color-surface-soft);
+    border-color: var(--color-border);
 }
 
-    .button-light:hover {
-        color: var(--color-text);
-        background: var(--color-surface-hover);
-        border-color: var(--color-border);
-        box-shadow: var(--shadow-sm);
-    }
+.button-light:hover,
+.button-light:focus,
+.button-secondary:hover,
+.button-secondary:focus {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-sm);
+}
 
-.button-dark {
+.button-dark,
+.button-primary {
     color: #fff;
-    background: var(--color-dark-surface);
-    border-color: var(--color-dark-surface);
+    background: var(--color-primary);
+    border-color: var(--color-primary);
 }
 
-
-.button-dark:hover {
-     color: #fff;
-     background: var(--color-dark-surface-hover);
+.button-dark:hover,
+.button-dark:focus,
+.button-primary:hover,
+.button-primary:focus {
+    color: #fff;
+    background: var(--color-primary-hover);
+    border-color: var(--color-primary-hover);
+    box-shadow: var(--shadow-sm);
 }
 
 .button-danger,
@@ -198,48 +282,613 @@ h1, h2, h3, h4, h5, h6 {
 .button-danger:disabled,
 .btn-danger:disabled,
 .btn.btn-danger:disabled {
-    opacity: .8;
+    opacity: .65;
 }
 
-.button-dark-green {
-    color: #fff;
-    background: #245c3b;
-    border-color: #245c3b;
+/* ==========================================================================
+   Shared Layout Helpers, Headings & Surfaces
+   ========================================================================== */
+
+.panel,
+.task-panel,
+.project-panel,
+.card,
+.table,
+.table-responsive,
+.timesheet-table-wrapper {
+    border-radius: var(--radius-lg);
 }
 
-.button-dark-green:hover {
-    color: #fff;
-    background: #1b472d;
-    border-color: #1b472d;
+.panel {
+    min-width: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
 }
 
-a:not(.button),
-a:not(.button):visited {
-  color: var(--color-primary);
+.eyebrow {
+    margin: 0 0 .35rem;
+    color: var(--color-muted-text);
+    font-size: var(--font-size-caption);
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
 }
 
-a:not(.button):hover,
-a:not(.button):focus {
-  color: var(--color-primary-hover);
+.page-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin: 0 0 .75rem;
+    color: var(--color-primary);
+    font-size: var(--font-size-caption);
+    font-weight: 400;
 }
 
-.sidebar .navbar-nav {
-  width: calc(100% + 1.1rem);
-  margin-inline: -.55rem;
+nav.page-breadcrumb a:not(.button),
+nav.page-breadcrumb a:not(.button):visited {
+    color: var(--color-primary);
+    text-decoration: none;
+    transition: color var(--transition-fast);
 }
 
-.sidebar .nav-item,
-.sidebar .nav-link {
-  width: 100%;
+nav.page-breadcrumb a:not(.button):hover,
+nav.page-breadcrumb a:not(.button):focus {
+    color: var(--color-primary-hover);
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }
 
-.sidebar .nav-link {
-  display: block;
-  padding: .52rem 1.1rem;
+.page-breadcrumb .breadcrumb-separator {
+    color: var(--color-primary);
+    opacity: .55;
+    user-select: none;
 }
 
-.sidebar .nav-link.active {
-  color: var(--color-text);
-  background-color: #add6bc !important;
-  font-weight: 600;
+.page-breadcrumb [aria-current="page"] {
+    color: var(--color-primary);
+    font-weight: 500;
 }
+
+.page-heading-title {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+}
+
+.page-heading-icon {
+    display: block;
+    flex: 0 0 2rem;
+    width: 2rem;
+    height: 2rem;
+}
+
+.note-indicator-icon {
+    height: 1.15rem;
+    width: auto;
+    margin-left: .35rem;
+    vertical-align: middle;
+}
+
+.table-scroll {
+    overflow-x: auto;
+}
+
+.table-caption {
+    margin: 0;
+    padding: .45rem .75rem;
+    color: var(--color-muted-text);
+    border-top: 1px solid var(--color-border-muted);
+    font-size: var(--font-size-caption);
+}
+
+/* ==========================================================================
+   Shared Inline Form Card / Modal Pattern
+   Used by Projekter, Kundedetaljer, Kunder, Admin, Brugere, Projektdetaljer
+   ========================================================================== */
+
+.project-modal,
+.customer-modal,
+.form-card {
+    margin-bottom: 1rem;
+    overflow: hidden;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.project-modal .modal-content,
+.customer-modal .modal-content {
+    overflow: hidden;
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.project-modal .modal-header,
+.project-modal .modal-footer,
+.customer-modal .modal-header,
+.customer-modal .modal-footer,
+.form-card .modal-header,
+.form-card .modal-footer {
+    display: flex;
+    align-items: center;
+    padding: .9rem 1rem;
+    border-color: var(--color-border);
+}
+
+.project-modal .modal-header,
+.customer-modal .modal-header,
+.form-card .modal-header {
+    justify-content: space-between;
+    gap: .6rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.project-modal .modal-footer,
+.customer-modal .modal-footer,
+.form-card .modal-footer {
+    justify-content: flex-end;
+    gap: .5rem;
+    border-top: 1px solid var(--color-border);
+}
+
+.project-modal .modal-header .eyebrow,
+.customer-modal .modal-header .eyebrow,
+.form-card .modal-header .eyebrow {
+    margin-bottom: .2rem;
+}
+
+.project-modal .modal-title,
+.customer-modal .modal-title,
+.form-card .modal-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.project-form,
+.customer-form {
+    display: grid;
+    gap: .8rem;
+    padding: 1rem;
+}
+
+.project-form-field,
+.customer-form-field {
+    display: grid;
+    gap: .3rem;
+}
+
+.project-form-field label,
+.customer-form-field label {
+    color: var(--color-muted-text);
+    font-size: var(--font-size-label);
+    font-weight: 600;
+}
+
+.project-form-field .form-control,
+.project-form-field .form-select,
+.customer-form-field .form-control,
+.customer-form-field .form-select {
+    min-height: 2.25rem;
+    border-color: var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-label);
+}
+
+.project-form-field textarea.form-control,
+.customer-form-field textarea.form-control {
+    min-height: 4.75rem;
+}
+
+.project-form-field .text-danger,
+.customer-form-field .text-danger {
+    font-size: var(--font-size-caption);
+}
+
+.project-form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: .75rem;
+}
+
+/* ==========================================================================
+   Shared Master-Detail Workspace, Tables, Summary Rows & Notes
+   Used by Projekter, Kundedetaljer, Kunder, Brugere
+   ========================================================================== */
+
+.project-content {
+    padding: 0;
+}
+
+.project-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.project-heading h1 {
+    margin: 0 0 .25rem;
+    font-size: var(--font-size-heading);
+    font-weight: 700;
+    letter-spacing: -.02em;
+}
+
+.heading-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    padding-top: .15rem;
+}
+
+.project-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(250px, .85fr);
+    align-items: stretch;
+    gap: 1rem;
+}
+
+.project-main-column {
+    display: grid;
+    align-content: start;
+    gap: .75rem;
+    min-width: 0;
+}
+
+.tasks-panel {
+    overflow: hidden;
+}
+
+.tasks-toolbar {
+    padding: .75rem .85rem .65rem;
+}
+
+.tasks-toolbar h2 {
+    margin: 0 0 .55rem;
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+}
+
+.tasks-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-size-label);
+    font-variant-numeric: tabular-nums;
+}
+
+.tasks-table th,
+.tasks-table td {
+    padding: .55rem .7rem;
+    border-bottom: 1px solid var(--color-border-muted);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.tasks-table th {
+    color: var(--color-heading);
+    background: var(--color-surface-hover);
+    border-bottom-color: var(--color-border);
+    font-size: var(--font-size-caption);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.tasks-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.tasks-table tbody tr {
+    transition: background-color var(--transition-fast);
+}
+
+.tasks-table tbody tr:hover,
+.tasks-table tbody tr.selected-row {
+    background: var(--color-surface-hover);
+}
+
+.tasks-table tbody tr.selected-row td:first-child {
+    box-shadow: inset 3px 0 0 var(--color-primary);
+}
+
+.tasks-table tbody tr:focus-within {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+}
+
+.project-select-button {
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.project-select-button:hover {
+    text-decoration: underline;
+}
+
+.project-details {
+    display: flex;
+    flex-direction: column;
+    padding: .9rem;
+}
+
+.details-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: .65rem;
+    padding-bottom: .65rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.details-heading h2 {
+    margin: 0 0 .2rem;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.details-actions {
+    display: grid;
+    align-content: start;
+    gap: .35rem;
+}
+
+.details-actions .button {
+    min-height: 1.85rem;
+    padding: .25rem .6rem;
+    font-size: var(--font-size-caption);
+}
+
+.details-actions form {
+    margin: 0;
+}
+
+.details-actions form .button {
+    width: 100%;
+}
+
+.project-title-block {
+    padding: .7rem 0 .55rem;
+}
+
+.project-title-block h3 {
+    margin: 0 0 .25rem;
+    font-size: .95rem;
+    font-weight: 700;
+}
+
+.project-detail-type {
+    margin: 0;
+    color: var(--color-muted-text);
+    font-size: var(--font-size-label);
+}
+
+.project-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .75rem .5rem;
+    margin: 0;
+    padding: .7rem 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.project-facts dt {
+    margin-bottom: .15rem;
+    color: var(--color-muted-text);
+    font-size: var(--font-size-caption);
+}
+
+.project-facts dd {
+    margin: 0;
+    font-size: var(--font-size-label);
+}
+
+.fact-wide {
+    grid-column: 1 / -1;
+}
+
+.project-history-details {
+    padding: .7rem 0;
+    border-top: 1px solid var(--color-border);
+}
+
+.project-history-details h3 {
+    margin: 0 0 .35rem;
+    font-size: var(--font-size-label);
+    font-weight: 700;
+}
+
+.project-history-details p {
+    margin: 0;
+    font-size: var(--font-size-label);
+    line-height: 1.55;
+    white-space: pre-wrap;
+}
+
+.project-note-actions {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: .4rem;
+    padding-top: .5rem;
+}
+
+.project-note-left-actions {
+    display: flex;
+    align-items: flex-start;
+    gap: .4rem;
+    flex-wrap: wrap;
+}
+
+.project-note-actions summary {
+    list-style: none;
+}
+
+.project-note-actions summary::-webkit-details-marker {
+    display: none;
+}
+
+.project-note-form {
+    display: grid;
+    gap: .55rem;
+    padding-top: .65rem;
+}
+
+.project-note-form .button {
+    justify-self: start;
+}
+
+.note-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .65rem 0;
+    border-top: 1px solid var(--color-border);
+}
+
+.note-item h3 {
+    margin: 0 0 .3rem;
+    font-size: var(--font-size-label);
+    font-weight: 700;
+}
+
+.note-item p {
+    margin: 0;
+    color: var(--color-muted-text);
+    font-size: var(--font-size-caption);
+}
+
+.note-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.note-description-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: .45rem;
+}
+
+.note-description-row p {
+    flex: 0 0 100%;
+    min-width: 0;
+}
+
+.note-delete-form {
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.note-delete-form .button,
+.note-edit-details summary {
+    min-height: 1.65rem;
+    padding: .2rem .5rem;
+    font-size: var(--font-size-caption);
+}
+
+.note-edit-details {
+    flex: 0 0 auto;
+}
+
+.note-edit-details summary {
+    cursor: pointer;
+}
+
+.coordinator {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .45rem;
+    color: var(--color-muted-text);
+    font-size: var(--font-size-caption);
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* Summary row cards (Kunder, Brugere) */
+.customer-summary {
+    display: grid;
+    grid-template-columns: 1.15fr 1.05fr 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3.25rem;
+    margin-bottom: .55rem;
+    padding: .65rem .85rem;
+    background: var(--color-surface-hover);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    font-size: var(--font-size-label);
+}
+
+.customer-primary,
+.customer-contact {
+    display: grid;
+    gap: .3rem;
+}
+
+.customer-primary strong span,
+.customer-contact,
+.customer-website {
+    color: var(--color-muted-text);
+}
+
+.customer-actions {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    flex-wrap: wrap;
+}
+
+.customer-actions form {
+    margin: 0;
+}
+
+@media (max-width: 1050px) {
+    .project-workspace {
+        grid-template-columns: minmax(0, 1fr) minmax(220px, .65fr);
+    }
+}
+
+@media (max-width: 780px) {
+    .project-heading {
+        flex-direction: column;
+        gap: .65rem;
+    }
+
+    .project-workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .customer-summary {
+        grid-template-columns: 1fr;
+        gap: .65rem;
+    }
+
+    .project-details {
+        min-height: 0;
+    }
+}
+
+@media (max-width: 520px) {
+    .note-item {
+        flex-direction: column;
+    }
+
+    .project-form-row {
+        grid-template-columns: 1fr;
+    }
+}

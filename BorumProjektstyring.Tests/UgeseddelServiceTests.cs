@@ -48,6 +48,27 @@ public sealed class UgeseddelServiceTests
     }
 
     [Fact]
+    public void TryAddTaskToWeek_DoesNotOverwriteExistingEntriesForTaskInSameWeek()
+    {
+        var timeLogRepo = new FakeTimeLogRepo(savedLogs:
+        [
+            new TimeLog { UserId = 42, TaskId = 10, Date = WeekStart, Type = TimeLog.RegularType, Hours = 7.5m },
+            new TimeLog { UserId = 42, TaskId = 10, Date = WeekStart, Type = TimeLog.ExtraType, Hours = 1.5m }
+        ]);
+        var task = CreateTask(10, 1, "Projekt A", WeekStart, WeekEnd);
+        var service = CreateService(tasks: [task], timeLogRepo: timeLogRepo);
+        var week = service.ValidateWeek(2026, 52);
+
+        var added = service.TryAddTaskToWeek(42, 10, week, out var errorMessage);
+
+        Assert.True(added);
+        Assert.Null(errorMessage);
+        Assert.Equal(12, timeLogRepo.Upserts.Count);
+        Assert.DoesNotContain(timeLogRepo.Upserts, u => u.Date == WeekStart && u.Type == TimeLog.RegularType);
+        Assert.DoesNotContain(timeLogRepo.Upserts, u => u.Date == WeekStart && u.Type == TimeLog.ExtraType);
+    }
+
+    [Fact]
     public void SaveValidatedSubmission_ThrowsWhenValidationResultHasErrors()
     {
         var service = CreateService();
@@ -266,9 +287,12 @@ public sealed class UgeseddelServiceTests
             _available.ToList();
     }
 
-    private sealed class FakeTimeLogRepo(IEnumerable<VwTimeLogWithTaskAndNote>? viewRows = null) : ITimeLogRepo
+    private sealed class FakeTimeLogRepo(
+        IEnumerable<VwTimeLogWithTaskAndNote>? viewRows = null,
+        IEnumerable<TimeLog>? savedLogs = null) : ITimeLogRepo
     {
         private readonly List<VwTimeLogWithTaskAndNote> _viewRows = (viewRows ?? []).ToList();
+        private readonly List<TimeLog> _savedLogs = (savedLogs ?? []).ToList();
 
         public List<(int UserId, int TaskId, DateTime Date, string Type, decimal Hours)> Upserts { get; } = [];
 
@@ -281,7 +305,8 @@ public sealed class UgeseddelServiceTests
             return new TimeLog { UserId = userId, TaskId = taskId, Date = date.Date, Type = type, Hours = hours };
         }
 
-        public List<TimeLog> GetForUserAndDateRange(int userId, DateTime from, DateTime toExclusive) => [];
+        public List<TimeLog> GetForUserAndDateRange(int userId, DateTime from, DateTime toExclusive) =>
+            _savedLogs.Where(l => l.UserId == userId && l.Date >= from && l.Date < toExclusive).ToList();
         public TimeLog Add(TimeLog entity) => throw new NotImplementedException();
         public TimeLog Delete(int id) => throw new NotImplementedException();
         public List<TimeLog> GetAll() => throw new NotImplementedException();
