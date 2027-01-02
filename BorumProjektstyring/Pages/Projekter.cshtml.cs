@@ -214,6 +214,10 @@ public class ProjekterModel : PageModel
 
     public IActionResult OnPostUpdate(ProjektInput projektInput)
     {
+
+        this.projektInput = projektInput; // Store the incoming ProjektInput in the page property for redisplay if needed
+
+
         if (projektInput.ProjectId <= 0)
         {
             return NotFound();
