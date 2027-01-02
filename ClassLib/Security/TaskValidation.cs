@@ -7,12 +7,12 @@ namespace ClassLib.Model
 {
     public partial class Task
     {
-        //En partial class extends our already existing Task model class (which is also partial). Whenever we "reload our database with the EF Core Power Tool, our model classes in our Model folder gets overwritten. This means all methods, properties etc., we have custom-made in for instance, Task.cs are deleted.
+        //En partial class udvider vores allerede ekssiterende Task-model-klasse (som også er partial). Når vi fremadrettet reverse engineerer via EF Core på ny, vil vores model-klasser bliver overskrevet i vores Model-folder. Det betyder, at alle metoder, properties etc, som vi manuelt har skrevet, vil blive slettet. 
 
-        //By seperating our class into several partial class in different folders in our class library, we seperate auto-generated files (such as Task.cs) with the files we want to have full control of. While also keeping our business logic in our class library.
+        // Ved at separere vores klasser i partial-klasser i forskellge foldere i vores Class Library, separerer vi autogenerede filer med de filer, vi vil have fuld kontrol over. Herme kan vi fastholde vores forretningslogikker og -regler uden konstant at genskrive dem. 
+       
 
-
-        //TODO INDEHOLDER DEN ALLE DE KORREKTE VALIDERINGER?!?!
+        //nameof() betyder, at hvis vi ændrer propertiens navn, vil vores kode selv opfange dette og automatisk opdaterer navnet på den. 
 
         public void Validate()
         {
@@ -20,7 +20,7 @@ namespace ClassLib.Model
             //Tjekker om opgavens type er udfyldt.
             if(string.IsNullOrWhiteSpace(Type))
             {
-                throw new ArgumentNullException("Opgavens type (beskrivelse) skal være udfyldt.", nameof(Type));
+                throw new ArgumentException(nameof(Type), "Opgavens type (beskrivelse) skal være udfyldt.");
             }
 
             //Tjekker om opgavens type er under 100 tegn.
@@ -61,7 +61,7 @@ namespace ClassLib.Model
             //Tjekker om opgaven har fået tildelt en status
             if(StatusId <= 0)
             {
-                throw new ArgumentException("Opgaven skal tildeles en status: Ikke startet, i gang eller afsluttet.", nameof(StatusId));
+                throw new ArgumentException(nameof(StatusId), "Opgaven skal tildeles en status: Ikke startet, i gang eller afsluttet.");
             }
 
             if(CreatorUserId <= 0)

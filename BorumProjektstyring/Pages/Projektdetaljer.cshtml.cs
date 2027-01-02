@@ -15,8 +15,7 @@ namespace BorumProjektstyring.Pages
     public class ProjektdetaljerModel : PageModel
     {
 
-        //TODO skal jeg have lavet en TaskService til alle mine ekstra metoder?
-        //TODO eller skal TaskRepo, ProjectRepo etc. laves om til ITaskRepo, IProjectRepo osv., som implementerer IRepo<Task>, etc.?
+        //"Injecter" alle de repo'er, som denne PageModel-klasse anvender og er bygget på.
 
         private readonly ITaskRepo _taskRepo;
         private readonly IProjectRepo _projectRepo;
@@ -26,6 +25,10 @@ namespace BorumProjektstyring.Pages
         private readonly IUserRepo _userRepo;
 
         private readonly INoteRepo _noteRepo;
+
+
+        //Konstruktøren for denne Razor Page. 
+        
 
         public ProjektdetaljerModel(ITaskRepo taskRepo, IProjectRepo projectRepo, ICustomerRepo customerRepo, IStatusRepo statusRepo, IUserRepo userRepo, INoteRepo noteRepo)
         {
@@ -38,15 +41,16 @@ namespace BorumProjektstyring.Pages
         }
 
         //TODO skal alle setter være private set?
+        //TODO Læs op på, hvordan Id'et fra her et projekt bindes via URL'en - også inden i visningsfilen.
 
-        [BindProperty(SupportsGet = true)] //binder ProjectId via URL'en.
+        [BindProperty(SupportsGet = true)] //binder ProjectId via URL'en som query string.
         public int ProjectId { get; set; }
 
         [BindProperty(SupportsGet = true)]
-        public bool ShowCreateTaskForm { get; set; } //Sørger for, at en bruger kan oprette og tilføje en ny opgave til det givne projekt.
+        public bool ShowCreateTaskForm { get; set; } //Sørger for, at en bruger kan oprette og tilføje en ny opgave til det givne projekt via CreateTask-formularen.
 
         [BindProperty(SupportsGet = true)]
-        public bool ShowUpdateProjectForm { get; set; } //Sørger for, at brugeren kan opdatere projektets detaljer.
+        public bool ShowUpdateProjectForm { get; set; } //Sørger for, at brugeren kan opdatere projektets detaljer via denne formular.
 
         [BindProperty(SupportsGet = true)]
         public bool ShowCreateNoteForm { get; set; } //Sørger for, vi kan oprette og tilføje en ny note til projektet.
@@ -63,7 +67,7 @@ namespace BorumProjektstyring.Pages
         //Til at hente alle opgver tilknyttet projektet
         public List<TaskModel> AllTasks { get; set; } = new();
 
-        //TODO lav UpdateProjectForm herunder, som også skal være SupportsGet? lig Opgavedetajler.cshtml.cs
+        //TODO lav evt. UpdateProjectForm herunder, som også skal være SupportsGet? lig Opgavedetajler.cshtml.cs
 
         //Customer-detaljer til OnGet
         public Customer Customer { get; private set; }
@@ -84,7 +88,7 @@ namespace BorumProjektstyring.Pages
 
         //Input-klasserne til at anvende properties og få valdieret brugerens inputs:
 
-        //TODO skal inputklasserne have fjernet [BindProperty] og så få opdteret metodernes parameterliste, så vi tager bl.a. ProjektInput ind via her etc., og så kan vi brue !ModelState.IsValid fremfor ModelState.Clear();??
+        //TODO skal inputklasserne have fjernet [BindProperty] og så få opdateret metodernes parameterliste, så vi tager bl.a. ProjektInput ind via her etc., og så kan vi bruge !ModelState.IsValid fremfor ModelState.Clear();??
         [BindProperty]
         public TaskInput TaskInput { get; set; } = new();
 
