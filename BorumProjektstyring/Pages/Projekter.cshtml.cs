@@ -8,6 +8,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using BorumProjektstyring.Pages.Inputs;
+using System.Security.Claims;
 
 namespace BorumProjektstyring.Pages;
 
@@ -175,6 +176,9 @@ public class ProjekterModel : PageModel
 
         try
         {
+            // Validate the submitted project before calling the repository.
+            newProject.Validate();
+
             _projectRepo.Add(newProject);
             return RedirectToPage("/Projekter");
         }
@@ -233,6 +237,9 @@ public class ProjekterModel : PageModel
 
         try
         {
+            // Validate the update candidate before it is sent to the repository.
+            updatedProject.Validate();
+
             var result = _projectRepo.Update(updatedProject, projektInput.ProjectId);
             if (result == null)
             {
@@ -277,6 +284,17 @@ public class ProjekterModel : PageModel
         string? customerFilter,
         string? sortDirection)
     {
+
+        var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if(!int.TryParse(userIdValue, out int userId))
+        {
+            return RedirectToPage("/Login");
+        }
+
+    
+
+
         // Confirm that the submitted project exists before associating the note with it.
         var selectedProject = _projectRepo.GetById(selectedProjectId);
         if (selectedProject is null)
@@ -296,8 +314,9 @@ public class ProjekterModel : PageModel
             Title = noteInput.Title.Trim(),
             Description = noteInput.Description.Trim(),
             ProjectId = selectedProject.ProjectId,
-            OwnerUserId = selectedProject.OwnerUserId
+            OwnerUserId = userId
         };
+
 
         try
         {

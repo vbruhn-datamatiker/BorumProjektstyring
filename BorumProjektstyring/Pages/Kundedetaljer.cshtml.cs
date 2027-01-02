@@ -102,9 +102,20 @@ namespace BorumProjektstyring.Pages
                 OwnerUserId = ProjektInput.OwnerUserId,
                 StatusId = ProjektInput.StatusId
             };
-            _projectRepo.Add(project);
 
-            return RedirectToPage("/Kundedetaljer", new { id = customer.CustomerId });
+            try
+            {
+                // Validate the submitted project before calling the repository.
+                project.Validate();
+                _projectRepo.Add(project);
+
+                return RedirectToPage("/Kundedetaljer", new { id = customer.CustomerId });
+            }
+            catch (ArgumentException ex)
+            {
+                ModelState.AddModelError(ex.ParamName ?? string.Empty, ex.Message);
+                return Page();
+            }
         }
         #endregion
 
@@ -256,6 +267,9 @@ namespace BorumProjektstyring.Pages
 
             try
             {
+                // Validate the submitted update before the repository mutates or saves it.
+                updatedProject.Validate();
+
                 var result = _projectRepo.Update(updatedProject, ProjektInput.ProjectId);
                 if (result == null)
                 {
@@ -267,6 +281,7 @@ namespace BorumProjektstyring.Pages
             }
             catch (ArgumentException ex)
             {
+                // Show the Project validation error in the existing edit form.
                 ModelState.AddModelError(ex.ParamName ?? string.Empty, ex.Message);
             }
 
