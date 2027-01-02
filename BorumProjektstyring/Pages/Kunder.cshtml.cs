@@ -82,10 +82,22 @@ namespace BorumProjektstyring.Pages
         public string NextSortDirection => SortDirection == "asc" ? "desc" : "asc";
 
 
+        // Property bools for admin rights (used in the cshtml to show/hide buttons)
+
+        public bool ForAdmin => User.IsInRole("Admin");
+        public bool ForProjectManager => User.IsInRole("ProjectManager");
+
+
         // OnGet
-        public void OnGet(string? search, string? sortDirection, bool showCreateModal = false,
+        public IActionResult OnGet(string? search, string? sortDirection, bool showCreateModal = false,
                   bool showUpdateModal = false, int updateId = 0, bool showArchive = false)
         {
+
+            if (!ForAdmin && !ForProjectManager && (showCreateModal || showUpdateModal || updateId < 0))
+            {
+                return Forbid();
+            }
+
             // Filter
             Search = search ?? string.Empty;
             SortDirection = sortDirection == "desc" ? "desc" : "asc";
@@ -155,12 +167,20 @@ namespace BorumProjektstyring.Pages
                 InactiveCustomers = _customerRepo.GetInactive();
             }
 
+
+            return Page();
         }
     
         
         // CreateCustomer()
         public IActionResult OnPostCreateCustomer()
         {
+
+            if (!User.IsInRole("Admin") && !User.IsInRole("ProjectManager"))
+            {
+                return Forbid(); // Return 403 Forbidden if user is not Admin or ProjectManager
+            }
+
             // Check attributes ([Required]), ([ReqularExpression] etc..)
             if (!ModelState.IsValid)
             {
@@ -219,6 +239,11 @@ namespace BorumProjektstyring.Pages
         // UpdateCustomer()
         public IActionResult OnPostUpdateCustomer()
         {
+            if (!User.IsInRole("Admin") && !User.IsInRole("ProjectManager"))
+            {
+                return Forbid(); // Return 403 Forbidden if user is not Admin or ProjectManager
+            }
+
             if (!ModelState.IsValid)
             {
                 return ShowUpdateFormAgain();
@@ -261,6 +286,10 @@ namespace BorumProjektstyring.Pages
         // DeleteCustomer() - soft delete
         public IActionResult OnPostDeleteCustomer(int customerId)
         {
+            if (!User.IsInRole("Admin") && !User.IsInRole("ProjectManager"))
+            {
+                return Forbid(); // Return 403 Forbidden if user is not Admin or ProjectManager
+            }
             if (_customerRepo.SoftDelete(customerId) == null)
             {
                 return NotFound(); // Fejlkode 404, hvis kunden ikke eksisterer

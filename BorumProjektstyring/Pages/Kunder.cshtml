@@ -32,12 +32,22 @@
                 </a>
 
                 @* Update Customer button *@
-                <a class="button button-light" href="@Url.Page("/Kunder", new { showUpdateModal = true })">✎ Rediger kunde</a>
+                @if (Model.ForAdmin || Model.ForProjectManager)
+                {
+                    <a class="button button-light" href="@Url.Page("/Kunder", new { showUpdateModal = true })">✎ Rediger kunde</a>
+                }
+               
+
+
 
                 @* ---=== Create customer "button" ===--- *@
-                <a class="button button-dark" href="@Url.Page("/Kunder", new { showCreateModal = true })">
-                    <span aria-hidden="true">＋</span> Opret ny kunde
-                </a>
+                @if (Model.ForAdmin || Model.ForProjectManager)
+                {
+                    <a class="button button-dark" href="@Url.Page("/Kunder", new { showCreateModal = true })">
+                        <span aria-hidden="true">＋</span> Opret ny kunde
+                    </a>
+                }
+             
             </div>
         </section>
 
@@ -241,10 +251,15 @@
                     @* LINK BUTTON to CustomerDetailsPage*@
                     <div class="customer-actions">
                         <a class="button button-dark customer-button" href="@Url.Page("/Kundedetaljer", new { id = c.CustomerId })">Se kunde</a>
-                        <form method="post" asp-page-handler="DeleteCustomer" asp-route-customerId="@c.CustomerId"
-                              onsubmit="return confirm('Slet kunden @c.Name?');">
-                            <button type="submit" class="button button-danger customer-button">Slet</button>
-                        </form>
+
+                        @if (Model.ForAdmin || Model.ForProjectManager)
+                        {
+                            <form method="post" asp-page-handler="DeleteCustomer" asp-route-customerId="@c.CustomerId"
+                                  onsubmit="return confirm('Slet kunden @c.Name?');">
+                                <button type="submit" class="button button-danger customer-button">Slet</button>
+                            </form>
+                        }
+                       
                     </div>
 
                 </section>
