@@ -1,5 +1,8 @@
 .timesheet-page {
+    min-height: 100%;
     max-width: 100%;
+    margin: 0;
+    padding: 1.1rem 1.35rem 1.35rem;
     --timesheet-green: #add6bc;
     --timesheet-green-light: #edf8f1;
     --timesheet-green-lighter: #f7fcf9;
@@ -12,6 +15,10 @@
     padding: 1.1rem 1.35rem 1.35rem;
 }
 
+.timesheet-page .filter-field {
+    padding: 1.1rem 0 1.35rem;
+}
+
 .filter-field .form-label {
     color: #586066;
     font-size: var(--font-size-label);
@@ -20,7 +27,7 @@
 .filter-field .form-control,
 .filter-field .form-select {
     border: 1px solid var(--timesheet-green);
-    border-radius: .15rem;
+    border-radius: var(--radius-md);
     font-size: var(--font-size-label);
 }
 
@@ -65,7 +72,7 @@
     height: 1.8rem;
     padding: .2rem .4rem;
     border: 1px solid var(--timesheet-green);
-    border-radius: .15rem;
+    border-radius: var(--radius-md);
     font: inherit;
 }
 
@@ -76,8 +83,13 @@
     color: var(--timesheet-green-text);
     background: var(--timesheet-green-light);
     border: 1px solid var(--timesheet-green);
-    border-radius: .15rem;
+    border-radius: var(--radius-md);
     font: inherit;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.timesheet-page > form > button {
+    margin-top: .55rem;
 }
 
 .task-search-results {
@@ -85,6 +97,7 @@
     margin-bottom: .9rem;
     overflow-y: auto;
     border: 1px solid var(--timesheet-green);
+    border-radius: var(--radius-lg);
     background: #fff;
 }
 
@@ -117,7 +130,7 @@
 .task-search-result button {
     width: 100%;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--radius-sm);
     background: var(--timesheet-green-lighter);
     text-align: left;
 }
@@ -135,42 +148,54 @@
 }
 
 .timesheet-header {
-    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: .85rem;
 }
 
 .timesheet-header h1 {
     margin: 0 0 .25rem;
-    color: #3e3e3e;
+    color: var(--color-text);
     font-size: 1.55rem;
-    font-weight: 600;
+    font-weight: 650;
+    letter-spacing: -.025em;
+}
+
+.timesheet-header .page-heading-title {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
 }
 
 .timesheet-header p {
     margin: 0;
-    color: #777;
+    color: var(--color-muted-text);
     font-size: var(--font-size-label);
 }
 
 .timesheet-header .timesheet-input-legend {
     margin-top: .55rem;
-    color: #777;
+    color: var(--color-muted-text);
     font-size: .7rem;
 }
 
 .legend-regular,
 .legend-extra {
-    color: #4f5960;
+    color: var(--color-text);
     font-weight: 600;
 }
 
 .legend-separator {
     margin: 0 .35rem;
-    color: #b0b5b8;
+    color: var(--color-muted-text);
 }
 
 .timesheet-table-wrapper {
     overflow-x: auto;
     border: 1px solid var(--timesheet-green);
+    border-radius: var(--radius-lg);
 }
 
 .timesheet-table {
@@ -260,7 +285,9 @@
 
 .daily-total th,
 .daily-total td {
-    height: 1.75rem;
+    height: 1.35rem;
+    padding-top: .1rem;
+    padding-bottom: .1rem;
     background: var(--timesheet-green-lighter);
     color: var(--timesheet-green-text);
     font-size: var(--font-size-caption);
@@ -326,6 +353,10 @@
     margin-top: .25rem;
 }
 
+.absence-row textarea {
+    margin-top: .25rem;
+}
+
 .star {
     display: inline-block;
     width: 1rem;
@@ -346,9 +377,36 @@
     color: #6c7479;
     background: #fff;
     border: 1px solid var(--timesheet-green);
-    border-radius: .15rem;
+    border-radius: var(--radius-sm);
     font: inherit;
     text-align: center;
+}
+
+.task-row textarea,
+.absence-row textarea {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: 3.2rem;
+    min-height: 3.2rem;
+    padding: .1rem .25rem;
+    box-sizing: border-box;
+    color: #6c7479;
+    background: #fff;
+    border: 1px solid var(--timesheet-green);
+    border-radius: var(--radius-sm);
+    font: inherit;
+    font-size: var(--font-size-micro);
+    line-height: 1rem;
+}
+
+.task-row textarea::placeholder,
+.absence-row textarea::placeholder {
+    opacity: .3;
+}
+
+.task-row textarea {
+    resize: vertical;
 }
 
 .timesheet-approval {
@@ -375,6 +433,11 @@
 }
 
 @media (max-width: 767.98px) {
+    .timesheet-page {
+        margin: -1rem;
+        padding: 1rem;
+    }
+
     .timesheet-breadcrumb {
         margin-bottom: 1rem;
     }
@@ -382,4 +445,10 @@
     .timesheet-header h1 {
         font-size: 1.35rem;
     }
+}
+
+.task-nav-title {
+    font-size: var(--font-size-label);
+    font-family: var(--font-family);
+    font-weight: bold;
 }

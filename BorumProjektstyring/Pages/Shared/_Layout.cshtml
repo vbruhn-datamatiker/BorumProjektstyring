@@ -12,6 +12,9 @@
     <link rel="stylesheet" href="~/BorumProjektstyring.styles.css" asp-append-version="true" />
 </head>
 <body>
+    @{
+        var brugerePage = User.IsInRole("Admin") ? "/Admin" : "/Brugere";
+    }
     <div class="app-layout">
         <aside class="sidebar">
             <header class="sidebar-header">
@@ -29,7 +32,7 @@
                 <hr />
                 <h2>Admin</h2>
                 <ul class="navbar-nav">
-                    <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Admin">Brugere</a></li>
+                    <li class="nav-item"><a class="nav-link @(Context.Request.Path.StartsWithSegments(brugerePage) ? "active" : "")" href="@Url.Page(brugerePage)">Brugere</a></li>
                     <li class="nav-item"><a class="nav-link" href="#">Fravær</a></li>
                 </ul>
             </nav>
@@ -40,7 +43,7 @@
                 <span>Kontoretablering</span>
             </section> *@
             <footer class="sidebar-footer">
-                <a href="mailto:?subject=It%20problemer">Email Support</a> @*automatically opens the chosen mail app and fill the subject titel with "It problemer"*@
+                <a href="mailto:?subject=It%20problemer">Email Support</a> @*automatically opens the chosen mail app and fill the subject title with "It problemer"*@
                 @* <a class="support-link" href="#">Hjælp og support</a> *@
                 <div>
                     Kontakt It support: 

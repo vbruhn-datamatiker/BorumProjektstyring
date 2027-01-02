@@ -6,6 +6,12 @@
 
 <link rel="stylesheet" href="~/css/Projekter.css" asp-append-version="true" />
 
+@* <div class="timesheet-page">
+    <div class="timesheet-breadcrumb" aria-label="Brødkrummer">
+        <span>Arbejdsrum</span>
+        <span aria-hidden="true">/</span>
+        <span></span>
+    </div> *@
 
 <div class="project-page">
     <main class="project-content">
@@ -332,7 +338,7 @@
                                asp-route-showEditForm="true">Rediger</a>
                             <form method="post" asp-page-handler="Delete">
                                 <input type="hidden" name="ProjectId" value="@Model.SelectedProject.ProjectId" />
-                                <button class="button button-light" type="submit">Slet</button>
+                                <button class="button button-danger" type="submit">Slet</button>
                             </form>
                         }
                     </div>
@@ -362,8 +368,30 @@
 
                         @* Keep both note actions inside the selected project's details window. *@
                         <div class="project-note-actions">
-                            <details class="project-notes" open="@Model.ShowNotes">
-                                <summary class="button button-light">Se noter</summary>
+                            <div class="project-note-left-actions">
+                                <a class="button button-light"
+                                   asp-page="/Projekter"
+                                   asp-route-selectedProjectId="@Model.SelectedProject.ProjectId"
+                                   asp-route-typeFilter="@Model.TypeFilter"
+                                   asp-route-assigneeFilter="@Model.AssigneeFilter"
+                                   asp-route-customerFilter="@Model.CustomerFilter"
+                                   asp-route-sortDirection="@Model.SortDirection"
+                                   asp-route-showNotes="@(!Model.ShowNotes)">@(Model.ShowNotes ? "Skjul noter" : "Se noter")</a>
+                                <a class="button button-light"
+                                   asp-page="/Projekter"
+                                   asp-route-selectedProjectId="@Model.SelectedProject.ProjectId"
+                                   asp-route-typeFilter="@Model.TypeFilter"
+                                   asp-route-assigneeFilter="@Model.AssigneeFilter"
+                                   asp-route-customerFilter="@Model.CustomerFilter"
+                                   asp-route-sortDirection="@Model.SortDirection"
+                                   asp-route-showNotes="true"
+                                   asp-route-showCreateNoteForm="true">＋ Opret note</a>
+                            </div>
+                        </div>
+
+                        @if (Model.ShowNotes)
+                        {
+                            <div class="project-notes">
                                 @if (Model.SelectedProjectNotes.Count == 0)
                                 {
                                     <p>Der er ingen noter til dette projekt.</p>
@@ -409,7 +437,7 @@
                                                         <input type="hidden" name="assigneeFilter" value="@Model.AssigneeFilter" />
                                                         <input type="hidden" name="customerFilter" value="@Model.CustomerFilter" />
                                                         <input type="hidden" name="sortDirection" value="@Model.SortDirection" />
-                                                        <button class="button button-light" type="submit">Slet note</button>
+                                                        <button class="button button-danger" type="submit">Slet note</button>
                                                     </form>
                                                 </div>
                                             </div>
@@ -419,16 +447,8 @@
                                         </article>
                                     }
                                 }
-                            </details>
-                            <a class="button button-light"
-                               asp-page="/Projekter"
-                               asp-route-selectedProjectId="@Model.SelectedProject.ProjectId"
-                               asp-route-typeFilter="@Model.TypeFilter"
-                               asp-route-assigneeFilter="@Model.AssigneeFilter"
-                               asp-route-customerFilter="@Model.CustomerFilter"
-                               asp-route-sortDirection="@Model.SortDirection"
-                               asp-route-showCreateNoteForm="true">＋ Opret note</a>
-                        </div>
+                            </div>
+                        }
 
                         @* Show the create-note form only when requested for a selected project. *@
                         @if (Model.ShowCreateNoteForm)

@@ -2,6 +2,9 @@
 @model BorumProjektstyring.Pages.UgeseddelModel
 @using ClassLib.Model
 @using System.Globalization
+@{
+    ViewData["Title"] = "Ugeseddel";
+}
 
 <div class="timesheet-page">
     <div class="timesheet-breadcrumb" aria-label="Brødkrummer">
@@ -11,9 +14,16 @@
     </div>
 
     <header class="timesheet-header">
-        <h1>Ugeseddel</h1>
-        <p>Registrer timer efter projekt og opgave.</p>
-        <p class="timesheet-input-legend"><span class="legend-regular">Øverste felt</span> Almindelige timer <span class="legend-separator">·</span> <span class="legend-extra">Nederste felt</span> Ekstraarbejde</p>
+        <div>
+            <h1 class="page-heading-title">
+                <span>Ugeseddel</span>
+            </h1>
+            <p>Registrer timer efter projekt og opgave.</p>
+            <p class="timesheet-input-legend">
+                <span class="legend-regular">Øverste felt</span> Almindelige timer 
+                <span class="legend-separator">·</span> 
+<span class="legend-extra">Nederste felt</span> Ekstraarbejde</p>
+        </div>
     </header>
 
     @if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
@@ -163,25 +173,36 @@
                         var task = Model.Tasks[taskIndex];
                         <tr class="task-row">
                             <th scope="row">
-                                <span class="star" aria-hidden="true">☆</span>
-                                @task.ProjectTitle - @task.TaskDescription - @task.LocationAddress
+                                
+                                <p class="task-nav-title"><span class="star" aria-hidden="true">☆</span> @task.ProjectTitle - @task.TaskDescription - @task.LocationAddress</p>
                             </th>
                             @for (var dayIndex = 0; dayIndex < task.Days.Count; dayIndex++)
                             {
                                 var day = task.Days[dayIndex];
                                 var regularIndex = taskIndex * 14 + dayIndex * 2;
                                 var extraIndex = regularIndex + 1;
+                                var noteIndex = taskIndex * 7 + dayIndex;
+                                var note = Model.TaskNotes[noteIndex];
                                 <td class="@(day.Date.Date == DateTime.Today ? "current-day" : string.Empty)">
                                     <div class="hours-inputs">
                                         <input type="hidden" name="Entries[@regularIndex].TaskId" value="@task.TaskId" />
                                         <input type="hidden" name="Entries[@regularIndex].Date" value="@day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
                                         <input type="hidden" name="Entries[@regularIndex].Type" value="@UgeseddelModel.RegularType" />
                                         <input aria-label="@day.Date.ToString("dddd", Model.DanishCulture), almindelige timer" type="number" name="Entries[@regularIndex].Hours" value="@day.RegularHours.ToString("0.##", CultureInfo.InvariantCulture)" min="0" max="24" step="0.25" />
-
                                         <input type="hidden" name="Entries[@extraIndex].TaskId" value="@task.TaskId" />
                                         <input type="hidden" name="Entries[@extraIndex].Date" value="@day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
                                         <input type="hidden" name="Entries[@extraIndex].Type" value="@UgeseddelModel.ExtraType" />
                                         <input aria-label="@day.Date.ToString("dddd", Model.DanishCulture), ekstraarbejde" type="number" name="Entries[@extraIndex].Hours" value="@day.ExtraHours.ToString("0.##", CultureInfo.InvariantCulture)" min="0" max="24" step="0.25" />
+                                        <input type="hidden" name="TaskNotes[@noteIndex].TaskId" value="@note.TaskId" />
+                                        <input type="hidden" name="TaskNotes[@noteIndex].Date" value="@note.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+                                        <label class="visually-hidden" for="task-note-@taskIndex-@dayIndex">
+                                            Note til ekstraarbejde på @day.Date.ToString("dddd", Model.DanishCulture), @task.TaskDescription
+                                        </label>
+                                        <textarea id="task-note-@taskIndex-@dayIndex"
+                                                  name="TaskNotes[@noteIndex].Description"
+                                                  rows="3"
+                                                  maxlength="2000"
+                                                  placeholder="udfyld ved ekstra arbejde">@note.Description</textarea>
                                     </div>
                                 </td>
                             }
@@ -203,10 +224,9 @@
                                     <option value="@AbsenceTypes.Sickness" selected="@(absence.Type == AbsenceTypes.Sickness ? "selected" : null)">Sygdom</option>
                                     <option value="@AbsenceTypes.Vacation" selected="@(absence.Type == AbsenceTypes.Vacation ? "selected" : null)">Ferie</option>
                                 </select>
-                                <input type="text"
-                                       name="Absences[@absenceIndex].Description"
-                                       value="@absence.Description"
-                                       aria-label="Bemærkning til fravær @absence.Date.ToString("dddd", Model.DanishCulture)" />
+                                <textarea name="Absences[@absenceIndex].Description"
+                                          rows="3"
+                                          aria-label="Bemærkning til fravær @absence.Date.ToString("dddd", Model.DanishCulture)">@absence.Description</textarea>
                             </td>
                         }
                         <td class="total-column"></td>

@@ -23,6 +23,7 @@ namespace BorumProjektstyring
                 builder.Configuration.GetSection("ProfileImageStorage"));
             builder.Services.AddScoped<IProfileImageStorage, LocalProfileImageStorage>();
             builder.Services.AddScoped<ProfileImageValidator>();
+            builder.Services.AddScoped<UgeseddelValidator>();
             builder.Services.AddScoped<VwTaskWithInfoRepo>();
             builder.Services.AddScoped<TaskRepo>();
             builder.Services.AddScoped<ITaskWithInfoRepo, VwTaskWithInfoRepo>();
@@ -48,6 +49,7 @@ namespace BorumProjektstyring
             builder.Services.AddScoped<UserService>();
             builder.Services.AddScoped<AdminService>();
             builder.Services.AddScoped<TimeLogFilter>();
+            builder.Services.AddScoped<UgeseddelService>();
 
 
             builder.Services.Configure<CookiePolicyOptions>(options =>
@@ -132,6 +134,7 @@ namespace BorumProjektstyring
                 await next();
             });
 
+            // Serve the taskdetails.css file from the Pages folder. This is not needed and should be removed if the file is moved to wwwroot.
             app.MapGet("/taskdetails.css", (IWebHostEnvironment environment) =>
             {
                 var stylesheetPath = Path.Combine(
@@ -142,6 +145,7 @@ namespace BorumProjektstyring
                 return TypedResults.PhysicalFile(stylesheetPath, "text/css");
             });
 
+            // Serve the Projektdetaljer.css file from the Pages folder. This is not needed and should be removed if the file is moved to wwwroot.
             app.MapGet("/Projektdetaljer.css", (IWebHostEnvironment environment) =>
             {
                 var stylesheetPath = Path.Combine(

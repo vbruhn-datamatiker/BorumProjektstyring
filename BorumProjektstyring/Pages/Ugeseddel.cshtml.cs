@@ -1,35 +1,24 @@
-using ClassLib.Interface;
+using BorumProjektstyring.Pages.Inputs;
 using ClassLib.Model;
+using ClassLib.Security;
 using ClassLib.Service;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Globalization;
-using System.Security.Claims;
 
 namespace BorumProjektstyring.Pages;
 
 public class UgeseddelModel : PageModel
 {
-    public const string RegularType = "Regular";
-    public const string ExtraType = "Extra";
+    public const string RegularType = TimeLog.RegularType;
+    public const string ExtraType = TimeLog.ExtraType;
 
-    private readonly ITimeLogRepo _timeLogRepo;
-    private readonly IAbsenceRepo _absenceRepo;
-    private readonly ITaskWithInfoRepo _taskRepo;
+    private readonly UgeseddelService _ugeseddelService;
 
-    private readonly TimeLogFilter _timeLogFilter;
-
-    public UgeseddelModel(
-        ITimeLogRepo timeLogRepo,
-        ITaskWithInfoRepo taskRepo,
-        IAbsenceRepo absenceRepo,
-        TimeLogFilter timeLogFilter)
+    public UgeseddelModel(UgeseddelService ugeseddelService)
     {
-        _timeLogRepo = timeLogRepo;
-        _taskRepo = taskRepo;
-        _absenceRepo = absenceRepo;
-        _timeLogFilter = timeLogFilter;
+        _ugeseddelService = ugeseddelService;
     }
 
     public int Year { get; private set; }
@@ -56,6 +45,8 @@ public class UgeseddelModel : PageModel
     [BindProperty]
     public List<AbsenceInput> Absences { get; set; } = [];
 
+    [BindProperty]
+    public List<TaskNoteInput> TaskNotes { get; set; } = [];
 
     // TempData property to hold the success message after saving the time entries
     [TempData]
@@ -63,216 +54,186 @@ public class UgeseddelModel : PageModel
 
     public IActionResult OnGet(int? year, int? week)
     {
-        SetWeek(year, week);
-        LoadPage();
+        var validatedWeek = SetWeek(year, week);
+        LoadPage(validatedWeek);
         return Page();
     }
 
-    public IActionResult OnPostAddTask(int? taskId, int year, int week, string? projectSearch = null, int? selectedProjectId = null)
+    public IActionResult OnPostAddTask(int? taskId, int year, int week)
     {
-        ProjectSearch = projectSearch;
-        SelectedProjectId = selectedProjectId;
-        SetWeek(year, week);
+        var validatedWeek = SetWeek(year, week);
+        var userId = _ugeseddelService.GetCurrentUserId(User);
 
-        if (!taskId.HasValue || taskId.Value <= 0)
+        if (!_ugeseddelService.TryAddTaskToWeek(userId, taskId, validatedWeek, out var errorMessage))
         {
-            ModelState.AddModelError(string.Empty, "Vælg en opgave før du tilføjer.");
-            LoadPage();
+            ModelState.AddModelError(string.Empty, errorMessage!);
+            LoadPage(validatedWeek);
             return Page();
         }
 
-        var selectedTaskId = taskId.Value;
-        var userId = GetCurrentUserId();
-        var task = _taskRepo.GetByTaskId(selectedTaskId);
-
-        if (task is null || !IsAvailableForWeek(task))
-        {
-            ModelState.AddModelError(string.Empty, "Opgaven kan ikke bruges i den valgte uge.");
-            LoadPage();
-            return Page();
-        }
-
-        foreach (var date in WeekDates)
-        {
-            _timeLogRepo.Upsert(userId, selectedTaskId, date, RegularType, 0m);
-            _timeLogRepo.Upsert(userId, selectedTaskId, date, ExtraType, 0m);
-        }
-
-        return RedirectToPage(new { year = Year, week = Week, projectSearch = ProjectSearch, selectedProjectId = SelectedProjectId });
+        return RedirectToWeek();
     }
 
-    public IActionResult OnPostSave(int year, int week, string? projectSearch = null, int? selectedProjectId = null)
+    #region OnPostSave
+
+    // When the user submits the form to save the time entries, absences, and task notes, this method is called.
+    public IActionResult OnPostSave(int year, int week)
     {
-        ProjectSearch = projectSearch;
-        SelectedProjectId = selectedProjectId;
-        SetWeek(year, week);
-        var userId = GetCurrentUserId();
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        var validEntries = new List<TimeEntryInput>();
+        var validatedWeek = SetWeek(year, week);
 
-        foreach (var entry in Entries)
+        if (!validatedWeek.IsValid)
         {
-            var key = $"{entry.TaskId}:{entry.Date:yyyy-MM-dd}:{entry.Type}";
-
-            if (!seen.Add(key))
-            {
-                ModelState.AddModelError(string.Empty, "Ugesedlen indeholder en gentaget tidsregistrering.");
-                continue;
-            }
-
-            if (!IsValidEntry(entry))
-            {
-                continue;
-            }
-
-            var task = _taskRepo.GetByTaskId(entry.TaskId);
-            if (task is null || !IsAvailableForWeek(task))
-            {
-                ModelState.AddModelError(string.Empty, "En opgave er ikke gyldig i den valgte uge.");
-                continue;
-            }
-
-            validEntries.Add(entry);
+            LoadPage(
+                validatedWeek,
+                preserveSubmittedEntries: true,
+                preserveSubmittedAbsences: true,
+                preserveSubmittedTaskNotes: true);
+            return Page();
         }
 
-        var seenAbsenceDates = new HashSet<DateTime>();
-        var validAbsences = new List<AbsenceInput>();
+        var userId = _ugeseddelService.GetCurrentUserId(User);
+        var entrySubmissions = ToEntrySubmissions(Entries);
+        var taskNoteSubmissions = ToTaskNoteSubmissions(TaskNotes);
+        var absenceSubmissions = ToAbsenceSubmissions(Absences);
 
-        foreach (var absence in Absences)
+        var validationResult = _ugeseddelService.ValidateSubmission(
+            userId,
+            WeekStart,
+            WeekEnd,
+            entrySubmissions,
+            taskNoteSubmissions,
+            absenceSubmissions);
+
+        foreach (var error in validationResult.Errors)
         {
-            if (!seenAbsenceDates.Add(absence.Date.Date))
-            {
-                ModelState.AddModelError(string.Empty, "Ugesedlen indeholder et gentaget fravær.");
-                continue;
-            }
-
-            if (!IsValidAbsence(absence))
-            {
-                continue;
-            }
-
-            validAbsences.Add(absence);
+            ModelState.AddModelError(error.Key, error.Message);
         }
 
+        // If there are any validation errors, reload the page with the submitted data preserved and display the errors.
         if (!ModelState.IsValid)
         {
-            LoadPage(preserveSubmittedEntries: true, preserveSubmittedAbsences: true);
+            EnsureModelSummaryHasReadableError();
+            LoadPage(
+                validatedWeek,
+                preserveSubmittedEntries: true,
+                preserveSubmittedAbsences: true,
+                preserveSubmittedTaskNotes: true);
             return Page();
         }
 
-        foreach (var entry in validEntries)
-        {
-            _timeLogRepo.Upsert(userId, entry.TaskId, entry.Date.Date, entry.Type, entry.Hours);
-        }
-
-        foreach (var absence in validAbsences)
-        {
-            if (string.IsNullOrWhiteSpace(absence.Type))
-            {
-                _absenceRepo.DeleteForUserAndDate(userId, absence.Date.Date);
-            }
-            else
-            {
-                _absenceRepo.Upsert(userId, absence.Date.Date, absence.Type, absence.Description);
-            }
-        }
+        // Save the validated entries, absences, and task notes to the database.
+        _ugeseddelService.SaveValidatedSubmission(userId, validationResult);
 
         SuccessMessage = $"Uge {Week} {Year} er gemt.";
-        return RedirectToPage(new { year = Year, week = Week, projectSearch = ProjectSearch, selectedProjectId = SelectedProjectId });
+        return RedirectToWeek();
     }
 
-    private void SetWeek(int? year, int? week)
-    {
-        var today = DateTime.Today;
-        var selectedYear = year ?? ISOWeek.GetYear(today);
-        var selectedWeek = week ?? ISOWeek.GetWeekOfYear(today);
+    #endregion
 
-        if (selectedWeek < 1 || selectedWeek > ISOWeek.GetWeeksInYear(selectedYear))
+    private void EnsureModelSummaryHasReadableError()
+    {
+        var hasModelLevelErrors = ModelState
+            .Where(item => string.IsNullOrEmpty(item.Key))
+            .SelectMany(item => item.Value?.Errors ?? [])
+            .Any();
+
+        if (hasModelLevelErrors)
         {
-            selectedYear = ISOWeek.GetYear(today);
-            selectedWeek = ISOWeek.GetWeekOfYear(today);
-            ModelState.AddModelError(string.Empty, "Den valgte uge er ugyldig.");
+            return;
         }
 
-        Year = selectedYear;
-        Week = selectedWeek;
-        WeekStart = ISOWeek.ToDateTime(Year, Week, DayOfWeek.Monday).Date;
-        WeekEnd = WeekStart.AddDays(6);
-        WeekDates = Enumerable.Range(0, 7).Select(offset => WeekStart.AddDays(offset)).ToList();
+        var firstFieldError = ModelState
+            .Where(item => !string.IsNullOrEmpty(item.Key))
+            .SelectMany(item => item.Value?.Errors ?? [])
+            .Select(error => error.ErrorMessage)
+            .FirstOrDefault(message => !string.IsNullOrWhiteSpace(message));
+
+        if (!string.IsNullOrWhiteSpace(firstFieldError))
+        {
+            ModelState.AddModelError(string.Empty, firstFieldError);
+        }
     }
 
+    // Redirect to the current page with the selected year and week as query parameters.
+    private IActionResult RedirectToWeek()
+    {
+        return RedirectToPage(new
+        {
+            year = Year,
+            week = Week,
+            projectSearch = ProjectSearch,
+            selectedProjectId = SelectedProjectId
+        });
+    }
+
+    // Set the Year, Week, WeekStart, WeekEnd, and WeekDates properties based on the validated ISO 8601 week.
+    private ValidatedWeek SetWeek(int? year, int? week)
+    {
+        var validatedWeek = _ugeseddelService.ValidateWeek(year, week);
+        if (!validatedWeek.IsValid && !string.IsNullOrWhiteSpace(validatedWeek.ErrorMessage))
+        {
+            ModelState.AddModelError(string.Empty, validatedWeek.ErrorMessage);
+        }
+
+        Year = validatedWeek.Year;
+        Week = validatedWeek.Week;
+        WeekStart = validatedWeek.WeekStart;
+        WeekEnd = validatedWeek.WeekEnd;
+        WeekDates = validatedWeek.WeekDates;
+
+        return validatedWeek;
+    }
+
+    // Load the page data, including time entries, absences, task notes, and available tasks for the selected week.
     private void LoadPage(
+        ValidatedWeek week,
         bool preserveSubmittedEntries = false,
-        bool preserveSubmittedAbsences = false)
+        bool preserveSubmittedAbsences = false,
+        bool preserveSubmittedTaskNotes = false)
     {
         var submittedEntries = preserveSubmittedEntries
-            ? Entries.ToList()
+            ? ToEntrySubmissions(Entries)
             : [];
         var submittedAbsences = preserveSubmittedAbsences
-            ? Absences.ToList()
+            ? ToAbsenceSubmissions(Absences)
             : [];
-        var userId = GetCurrentUserId();
-        Entries = [];
-        Absences = [];
-        var logs = _timeLogRepo.GetForUserAndDateRange(userId, WeekStart, WeekEnd.AddDays(1));
-        var savedAbsences = _absenceRepo.GetForUserAndDateRange(userId, WeekStart, WeekEnd.AddDays(1));
-        var taskIds = logs.Select(log => log.TaskId)
-            .Concat(submittedEntries.Select(entry => entry.TaskId))
-            .Distinct()
+        var submittedTaskNotes = preserveSubmittedTaskNotes
+            ? ToTaskNoteSubmissions(TaskNotes)
+            : [];
+
+        var userId = _ugeseddelService.GetCurrentUserId(User);
+        var weekData = _ugeseddelService.LoadWeek(
+            userId,
+            week,
+            ProjectSearch,
+            SelectedProjectId,
+            submittedEntries,
+            submittedAbsences,
+            submittedTaskNotes);
+
+        Tasks = weekData.Tasks;
+        TaskNotes = weekData.TaskNotes
+            .Select(note => new TaskNoteInput
+            {
+                TaskId = note.TaskId,
+                Date = note.Date,
+                Description = note.Description
+            })
             .ToList();
-        var rows = new List<TaskWeekRow>();
-
-        foreach (var taskId in taskIds)
-        {
-            var task = _taskRepo.GetByTaskId(taskId);
-            if (task is null || !IsAvailableForWeek(task))
+        Absences = weekData.Absences
+            .Select(absence => new AbsenceInput
             {
-                continue;
-            }
-
-            var row = new TaskWeekRow
-            {
-                TaskId = task.TaskId,
-                ProjectTitle = task.ProjectTitle,
-                TaskDescription = task.TaskType,
-                LocationAddress = task.LocationAddress
-            };
-
-            foreach (var date in WeekDates)
-            {
-                var regular = submittedEntries.FirstOrDefault(entry =>
-                    entry.TaskId == taskId && entry.Date.Date == date && entry.Type == RegularType)?.Hours
-                    ?? logs.FirstOrDefault(log => log.TaskId == taskId && log.Date.Date == date && log.Type == RegularType)?.Hours
-                    ?? 0m;
-                var extra = submittedEntries.FirstOrDefault(entry =>
-                    entry.TaskId == taskId && entry.Date.Date == date && entry.Type == ExtraType)?.Hours
-                    ?? logs.FirstOrDefault(log => log.TaskId == taskId && log.Date.Date == date && log.Type == ExtraType)?.Hours
-                    ?? 0m;
-                row.Days.Add(new TaskDayRow { Date = date, RegularHours = regular, ExtraHours = extra });
-                Entries.Add(new TimeEntryInput { TaskId = taskId, Date = date, Type = RegularType, Hours = regular });
-                Entries.Add(new TimeEntryInput { TaskId = taskId, Date = date, Type = ExtraType, Hours = extra });
-            }
-
-            rows.Add(row);
-        }
-
-        Tasks = rows;
-        Absences = WeekDates
-            .Select(date => submittedAbsences.FirstOrDefault(absence => absence.Date.Date == date.Date)
-                ?? ToAbsenceInput(savedAbsences.FirstOrDefault(absence => absence.Date.Date == date.Date), date))
+                Date = absence.Date,
+                Type = absence.Type,
+                Description = absence.Description
+            })
             .ToList();
 
-        var matchingTasks = _taskRepo.SearchAvailableForWeek(null, WeekStart, WeekEnd).ToList();
-        var availableProjectIds = matchingTasks
-            .Select(task => task.ProjectId)
-            .ToHashSet();
+        SelectedProjectId = weekData.SelectedProjectId;
+        ProjectTasks = weekData.ProjectTasks;
+        SelectedProjectTitle = weekData.SelectedProjectTitle;
 
-        var filteredProjects = _timeLogFilter
-            .GetFilteredAndSortedProjects(ProjectSearch)
-            .Where(project => availableProjectIds.Contains(project.ProjectId))
-            .ToList();
-
-        ProjectOptions = filteredProjects
+        ProjectOptions = weekData.FilteredProjects
             .Select(project => new SelectListItem
             {
                 Value = project.ProjectId.ToString(),
@@ -281,155 +242,33 @@ public class UgeseddelModel : PageModel
             })
             .ToList();
 
-        if (SelectedProjectId.HasValue && !filteredProjects.Any(project => project.ProjectId == SelectedProjectId.Value))
-        {
-            SelectedProjectId = null;
-        }
-
-        if (SelectedProjectId.HasValue)
-        {
-            var selectedProjectId = SelectedProjectId.Value;
-            var projectTasks = matchingTasks
-                .Where(task => task.ProjectId == selectedProjectId)
-                .OrderBy(task => task.TaskType)
-                .ThenBy(task => task.TaskStartDate)
-                .ToList();
-
-            ProjectTasks = projectTasks;
-            TaskOptions = projectTasks
-                .Select(task => new SelectListItem
-                {
-                    Value = task.TaskId.ToString(),
-                    Text = $"#{task.TaskId} {task.TaskType} ({task.LocationAddress})"
-                })
-                .ToList();
-
-            SelectedProjectTitle = filteredProjects.FirstOrDefault(project => project.ProjectId == selectedProjectId)?.ProjectTitle
-                ?? projectTasks.FirstOrDefault()?.ProjectTitle;
-        }
-        else
-        {
-            ProjectTasks = [];
-            TaskOptions = [];
-            SelectedProjectTitle = null;
-        }
-    }
-
-    private bool IsValidEntry(TimeEntryInput entry)
-    {
-        if (entry.Date.Date < WeekStart || entry.Date.Date > WeekEnd)
-        {
-            ModelState.AddModelError(string.Empty, "En dato ligger uden for den valgte uge.");
-        }
-
-        if (entry.Type is not RegularType and not ExtraType)
-        {
-            ModelState.AddModelError(string.Empty, "Tidsregistreringens type er ugyldig.");
-        }
-
-        if (entry.Hours < 0 || entry.Hours > 24)
-        {
-            ModelState.AddModelError(string.Empty, "Antallet af timer skal være mellem 0 og 24.");
-        }
-
-        return ModelState.IsValid;
-    }
-
-    private bool IsValidAbsence(AbsenceInput absence)
-    {
-        if (absence.Date.Date < WeekStart || absence.Date.Date > WeekEnd)
-        {
-            ModelState.AddModelError(string.Empty, "En fraværsdato ligger uden for den valgte uge.");
-        }
-
-        if (!string.IsNullOrWhiteSpace(absence.Type) &&
-            absence.Type is not AbsenceTypes.Sickness and not AbsenceTypes.Vacation)
-        {
-            ModelState.AddModelError(string.Empty, "Fraværstypen er ugyldig.");
-        }
-
-        if (!string.IsNullOrWhiteSpace(absence.Type) && HasWorkedHoursOnDate(absence.Date))
-        {
-            ModelState.AddModelError(string.Empty, "Der kan ikke registreres fravær på en dag med arbejdstimer.");
-        }
-
-        return ModelState.IsValid;
-    }
-
-    private bool HasWorkedHoursOnDate(DateTime date)
-    {
-        var submittedEntriesForDate = Entries
-            .Where(entry => entry.Date.Date == date.Date)
+        TaskOptions = weekData.ProjectTasks
+            .Select(task => new SelectListItem
+            {
+                Value = task.TaskId.ToString(),
+                Text = $"#{task.TaskId} {task.TaskType} ({task.LocationAddress})"
+            })
             .ToList();
-
-        if (submittedEntriesForDate.Count > 0)
-        {
-            return submittedEntriesForDate.Any(entry => entry.Hours > 0);
-        }
-
-        var userId = GetCurrentUserId();
-        return _timeLogRepo
-            .GetForUserAndDateRange(userId, date.Date, date.Date.AddDays(1))
-            .Any(log => log.Hours > 0);
     }
 
-    private static AbsenceInput ToAbsenceInput(Absence? absence, DateTime date)
+    private static List<TimeEntrySubmission> ToEntrySubmissions(IEnumerable<TimeEntryInput> entries)
     {
-        return new AbsenceInput
-        {
-            Date = date,
-            Type = absence?.Discriminator,
-            Description = absence?.Description
-        };
+        return entries
+            .Select(entry => new TimeEntrySubmission(entry.TaskId, entry.Date, entry.Type ?? string.Empty, entry.Hours))
+            .ToList();
     }
 
-    private bool IsAvailableForWeek(VwTaskWithInfo task)
+    private static List<TaskNoteSubmission> ToTaskNoteSubmissions(IEnumerable<TaskNoteInput> taskNotes)
     {
-        return task.TaskStartDate.Date <= WeekEnd &&
-            (task.TaskEndDate is null || task.TaskEndDate.Value.Date >= WeekStart);
+        return taskNotes
+            .Select(note => new TaskNoteSubmission(note.TaskId, note.Date, note.Description))
+            .ToList();
     }
 
-    public sealed class AbsenceInput
+    private static List<AbsenceSubmission> ToAbsenceSubmissions(IEnumerable<AbsenceInput> absences)
     {
-        public DateTime Date { get; set; }
-        public string? Type { get; set; }
-        public string? Description { get; set; }
-    }
-
-    private int GetCurrentUserId()
-    {
-        var value = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (!int.TryParse(value, out var userId))
-        {
-            throw new InvalidOperationException("Den aktuelle bruger har ikke et gyldigt bruger-id.");
-        }
-
-        return userId;
-    }
-
-    public sealed class TimeEntryInput
-    {
-        public int TaskId { get; set; }
-        public DateTime Date { get; set; }
-        public string Type { get; set; } = string.Empty;
-        public decimal Hours { get; set; }
-    }
-
-    public sealed class TaskWeekRow
-    {
-        public int TaskId { get; init; }
-        public string ProjectTitle { get; init; } = string.Empty;
-        public string TaskDescription { get; init; } = string.Empty;
-        public string LocationAddress { get; init; } = string.Empty;
-        public List<TaskDayRow> Days { get; } = [];
-        public decimal WeeklyTotal => Days.Sum(day => day.Total);
-    }
-
-    public sealed class TaskDayRow
-    {
-        public DateTime Date { get; init; }
-        public decimal RegularHours { get; init; }
-        public decimal ExtraHours { get; init; }
-        public decimal Total => RegularHours + ExtraHours;
+        return absences
+            .Select(absence => new AbsenceSubmission(absence.Date, absence.Type, absence.Description))
+            .ToList();
     }
 }

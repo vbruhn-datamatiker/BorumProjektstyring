@@ -258,7 +258,7 @@
                 <!-- Overtime Filter Buttons (Pure Razor Tag Helpers) -->
                 <div class="mb-3 d-flex gap-2 align-items-center">
                     <!-- Overtime Filter Label -->
-                    <div class="btn-group" role="group">
+                    <div class="btn-group overtime-filter-group" role="group">
                         <a asp-page="./Tidsregistreringer"
                            asp-route-ProjectId="@Model.ProjectId"
                            asp-route-SearchTerm="@Model.SearchTerm"
@@ -389,4 +389,39 @@
 
     }
 </div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const storageKey = "tidsregistreringer-scroll-y";
+
+            try {
+                const savedScrollY = sessionStorage.getItem(storageKey);
+                if (savedScrollY !== null) {
+                    sessionStorage.removeItem(storageKey);
+                    const y = Number.parseInt(savedScrollY, 10);
+                    if (!Number.isNaN(y)) {
+                        window.scrollTo({ top: y, left: 0, behavior: "instant" });
+                    }
+                }
+            } catch {
+                // Ignore storage errors (e.g., restricted browser storage)
+            }
+
+            document.querySelectorAll(".overtime-filter-group a, .timelog-sort-link").forEach((link) => {
+                link.addEventListener("click", (event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+                        return;
+                    }
+
+                    try {
+                        sessionStorage.setItem(storageKey, String(Math.round(window.scrollY)));
+                    } catch {
+                        // Ignore storage errors
+                    }
+                });
+            });
+        })();
+    </script>
+}
            

@@ -102,7 +102,7 @@ body.login-page::before {
   padding: 25px 24px 22px;
   background: rgba(255, 255, 255, .94);
   border: 1px solid var(--login-border);
-  border-radius: 2px;
+  border-radius: var(--radius-lg);
 }
 
 .login-card h1 {
@@ -124,7 +124,7 @@ body.login-page::before {
   color: #a4262c;
   background: #fdf2f2;
   border: 1px solid #e5baba;
-  border-radius: 2px;
+  border-radius: var(--radius-md);
   font-size: var(--font-size-label);
 }
 
@@ -151,8 +151,9 @@ body.login-page::before {
   padding: 0 9px;
   color: #444;
   border: 1px solid var(--login-border);
-  border-radius: 2px;
+  border-radius: var(--radius-md);
   font: inherit;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
 }
 
 .login-form__field input::placeholder {
@@ -218,9 +219,10 @@ body.login-page::before {
   color: #fff;
   background: var(--login-primary);
   border: 1px solid var(--login-primary);
-  border-radius: 2px;
+  border-radius: var(--radius-md);
   font: inherit;
   cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .login-button:hover,

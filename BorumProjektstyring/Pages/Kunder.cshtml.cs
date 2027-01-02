@@ -146,7 +146,7 @@ namespace BorumProjektstyring.Pages
                     OwnerId = customerToEdit.OwnerId;
                 }
 
-            }
+            } 
 
             // Archive section - only load inactive customers when it's opened
             ShowArchive = showArchive;
@@ -156,8 +156,8 @@ namespace BorumProjektstyring.Pages
             }
 
         }
-
-
+    
+        
         // CreateCustomer()
         public IActionResult OnPostCreateCustomer()
         {

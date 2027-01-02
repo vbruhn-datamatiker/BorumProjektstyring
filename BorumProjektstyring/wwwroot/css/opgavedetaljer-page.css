@@ -11,13 +11,14 @@
 .task-page *, .task-page *::before, .task-page *::after { box-sizing: border-box; }
 .task-sidebar { width: 174px; flex: 0 0 174px; padding: 21px 12px; background: #f0f0f0; }
 .task-brand { margin: 0 7px 21px; font-size: var(--font-size-sm); font-weight: 700; }
-.workspace-select, .task-button, .profile-button, .search-box {
+.workspace-select, .task-button, .task-page .profile-button, .search-box {
     height: 32px;
     border: 1px solid #d0d0d0;
-    border-radius: 2px;
+    border-radius: var(--radius-md);
     background: #fff;
     color: #444;
     font: inherit;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 .workspace-select { width: 150px; margin-bottom: 22px; text-align: center; }
 .workspace-select span { margin-left: 7px; font-size: var(--font-size-micro); }
@@ -34,21 +35,21 @@
 .breadcrumbs { flex: 1; font-size: var(--font-size-caption); }
 .breadcrumbs span { margin: 0 5px; color: #aaa; }
 .search-box { width: 226px; padding: 0 10px; color: #888; font-size: var(--font-size-caption); }
-.profile-button { width: 130px; }
+.task-page .profile-button { width: 130px; }
 .login-button { width: 68px; }
 .user-icon { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin-left: 5px; border: 1px solid #b6bec7; border-radius: 50%; color: #697684; background: #e6eaee; font-size: 15px; }
 .task-main { width: 100%; max-width: none; margin: 0; padding: 18px 24px 30px; }
 .task-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 29px; }
 .task-heading h1 { margin: 0 0 5px; font-size: var(--font-size-display); }
 .task-heading p { margin: 0; color: #888; font-size: var(--font-size-label); }
-.dark-button { height: 28px; padding: 0 20px; border: 0; border-radius: 2px; color: #fff; background: #4a4a4a; font-size: var(--font-size-button); }
+.dark-button { height: 28px; padding: 0 20px; border: 0; border-radius: var(--radius-md); color: #fff; background: #4a4a4a; font-size: var(--font-size-button); }
 .summary-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 19px; margin-bottom: 10px; }
-.summary-card { height: 67px; padding: 11px; border: 1px solid #d8d8d8; border-radius: 2px; background: #f8f8f8; }
+.summary-card { height: 67px; padding: 11px; border: 1px solid #d8d8d8; border-radius: var(--radius-lg); background: #f8f8f8; }
 .summary-label { display: block; color: #777; font-size: var(--font-size-caption); }
 .summary-value { display: inline-block; margin-top: 5px; font-size: 22px; font-weight: 700; }
 .summary-detail { margin-left: 52px; color: #888; font-size: var(--font-size-micro); }
 .task-columns { display: grid; grid-template-columns: minmax(0, 3fr) minmax(220px, 1.15fr); gap: 9px; }
-.task-panel { border: 1px solid #cfcfcf; border-radius: 2px; }
+.task-panel { border: 1px solid #cfcfcf; border-radius: var(--radius-lg); }
 .task-panel-inner { padding: 13px 14px; }
 .eyebrow { margin: 0 0 11px; color: #777; font-size: var(--font-size-micro); }
 .selected-task { display: flex; justify-content: space-between; border-bottom: 1px solid #ddd; padding-bottom: 11px; }
@@ -72,7 +73,7 @@
     justify-content: center;
     padding: 0;
     border: 1px solid #c9c9c9;
-    border-radius: 3px;
+    border-radius: var(--radius-md);
     color: #444;
     background: #fff;
     font: inherit;
@@ -98,7 +99,7 @@
 .location p { margin: 0 0 5px; font-size: var(--font-size-caption); line-height: 1.55; }
 .location .detail-label { margin-bottom: 3px; }
 .map-placeholder { display: inline-flex; align-items: center; justify-content: center; width: 210px; height: 124px; margin-left: 127px; border: 3px solid #66758a; background: #edf0f4; color: #66758a; font-size: 23px; vertical-align: top; }
-.notes { border: 1px solid #d4d4d4; }
+.notes { border: 1px solid #d4d4d4; border-radius: var(--radius-lg); overflow: hidden; }
 .notes-header { display: flex; align-items: center; gap: 14px; height: 36px; padding: 0 10px; border-bottom: 1px solid #ddd; }
 .notes-header strong { font-size: var(--font-size-caption); }
 .notes-select { width: 149px; height: 25px; padding: 0 8px; border: 1px solid #ccc; color: #555; background: #fff; font-size: var(--font-size-button); }

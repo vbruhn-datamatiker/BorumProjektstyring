@@ -63,7 +63,7 @@ a.navbar-brand {
   padding: .25rem .55rem;
   color: #555;
   border: 1px solid #d5d9dc;
-  border-radius: .2rem;
+  border-radius: var(--radius-md);
   font-size: var(--font-size-caption);
 }
 
@@ -87,9 +87,10 @@ a.navbar-brand {
   color: #555;
   background: #fff;
   border: 1px solid #d5d9dc;
-  border-radius: .2rem;
+  border-radius: var(--radius-md);
   font-size: var(--font-size-button);
   text-decoration: none;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
 .topbar-actions a:hover,
@@ -154,7 +155,7 @@ a.navbar-brand {
 
 .sidebar .nav-link {
   padding: .6rem .75rem;
-  border-radius: .25rem;
+  border-radius: var(--radius-md);
 }
 
 .sidebar .nav-link:hover,
@@ -274,7 +275,7 @@ button.accept-policy {
   color: #444;
   background: #fff;
   border: 1px solid #ccc;
-  border-radius: .2rem;
+  border-radius: var(--radius-md);
   font-size: var(--font-size-label);
 }
 
@@ -289,7 +290,7 @@ button.accept-policy {
 
 .sidebar .nav-link {
   padding: .52rem 1.1rem;
-  border-radius: 0;
+  border-radius: var(--radius-md);
   font-size: var(--font-size-label);
 }
 
@@ -302,6 +303,7 @@ button.accept-policy {
 .sidebar .nav-link.active {
   color: var(--color-text);
   background: #add6bc;
+  border-radius: var(--radius-md);
   font-weight: 600;
 }
 
@@ -494,7 +496,7 @@ body {
 .sidebar .nav-link {
   display: block;
   padding: .52rem 1.1rem;
-  border-radius: 0;
+  border-radius: var(--radius-md);
   font-size: var(--font-size-label);
 }
 

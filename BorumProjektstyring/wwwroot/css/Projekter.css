@@ -15,69 +15,14 @@
   text-decoration: underline;
 }
 
-.topbar {
-  display: flex;
-  min-height: 50px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: .5rem 1.35rem;
-  border-bottom: 1px solid #dedede;
-}
-
-.breadcrumbs,
-.topbar-actions {
-  display: flex;
-  align-items: center;
-}
-
-.breadcrumbs {
-  flex-wrap: wrap;
-  gap: .45rem;
-  color: #454545;
-  font-size: var(--font-size-caption);
-}
-
-.breadcrumbs span:nth-child(even) {
-  color: #999;
-}
-
-.topbar-actions {
-  gap: .35rem;
-}
-
 .search-input {
   width: min(250px, 28vw);
   height: 30px;
   padding: .35rem .55rem;
   border: 1px solid #d5d5d5;
-  border-radius: .2rem;
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
   font-size: var(--font-size-caption);
-}
-
-.logout-button {
-  color: #222;
-}
-
-.logout-button span {
-  font-size: 1rem;
-}
-
-.profile-button {
-  min-width: 100px;
-}
-
-.avatar {
-  display: inline-flex;
-  width: 25px;
-  height: 25px;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-primary);
-  background: var(--color-background);
-  border: 1px solid var(--color-border);
-  border-radius: 50%;
-  font-size: 1rem;
 }
 
 .project-content {
@@ -143,7 +88,8 @@
   padding: .55rem .75rem;
   background: var(--color-surface-hover);
   border: 1px solid var(--color-border);
-  border-radius: .2rem;
+  border-radius: var(--radius-md);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
   font-size: var(--font-size-label);
 }
 
@@ -192,7 +138,7 @@
   min-width: 0;
   background: #fff;
   border: 1px solid #d5d5d5;
-  border-radius: .2rem;
+  border-radius: var(--radius-lg);
 }
 
 .tasks-panel {
@@ -223,7 +169,8 @@
   color: #444;
   background-color: #fff;
   border: 1px solid #ccc;
-  border-radius: .15rem;
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
   font-size: var(--font-size-label);
 }
 
@@ -341,7 +288,8 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  padding-top: .55rem;
+  padding: .6rem 0;
+  border-top: 1px solid var(--color-border);
 }
 
 .note-item h3,
@@ -359,11 +307,17 @@
 
 .note-description-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: .45rem;
 }
 
 .note-description-row p {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.note-content {
   flex: 1;
   min-width: 0;
 }
@@ -381,6 +335,7 @@
 
 .note-edit-details {
   flex: 0 0 auto;
+  margin-left: 0;
 }
 
 .note-edit-details summary {
@@ -390,6 +345,8 @@
 .coordinator {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
+  text-align: right;
   gap: .45rem;
   color: #666;
   font-size: var(--font-size-caption);
@@ -513,9 +470,21 @@
 
 .project-note-actions {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  justify-content: flex-start;
   gap: .4rem;
   padding-top: .5rem;
+}
+
+.project-note-left-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: .4rem;
+  flex-wrap: wrap;
+}
+
+.project-note-left-actions .project-notes {
+  flex: 0 0 auto;
 }
 
 .project-note-actions summary {
@@ -546,10 +515,6 @@
 }
 
 @media (max-width: 1050px) {
-  .topbar {
-    align-items: flex-start;
-  }
-
   .project-workspace {
     grid-template-columns: minmax(0, 1fr) minmax(220px, .62fr);
   }
@@ -564,23 +529,8 @@
     margin: -1rem;
   }
 
-  .topbar,
   .project-heading {
     flex-direction: column;
-  }
-
-  .topbar {
-    align-items: stretch;
-    padding: .7rem 1rem;
-  }
-
-  .topbar-actions {
-    flex-wrap: wrap;
-  }
-
-  .search-input {
-    flex: 1 1 100%;
-    width: auto;
   }
 
   .project-content {
@@ -631,8 +581,8 @@
   overflow: hidden;
   color: #3f3f3f;
   border: 1px solid #d5d5d5;
-  border-radius: .25rem;
-  box-shadow: 0 .75rem 2rem rgba(0, 0, 0, .16);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
 }
 
 .project-modal .modal-header,
@@ -671,7 +621,7 @@
 .project-form-field .form-control {
   min-height: 34px;
   border-color: #ccc;
-  border-radius: .2rem;
+  border-radius: var(--radius-md);
   font-size: var(--font-size-label);
 }
 
@@ -701,7 +651,6 @@
   vertical-align: middle;
 }
 
-.project-page .topbar,
 .project-page .project-details,
 .project-page .notes,
 .project-page .project-modal .modal-header,
@@ -709,7 +658,6 @@
   border-color: var(--color-border);
 }
 
-.project-page .breadcrumbs,
 .project-page .project-meta span,
 .project-page .project-history,
 .project-page .customer-primary strong span,
